@@ -153,7 +153,7 @@ namespace DCForge.UI
         private double? ParseFloat(TextBox textbox, string what)
         {
             double value;
-            if (Py.TryFloat((textbox.Text ?? "").Trim(), out value)) return value;
+            if (Py.TryFloat(Py.Strip(textbox.Text ?? ""), out value)) return value;
             Forms.Alert(Py.Fmt("'{}' is not a valid number for {}.", textbox.Text, what));
             return null;
         }
@@ -182,17 +182,17 @@ namespace DCForge.UI
             }
 
             JObj s = Config.LoadSettings();
-            s["export_folder_override"] = TxtExportOverride.Text.Trim();
+            s["export_folder_override"] = Py.Strip(TxtExportOverride.Text);
             s["auto_close_output"] = ChkAutoClose.IsChecked == true;
             s["hide_output"] = ChkHideOutput.IsChecked == true;
 
-            s["duct_type_name"] = TxtDuctType.Text.Trim();
-            s["duct_system_type_name"] = TxtDuctSystem.Text.Trim();
+            s["duct_type_name"] = Py.Strip(TxtDuctType.Text);
+            s["duct_system_type_name"] = Py.Strip(TxtDuctSystem.Text);
 
-            s["pipe_type_name"] = TxtPipeType.Text.Trim();
-            s["pipe_system_type_name"] = TxtPipeSystem.Text.Trim();
-            s["pipe_host_level"] = TxtPipeLevel.Text.Trim();
-            s["landxml_segment_name"] = TxtSegment.Text.Trim();
+            s["pipe_type_name"] = Py.Strip(TxtPipeType.Text);
+            s["pipe_system_type_name"] = Py.Strip(TxtPipeSystem.Text);
+            s["pipe_host_level"] = Py.Strip(TxtPipeLevel.Text);
+            s["landxml_segment_name"] = Py.Strip(TxtSegment.Text);
             s["landxml_off_e_m"] = lxE.Value;
             s["landxml_off_n_m"] = lxN.Value;
             s["landxml_off_z_m"] = lxZ.Value;
@@ -201,7 +201,7 @@ namespace DCForge.UI
             s["annotate_pipe_offset_mm"] = annOff.Value;
 
             s[Config.GITHUB_REPO_KEY] = Config.NormalizeGitHubRepo(TxtRepo.Text);
-            s["github_token"] = PwdToken.Password.Trim();
+            s["github_token"] = Py.Strip(PwdToken.Password);
 
             var hidden = new JArr();
             foreach (KeyValuePair<CheckBox, string> box in PanelChecks())
@@ -263,7 +263,7 @@ namespace DCForge.UI
         private void on_load_versions(object sender, RoutedEventArgs args)
         {
             string repo = Config.NormalizeGitHubRepo(TxtRepo.Text);
-            string token = PwdToken.Password.Trim();
+            string token = Py.Strip(PwdToken.Password);
             StatusText.Text = "Contacting GitHub...";
             try
             {
@@ -305,7 +305,7 @@ namespace DCForge.UI
             }
             string ver = _versions[idx];
             string repo = Config.NormalizeGitHubRepo(TxtRepo.Text);
-            string token = PwdToken.Password.Trim();
+            string token = Py.Strip(PwdToken.Password);
             string cur = Config.GetLocalVersion();
             if (Forms.Alert(
                     Py.Fmt("Install {} over the live add-in (currently {})?\n\n" +
