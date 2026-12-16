@@ -177,7 +177,7 @@ namespace DCForge.Lib
             object name = entry.Get("file");
             if (!Py.Truthy(name))
                 return (null, "empty");
-            string dest = Path.Combine(@base, PathText(name));
+            string dest = JoinName(@base, name);
             if (!File.Exists(dest))
                 return (null, "empty");
             bool? newer = SourceIsNewer(entry, dest);
@@ -209,7 +209,7 @@ namespace DCForge.Lib
             object name = Dict(((JObj)reg["slots"]).Get(slot, new JObj())).Get("file");
             if (!Py.Truthy(name))
                 return null;
-            string path = Path.Combine(@base, PathText(name));
+            string path = JoinName(@base, name);
             return File.Exists(path) ? path : null;
         }
 
@@ -237,7 +237,7 @@ namespace DCForge.Lib
                     return;
             try
             {
-                File.Delete(Path.Combine(@base, PathText(name)));
+                File.Delete(JoinName(@base, name));
             }
             catch (Exception) { }
         }
@@ -256,7 +256,7 @@ namespace DCForge.Lib
             {
                 JObj entry = Dict(((JObj)reg["slots"]).Get(slot, new JObj()));
                 object name = entry.Get("file");
-                string dest = Py.Truthy(name) ? Path.Combine(@base, PathText(name)) : null;
+                string dest = Py.Truthy(name) ? JoinName(@base, name) : null;
                 bool exists = Py.Truthy(name) && File.Exists(dest);
                 bool stale = exists && SourceIsNewer(entry, dest) == true;
                 // a name that is not text is falsy by now (anything else raised above): reported as null
@@ -278,7 +278,23 @@ namespace DCForge.Lib
             return o;
         }
 
-        /// <summary>A file name / path read from the registry: the os.path functions raise on anything but text.</summary>
+        /// <summary>
+        /// os.path.join(base, name) with a file name read from the registry:
+        /// ntpath.join under IronPython 2.7 fails on anything but text, each
+        /// kind of value in its own way.
+        /// </summary>
+        private static string JoinName(string @base, object name)
+        {
+            if (name is string s)
+                return Path.Combine(@base, s);
+            if (name is JArr)
+                throw new TypeError("unsupported operand type(s) for +: 'str' and 'list'");
+            if (name is JObj)
+                throw new KeyError("0");
+            throw new TypeError(Py.Fmt("object of type '{}' has no len()", TypeName(name)));
+        }
+
+        /// <summary>A source path read from the registry: os.path.isfile / os.stat raise on anything but text.</summary>
         private static string PathText(object value)
         {
             var s = value as string;

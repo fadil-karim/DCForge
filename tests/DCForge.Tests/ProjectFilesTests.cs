@@ -316,10 +316,15 @@ namespace DCForge.Tests
                 Assert.False(row.stale);
                 Assert.True(string.IsNullOrEmpty(row.name));
             }
-            // truthy but not text: os.path.join raises
+            // truthy but not text: ntpath.join raises
+            WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": [1]}}}");
+            var lex = Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            Assert.Equal("unsupported operand type(s) for +: 'str' and 'list'", lex.Message);
+            WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": {\"a\": 1}}}}");
+            Assert.Throws<KeyError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": 5}}}");
             var ex = Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
-            Assert.Equal("expected str, got int", ex.Message);
+            Assert.Equal("object of type 'int' has no len()", ex.Message);
             Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.ListEntries(@base));
             Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
             // remove_slot swallows it (the delete sits in a try) and still removes the slot
