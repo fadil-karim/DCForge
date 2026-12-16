@@ -49,7 +49,7 @@ namespace DCForge.UI
                 row["Name"] = Py.Fmt("{0}", r.Name ?? "");
                 row["Posts"] = Py.Fmt("{0}", r.Posts ?? "");
                 row["Members"] = r.Members;
-                row["Updated"] = Py.Fmt("{0}", r.Updated ?? "");
+                row["Updated"] = Py.Fmt("{0}", r.Updated);     // a stored null shows "None", as u"{0}".format(None)
                 // the status can name the product ("layout updated in pyMEP")
                 row["Status"] = Brand.Text(Py.Fmt("{0}", r.Status ?? ""));
                 table.Rows.Add(row);
