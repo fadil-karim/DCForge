@@ -1,0 +1,9 @@
+{
+ "input": "mixed",
+ "timestamp": "20260502_171819",
+ "args": [
+  "--cover",
+  "62.5"
+ ],
+ "exit": 0
+}

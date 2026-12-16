@@ -1,0 +1,10 @@
+Collection,Run,ChainOrder,ElementType,ID
+1,1,1,Pipe,300009
+1,1,2,Fitting,300073
+1,1,3,Pipe,300134
+1,2,1,Pipe,300161
+1,2,2,Fitting,300165
+1,2,3,Pipe,300215
+1,3,1,Pipe,300216
+1,3,2,Fitting,300251
+1,3,3,Pipe,300281

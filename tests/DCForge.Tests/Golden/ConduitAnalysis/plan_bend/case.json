@@ -1,0 +1,9 @@
+{
+ "input": "plan_bend",
+ "timestamp": "20260418_101500",
+ "args": [
+  "--cover",
+  "75"
+ ],
+ "exit": 0
+}
