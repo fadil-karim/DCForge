@@ -1031,6 +1031,17 @@ namespace DCForge.Lib
             IEnumerable<(double x, double y, double z)> origins, IEnumerable<double> values,
             (double x, double y, double z) lineDir, Func<(double x, double y, double z), double> along)
         {
+            return PositionsFromSegments(origins, values.Select(v => (double?)v), lineDir, along);
+        }
+
+        /// <summary>
+        /// PositionsFromSegments for Revit's Dimension.Value / DimensionSegment.Value
+        /// (a double?): a missing length counts as 0 (the Python's float(v or 0.0)).
+        /// </summary>
+        public static List<double> PositionsFromSegments(
+            IEnumerable<(double x, double y, double z)> origins, IEnumerable<double?> values,
+            (double x, double y, double z) lineDir, Func<(double x, double y, double z), double> along)
+        {
             var pts = new List<double>();
             int i = 0;
             using (var eo = origins.GetEnumerator())
@@ -1039,7 +1050,7 @@ namespace DCForge.Lib
                 while (eo.MoveNext() && ev.MoveNext())
                 {
                     var o = eo.Current;
-                    double half = 0.5 * ev.Current;
+                    double half = 0.5 * (ev.Current ?? 0.0);
                     var start = (o.x - lineDir.x * half, o.y - lineDir.y * half, o.z - lineDir.z * half);
                     var end = (o.x + lineDir.x * half, o.y + lineDir.y * half, o.z + lineDir.z * half);
                     if (i == 0) pts.Add(along(start));

@@ -833,5 +833,69 @@ namespace DCForge.Tests
         {
             Assert.Equal(new[] { 1 }, CS.FilterLabels(new[] { null, "abc" }, "ab"));
         }
+
+        // ------------------------------------------------------------------
+        // added: differential checks, expected values printed by the Python
+        // original (json.dumps / repr of its results)
+        // ------------------------------------------------------------------
+
+        [Theory]
+        [InlineData("", "{\"kind\": \"all\", \"start\": null, \"nums\": []}")]
+        [InlineData("ALL", "{\"kind\": \"all\", \"start\": null, \"nums\": []}")]
+        [InlineData(" 3 - ", "{\"kind\": \"from\", \"start\": 3, \"nums\": []}")]
+        [InlineData("5-2", "{\"kind\": \"exact\", \"start\": null, \"nums\": [5, 4, 3, 2]}")]
+        [InlineData("1-3,5;5 7", "{\"kind\": \"exact\", \"start\": null, \"nums\": [1, 2, 3, 5, 7]}")]
+        [InlineData("2,x", "null")]
+        [InlineData("0-0", "{\"kind\": \"exact\", \"start\": null, \"nums\": [0]}")]
+        [InlineData(",,", "null")]
+        [InlineData("1 -", "{\"kind\": \"from\", \"start\": 1, \"nums\": []}")]
+        [InlineData("07, 7", "{\"kind\": \"exact\", \"start\": null, \"nums\": [7]}")]
+        public void Diff_parse_plane_spec(string spec, string expected)
+        {
+            Assert.Equal(expected, Json.Dumps(CS.ParsePlaneSpec(spec)));
+        }
+
+        [Theory]
+        [InlineData(0.0, 0.0, 0.0)]
+        [InlineData(0.7853981633974483, 0.7853981633974483, 0.7853981633974483)]
+        [InlineData(0.8, -0.7707963267948965, 0.8)]
+        [InlineData(-0.8, 0.7707963267948965, 0.7707963267948965)]
+        [InlineData(3.0, -0.14159265358979312, -0.14159265358979295)]
+        [InlineData(-3.0, 0.14159265358979312, 0.14159265358979328)]
+        [InlineData(7.5, -0.3539816339744828, -0.3539816339744826)]
+        public void Diff_upright_rotation(double angle, double north, double tilted)
+        {
+            Assert.Equal(north, CS.UprightRotation(angle));
+            Assert.Equal(tilted, CS.UprightRotation(angle, 0.3));
+        }
+
+        [Fact]
+        public void Diff_normalise_rule_and_label()
+        {
+            var a = new JObj
+            {
+                { "kind", "pipes" }, { "cats", "Conduit" }, { "cols", 0L }, { "rows", 0L }, { "setout", 1L },
+                { "across", "X01 , y2" }, { "up", "z1" },
+            };
+            Assert.Equal("{\"kind\": \"pipes\", \"cats\": [\"conduit\"], \"cols\": false, \"rows\": false, \"setout\": true, \"across\": \"x1, y2\", \"up\": \"z1\"}",
+                         Json.Dumps(CS.NormaliseRule(a)));
+            Assert.Equal("conduits  centrelines: setting-out from x1, y2 / z1", CS.RuleLabel(a));
+            var b = new JObj { { "axis", " Y " }, { "spec", null }, { "mode", "direct" }, { "skip", 0L } };
+            Assert.Equal("{\"kind\": \"planes\", \"axis\": \"y\", \"spec\": \"all\", \"mode\": \"direct\", \"skip\": false, \"inside\": true}",
+                         Json.Dumps(CS.NormaliseRule(b)));
+            Assert.Equal("y  all  direct  (all or nothing)  (inside the outline)", CS.RuleLabel(b));
+            var c = new JObj { { "kind", "pipes" }, { "cats", new JArr { "duct", "pipe" } }, { "rows", false } };
+            Assert.Equal("{\"kind\": \"pipes\", \"cats\": [\"pipe\", \"duct\"], \"cols\": true, \"rows\": false, \"setout\": false, \"across\": \"\", \"up\": \"\"}",
+                         Json.Dumps(CS.NormaliseRule(c)));
+            Assert.Equal("pipes + ducts  centrelines: columns above", CS.RuleLabel(c));
+        }
+
+        [Fact]
+        public void Diff_sheet_text()
+        {
+            Assert.Equal("S-07/007", CS.SheetText("S-{nn}/{nnn}", 7));
+            Assert.Equal("3", CS.SheetText("  ", 3));
+            Assert.Equal("12", CS.SheetText(null, 12));
+        }
     }
 }

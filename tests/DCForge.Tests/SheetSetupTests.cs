@@ -305,5 +305,30 @@ namespace DCForge.Tests
             Assert.Empty(blank.centres[0]);
             Assert.Equal(0, blank.below);
         }
+
+        // ------------------------------------------------------------------
+        // added: differential check, expected value printed by the Python
+        // original (json.dumps of group_chamber_views)
+        // ------------------------------------------------------------------
+
+        [Fact]
+        public void Diff_group_chamber_views()
+        {
+            var views = new List<(string name, string kind)>
+            {
+                ("LV1/Z1 SIDE B", "section"), ("Plan lv1/z1", "plan"), ("LV1 SIDE A", "section"),
+                ("Level 1", "plan"), ("LV1/Z1 SIDE A_2", "section"), ("LV1/Z10", "plan"), ("x", "section"),
+            };
+            var groups = SS.GroupChamberViews(views, new[] { "LV1/Z1", "LV1/Z10" });
+            var parts = groups.Select(kv => Py.Fmt("{0}: plans {1} sections {2}", kv.Key,
+                                                   string.Join("|", kv.Value.Plans),
+                                                   string.Join("|", kv.Value.Sections.Select(t => t.letter + "=" + t.name))));
+            Assert.Equal(new[]
+            {
+                "LV1/Z1: plans Plan lv1/z1 sections A=LV1/Z1 SIDE A_2|B=LV1/Z1 SIDE B",
+                "LV1: plans  sections A=LV1 SIDE A",
+                "LV1/Z10: plans LV1/Z10 sections ",
+            }, parts);
+        }
     }
 }
