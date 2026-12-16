@@ -234,6 +234,8 @@ exception = traceback in the output window + cancelled.
 | `pymep_config.load_settings()` / `save_settings(s)` | `Config.LoadSettings()` / `Config.SaveSettings(s)` (a `JObj`) |
 | `pymep_config.get_export_folder(doc.Title)` | `Config.GetExportFolder(doc.Title)` |
 | `sessionmgr.reload_pyrevit()` | not needed - ask before porting such a line |
+| `sys._pymep_pipeline` (the Sheets Full Pipeline hand-off) | `PipelineHandoff.Pipe` (may be `null`), `PipelineHandoff.PipeOrEmpty` for `getattr(sys, "_pymep_pipeline", None) or {}` - same keys |
+| `exec(compile(open(script).read(), ..))` of another button's script | `RunStep(new OtherCommand())` inside a command - same context, exceptions (`ScriptExit` included) reach the caller |
 
 The dialogs' default title is the running command's bundle name, exactly as
 under pyRevit - do not pass a title the Python did not pass.

@@ -82,6 +82,24 @@ namespace DCForge.Framework
 
         /// <summary>The command's body - the port of the script.</summary>
         protected abstract void Run();
+
+        /// <summary>
+        /// Run another command's body inside this one - what pyMEP does when
+        /// Sheets Full Pipeline compiles and exec()s the script of the button
+        /// that owns a step. The step sees the same Revit context and the same
+        /// output window. Like exec(), nothing is caught here: a
+        /// <see cref="ScriptExit"/> (the step stopped itself) or any other
+        /// exception reaches the caller, which decides what it means.
+        /// </summary>
+        protected void RunStep(DcfCommand step)
+        {
+            if (step == null) throw new ArgumentNullException("step");
+            step.CommandData = CommandData;
+            step.UiApp = UiApp;
+            step.UiDoc = UiDoc;
+            step.Doc = Doc;
+            step.Run();
+        }
     }
 
     /// <summary>revit.get_selection(): the current selection as elements, and a way to replace it.</summary>
