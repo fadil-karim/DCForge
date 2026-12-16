@@ -33,7 +33,7 @@ namespace DCForge.Core
         public static List<Dictionary<string, string>> ReadCsvDicts(string filepath)
         {
             string text = PyFile.ReadRaw(filepath).Replace("\r", "");
-            var lines = text.Split('\n').Where(l => l.Trim().Length > 0);
+            var lines = text.Split('\n').Where(l => Py.Strip(l).Length > 0);
             return PyCsv.DictReader(lines);
         }
 
