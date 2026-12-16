@@ -14,8 +14,8 @@ namespace DCForge.Tests
     /// (lib/pymep_place_coords.py, run under CPython 3) gives for the same
     /// input. Plain arithmetic must match to the bit; what goes through
     /// cos / sin / hypot is compared with a tolerance, since the last bit
-    /// of those depends on the maths library. No case sits on an exact
-    /// rounding tie (CPython rounds those half-even, .NET away from zero).
+    /// of those depends on the maths library. Texts on exact rounding ties
+    /// and past 15 significant digits are IronPython 2.7.12's.
     /// </summary>
     public class PlaceCoordsGeneratedTests
     {
@@ -783,6 +783,13 @@ namespace DCForge.Tests
             Assert.Equal("376296293", PlaceCoords.Fmt(1234567.891, "mm", 0));
             Assert.Equal("376296293.18", PlaceCoords.Fmt(1234567.891, "mm", 2));
             Assert.Equal("376296293.176800", PlaceCoords.Fmt(1234567.891, "mm", 6));
+            // exact ties and 15-digit rounding, from IronPython 2.7.12
+            Assert.Equal("3", PlaceCoords.Fmt(2.5, "ft", 0));
+            Assert.Equal("0.13", PlaceCoords.Fmt(0.125, "ft", 2));
+            Assert.Equal("-0.13", PlaceCoords.Fmt(-0.125, "ft", 2));
+            Assert.Equal("1.001", PlaceCoords.Fmt(1.0005, "ft", 3));
+            Assert.Equal("1", PlaceCoords.Fmt(0.5 / 304.8, "mm", 0));
+            Assert.Equal("0.01", PlaceCoords.Fmt(1.0 / 0.3048 * 0.0125, "m", 2));
             Assert.Equal("1234567.891", PlaceCoords.Fmt(1234567.891, "ft"));
             Assert.Equal("1234568", PlaceCoords.Fmt(1234567.891, "ft", 0));
             Assert.Equal("1234567.89", PlaceCoords.Fmt(1234567.891, "ft", 2));

@@ -351,9 +351,7 @@ namespace DCForge.Tests
             foreach (JArr l in (JArr)Gold.Value["labels"])
             {
                 // IronPython's '{:g}' prints tiny numbers in fixed notation ('0.000012' for
-                // 1.2345e-05); Py.Fmt follows CPython there - a framework difference, not
-                // something a real fence spacing ever reaches
-                if (Py.FloatOr(((JObj)l[0]).Get("spacing_mm"), 1.0) < 1e-4) continue;
+                // 1.2345e-05), and so does Py.Fmt
                 Assert.Equal((string)l[1], Fence.FenceLabel((JObj)l[0]));
             }
             var po = (JArr)Gold.Value["priority_order"];
