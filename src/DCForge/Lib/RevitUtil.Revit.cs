@@ -160,6 +160,19 @@ namespace DCForge.Lib
                     var fab = elem as FabricationPart;
                     if (fab != null) cm = fab.ConnectorManager;
                 }
+                // the Python asked any element that has the property: a system carries one too
+                if (cm == null)
+                {
+                    var sys = elem as MEPSystem;
+                    if (sys != null) cm = sys.ConnectorManager;
+                }
+#if REVIT2026_OR_GREATER
+                if (cm == null)
+                {
+                    var an = elem as Autodesk.Revit.DB.Structure.AnalyticalElement;
+                    if (an != null) cm = an.ConnectorManager;
+                }
+#endif
                 if (cm == null)
                 {
                     var fi = elem as FamilyInstance;
