@@ -418,6 +418,27 @@ the user saw in pyMEP. Surprising cases (IronPython 2.7.12 on .NET 8, CPython 3 
 | `json.dumps(u"caf\xe9")` (ensure_ascii) | crashes (`UnicodeEncodeError`) | `"caf\u00e9"` |
 | `math.degrees(1e308)` | `OverflowError: math range error` | `inf` |
 
+Rules that follow from it:
+
+- `int(text)` is `Py.Int(s)` (32 bits) or `Py.Long(s)` (64 bits). Both read
+  text the way IronPython's own parser does - whitespace around the number
+  and after the sign, Arabic-Indic digits - and raise its two `ValueError`
+  texts: `invalid literal for int() with base 10: '<repr>'` and, for a
+  trailing `L` among others, `invalid integer number literal`.
+- A writer whose Python calls the standard `json` module escapes DEL as
+  `\u007f`; a `pymep_json` writer leaves it raw. Bridge and COBie files are
+  written by the standard module, so their writers replace DEL after
+  `Json.Dumps`; every other writer leaves it alone.
+- `json.dumps(indent=N)` keeps `", "` in front of every line break unless
+  the Python passes `separators`. Only `pymep_vt_schema` does
+  (`VtSchema.Dumps` passes `itemSeparator: ","`).
+- Use the Core exception classes (`ValueError`, `TypeError`, ...) and
+  `Py.Hypot` / `Py.Radians` / `Py.Degrees`, never a private copy: the shared
+  ones follow IronPython's formulas to the last bit (`x * (pi / 180)`, not
+  `x * pi / 180`) and raise its `OverflowError` where it does.
+- `tests/DCForge.Tests/JsonWritersTests.cs` holds every JSON file layout
+  byte for byte as IronPython wrote it; a new writer gets its case there.
+
 Deliberate differences - the only places DCForge does not follow
 IronPython:
 
@@ -428,6 +449,8 @@ IronPython:
 | JSON object key order | dict hash order | insertion order (`JObj`), or sorted with `sort_keys` | files are equal in content, not in key order; everything pyMEP reads back is order-free |
 | `System.Int64` values (`ElementId.Value` on Revit 2024+) | repr `5L` | an `int` when it fits 32 bits, a long (`L`) past it | the C# type does not say whether the Python value was an int or a long |
 | `float32` / `decimal` arguments | `SingleOps` / `Decimal` formatting | converted to the double with the same shortest text | pyMEP never formats them |
+| `int(text)` past 64 bits (`Py.Long`), past 32 bits (`Py.Int`) | a long of any size | `ValueError` with the invalid-literal text; a .NET `OverflowException` from `Py.Int` | no stored id or count in pyMEP's data is that large; ids are read with `Py.Long` |
+| `float(None)` | `SystemError` (a .NET null reference) | `TypeError` | every caller catches `Exception`; the text is never shown |
 | number formatting culture | the thread culture in a few `ToString()` calls | invariant | a German Windows must print `1.5` |
 
 `Py3` (`Py3.Repr`, `Py3.Str`, `Py3.Round`) is the CPython 3 behaviour
