@@ -24,7 +24,7 @@ what pyMEP does on the same model.
 - [ ] Open one dialog-heavy tool (Merge Pipes, Bulk Change) on 2022-2024 and on 2025+: layout, fonts, Esc closes, the window sits over Revit.
 - [ ] A tool's error shows a traceback in the output window and leaves the model unchanged; a cancelled pick ends silently.
 - [ ] A German (or other comma-decimal) Windows prints `1.5`, not `1,5`, in an output table.
-- [ ] On 2022-2024, spot-check a few printed numbers against pyMEP (the Element Coordinates table, a "{:.3f}" value): only .NET 8 output was verified by tests.
+- [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCForge follows it on each.
 
 ## Setup
 
@@ -113,6 +113,7 @@ what pyMEP does on the same model.
 
 ### Apply Edits
 - [ ] Re-grade a main (also a tee-split one), move to a workset, rebuild branches; the edits file renamed `.applied.json`.
+- [ ] A hand-made edits file without a `saved` stamp is applied again on every run, as in pyMEP.
 
 ### Network Settings
 - [ ] The window saves its values.
@@ -215,9 +216,11 @@ what pyMEP does on the same model.
 
 ### Annotate
 - [ ] Label placement, leader side and end; the dialog's slots, suffixes and preview.
+- [ ] A label placed right of its bank has no leader, one placed left has (as in pyMEP).
 
 ### Pipe End Elev
 - [ ] Spot elevations placed; the value override with metric and with imperial project units.
+- [ ] A pipe whose outside-diameter parameter is empty is treated as it is in pyMEP (the connector is not asked).
 
 ### Pipe Dia+Slope
 - [ ] Labels placed; the workset picker on a workshared model.
