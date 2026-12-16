@@ -507,7 +507,7 @@ namespace DCForge.Commands
                                             {
                                                 overrideSkipped += 1;
                                                 why = Py.Fmt("ValueOverride refused ({})",
-                                                             ex.GetType().Name);
+                                                             Py.ExcName(ex));
                                                 overrideReasons[why] =
                                                     Py.Get(overrideReasons, why, 0) + 1;
                                             }
@@ -522,7 +522,7 @@ namespace DCForge.Commands
                             catch (Exception ex)
                             {
                                 skipApiException += 1;
-                                lastExceptionMsg = Py.Fmt("{}: {}", ex.GetType().Name, ex.Message);
+                                lastExceptionMsg = Py.Fmt("{}: {}", Py.ExcName(ex), ex.Message);
                             }
                         }
                     }
@@ -533,7 +533,7 @@ namespace DCForge.Commands
                 {
                     t.RollBack();
                     Forms.Alert(Py.Fmt("Failed mid-batch (placed {} so far):\n\n{}: {}",
-                                       placed, ex.GetType().Name, ex.Message),
+                                       placed, Py.ExcName(ex), ex.Message),
                                 exitscript: true);
                     throw Script.Exit();
                 }

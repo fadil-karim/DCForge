@@ -244,7 +244,7 @@ namespace DCForge.Commands
                         catch (Exception ex)
                         {
                             skippedError += 1;
-                            lastErrorMsg = Py.Fmt("{}: {}", ex.GetType().Name, ex.Message);
+                            lastErrorMsg = Py.Fmt("{}: {}", Py.ExcName(ex), ex.Message);
                         }
                     }
                     t.Commit();
@@ -254,7 +254,7 @@ namespace DCForge.Commands
                     t.RollBack();
                     Forms.Alert(Py.Fmt("Rolled back (placed {} of {} before the error):\n\n" +
                                        "{}: {}", written, pipes.Count,
-                                       ex.GetType().Name, ex.Message),
+                                       Py.ExcName(ex), ex.Message),
                                 exitscript: true);
                     throw Script.Exit();
                 }

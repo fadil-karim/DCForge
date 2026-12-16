@@ -456,7 +456,7 @@ namespace DCForge.Commands
                         catch (Exception ex)
                         {
                             notPlaced.Add((rec.text.Replace("\n", " / "),
-                                           Py.Fmt("{}: {}", ex.GetType().Name, ex.Message)));
+                                           Py.Fmt("{}: {}", Py.ExcName(ex), ex.Message)));
                             continue;
                         }
                         if (note == null)
@@ -497,7 +497,7 @@ namespace DCForge.Commands
                     t.RollBack();
                     Forms.Alert(Py.Fmt("Failed during batch placement (placed {} of {} before " +
                                        "the error):\n\n{}: {}",
-                                       placed, labels.Count, ex.GetType().Name, ex.Message),
+                                       placed, labels.Count, Py.ExcName(ex), ex.Message),
                                 exitscript: true);
                     throw Script.Exit();
                 }
