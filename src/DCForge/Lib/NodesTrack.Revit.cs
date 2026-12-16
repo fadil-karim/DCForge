@@ -13,10 +13,10 @@ namespace DCForge.Lib
     // geometry decisions live in src/DCForge.Core/Lib/NodesTrack.cs).
     public static partial class NodesTrack
     {
-        // "{}".format(ex): a KeyError prints its key in quotes, everything else its message
+        // "{}".format(ex): under IronPython 2.7 a KeyError prints its bare key (no quotes, unlike CPython) - the message
         private static string ExcText(Exception ex)
         {
-            return ex is KeyError ? Py.Repr(ex.Message) : ex.Message;
+            return ex.Message;
         }
 
         // ---------------------------------------------------------------------------
