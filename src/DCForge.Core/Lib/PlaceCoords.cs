@@ -751,7 +751,8 @@ namespace DCForge.Lib
             {
                 if (!string.IsNullOrEmpty(category) && e.Category != category)
                     continue;
-                string hay = Py.Fmt("{0} {1}", e.Label ?? "", e.Category ?? "").ToLowerInvariant();
+                // e.get("label", u""): a label of None reads "None", as the Python formats it
+                string hay = Py.Fmt("{0} {1}", e.Label, e.Category).ToLowerInvariant();
                 if (words.All(w => Py.In(w, hay)))
                     res.Add(e);
             }
