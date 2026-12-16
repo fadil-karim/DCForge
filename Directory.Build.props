@@ -1,15 +1,28 @@
 <Project>
   <!--
-    One version for everything: version.txt at the repository root ("v1.2.0").
-    Bumping that file IS the release step - the tag-release workflow tags the
-    commit with it, and the installer and the ribbon's setup panel read it.
+    One version for everything: version.txt at the repository root ("v1.4").
+    Setting that file is the versioning step of a release - the assembly
+    name, the ribbon's setup panel and the installer all read it.
   -->
   <PropertyGroup>
     <DcfVersionTag>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</DcfVersionTag>
     <DcfVersion>$(DcfVersionTag.TrimStart('vV'))</DcfVersion>
     <Version>$(DcfVersion)</Version>
-    <AssemblyVersion>$(DcfVersion).0</AssemblyVersion>
-    <FileVersion>$(DcfVersion).0</FileVersion>
+    <!--
+      The assembly version always has four parts ("1.4" -> "1.4.0.0"). WPF
+      writes it into the address of every compiled dialog layout and, on
+      .NET Framework (Revit 2022-2024), finds the add-in again only when it
+      matches the loaded assembly's version part for part. With fewer parts
+      no dialog opens there: "Could not load file or assembly DCForge.1.4,
+      Version=1.4.0". tools\uismoke.ps1 is the check that catches it.
+    -->
+    <DcfVersionParts>$(DcfVersion.Split('.').Length)</DcfVersionParts>
+    <DcfVersion4 Condition="'$(DcfVersionParts)' == '1'">$(DcfVersion).0.0.0</DcfVersion4>
+    <DcfVersion4 Condition="'$(DcfVersionParts)' == '2'">$(DcfVersion).0.0</DcfVersion4>
+    <DcfVersion4 Condition="'$(DcfVersionParts)' == '3'">$(DcfVersion).0</DcfVersion4>
+    <DcfVersion4 Condition="'$(DcfVersionParts)' == '4'">$(DcfVersion)</DcfVersion4>
+    <AssemblyVersion>$(DcfVersion4)</AssemblyVersion>
+    <FileVersion>$(DcfVersion4)</FileVersion>
     <InformationalVersion>$(DcfVersionTag)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Glent Group</Company>

@@ -6,8 +6,8 @@ name: release
 # with the title and description that came with the push. Publishing one
 # starts this workflow. It checks out the tagged commit, makes sure
 # version.txt there agrees with the tag, builds DCForge.zip and
-# DCForge-Setup.exe on a Windows runner, tries the installer out and uploads
-# both files to that release.
+# DCForge-Setup.exe on a Windows runner, loads every dialog of each build,
+# tries the installer out and uploads both files to that release.
 #
 # DCForge > Install Update only offers releases that carry DCForge.zip, so a
 # release stays invisible to it for the few minutes this takes - nobody can
@@ -65,6 +65,10 @@ jobs:
       - name: Build the package and the installer
         shell: pwsh
         run: installer\build.ps1
+
+      - name: Load every dialog without Revit
+        shell: pwsh
+        run: tools\uismoke.ps1
 
       - name: Try the installer
         shell: pwsh
