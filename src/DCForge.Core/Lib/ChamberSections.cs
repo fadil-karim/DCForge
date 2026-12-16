@@ -34,7 +34,7 @@ namespace DCForge.Lib
         public static string ChamberKey(object mark)
         {
             if (!Py.Truthy(mark)) return "";
-            return Py.Fmt("{0}", mark).Trim();
+            return Py.Strip(Py.Fmt("{0}", mark));
         }
 
         public const string SETTINGS_SECTION_OFFSET = "chamber_section_offset_mm";
@@ -255,7 +255,7 @@ namespace DCForge.Lib
             {
                 foreach (var kv in sides)
                     if (Py.Truthy(kv.Key) && Py.Truthy(kv.Value))
-                        sideTypes[Py.Fmt("{0}", kv.Key).Trim().ToUpperInvariant()] = kv.Value;
+                        sideTypes[Py.Strip(Py.Fmt("{0}", kv.Key)).ToUpperInvariant()] = kv.Value;
             }
             object type = settings.Get(SETTINGS_SECTION_TYPE);
             return new JObj
@@ -304,9 +304,9 @@ namespace DCForge.Lib
         /// </summary>
         public static string SheetText(object pattern, long n)
         {
-            string text = TextOr(pattern, "").Trim();
+            string text = Py.Strip(TextOr(pattern, ""));
             if (!Py.In("{n}", text) && !Py.In("{nn}", text) && !Py.In("{nnn}", text))
-                text = (text + " {n}").Trim();
+                text = Py.Strip(text + " {n}");
             return text.Replace("{nnn}", Py.Fmt("{0:03d}", n))
                        .Replace("{nn}", Py.Fmt("{0:02d}", n))
                        .Replace("{n}", Py.Fmt("{0}", n));
@@ -390,7 +390,7 @@ namespace DCForge.Lib
             if (!string.IsNullOrEmpty(remembered) && list.Contains(remembered)) return remembered;
             string want = DEFAULT_DIM_TYPE_NAME.ToLowerInvariant();
             foreach (string n in list)
-                if (Py.Fmt("{0}", n).Trim().ToLowerInvariant() == want) return n;
+                if (Py.Strip(Py.Fmt("{0}", n)).ToLowerInvariant() == want) return n;
             return list.Count > 0 ? list[0] : null;
         }
 
@@ -482,7 +482,7 @@ namespace DCForge.Lib
             var list = names == null ? new List<string>() : names.ToList();
             if (!string.IsNullOrEmpty(remembered) && list.Contains(remembered)) return remembered;
             foreach (string n in list)
-                if (Py.Fmt("{0}", n).Trim().ToLowerInvariant() == SEED_PREFERRED_NAME) return n;
+                if (Py.Strip(Py.Fmt("{0}", n)).ToLowerInvariant() == SEED_PREFERRED_NAME) return n;
             if (list.Count == 1) return list[0];
             return null;
         }
@@ -494,8 +494,8 @@ namespace DCForge.Lib
         public static double? ParseMm(string text)
         {
             if (text == null) return null;
-            string s = text.Trim();
-            if (Py.EndsWith(s.ToLowerInvariant(), "mm")) s = s.Substring(0, s.Length - 2).Trim();
+            string s = Py.Strip(text);
+            if (Py.EndsWith(s.ToLowerInvariant(), "mm")) s = Py.Strip(s.Substring(0, s.Length - 2));
             s = s.Replace(",", ".");
             if (s.Length == 0) return null;
             double v;
@@ -640,7 +640,7 @@ namespace DCForge.Lib
         /// </summary>
         public static JObj ParsePlaneSpec(object spec)
         {
-            string text = TextOr(spec, "").Trim().ToLowerInvariant();
+            string text = Py.Strip(TextOr(spec, "")).ToLowerInvariant();
             if (text == "" || text == "all" || text == "*") return PlaneSpec("all", null, new JArr());
             Match m = SPEC_FROM_RE.Match(text);
             if (m.Success)
@@ -704,7 +704,7 @@ namespace DCForge.Lib
         public static List<(string axis, long n)> ParsePlaneNames(object text)
         {
             var res = new List<(string axis, long n)>();
-            foreach (string tok in NAMES_SPLIT_RE.Split(TextOr(text, "").Trim()))
+            foreach (string tok in NAMES_SPLIT_RE.Split(Py.Strip(TextOr(text, ""))))
             {
                 if (tok.Length == 0) continue;
                 Match m = NAME_RE.Match(tok);
@@ -752,7 +752,7 @@ namespace DCForge.Lib
         {
             var d = rule as IDictionary<string, object>;
             if (d == null) return null;
-            string kind = TextOr(Py.Get(d, "kind"), RULE_PLANES).Trim().ToLowerInvariant();
+            string kind = Py.Strip(TextOr(Py.Get(d, "kind"), RULE_PLANES)).ToLowerInvariant();
             if (kind == RULE_PIPES)
             {
                 object raw = Py.Get(d, "cats");
@@ -761,7 +761,7 @@ namespace DCForge.Lib
                 else if (raw is string) given = new[] { raw };        // one name given as text
                 else given = Iterate(raw);
                 var have = new HashSet<string>(StringComparer.Ordinal);
-                foreach (object c in given) have.Add(Py.Fmt("{0}", c).Trim().ToLowerInvariant());
+                foreach (object c in given) have.Add(Py.Strip(Py.Fmt("{0}", c)).ToLowerInvariant());
                 var cats = new JArr();
                 foreach (string c in PIPE_CATS)
                     if (have.Contains(c)) cats.Add(c);
@@ -778,10 +778,10 @@ namespace DCForge.Lib
                 };
             }
             if (kind != RULE_PLANES) return null;
-            string axis = TextOr(Py.Get(d, "axis"), "").Trim().ToLowerInvariant();
+            string axis = Py.Strip(TextOr(Py.Get(d, "axis"), "")).ToLowerInvariant();
             if (Array.IndexOf(DIM_AXES, axis) < 0) return null;
             object rawSpec = Py.Get(d, "spec");
-            string spec = Py.Fmt("{0}", rawSpec != null ? rawSpec : "all").Trim();
+            string spec = Py.Strip(Py.Fmt("{0}", rawSpec != null ? rawSpec : "all"));
             if (ParsePlaneSpec(spec) == null) return null;
             string mode = Py.Get(d, "mode") as string;
             if (mode != Z_CHAIN && mode != Z_DIRECT) mode = Z_CHAIN;

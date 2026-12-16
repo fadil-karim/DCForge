@@ -53,7 +53,7 @@ namespace DCForge.Lib
                 if (char.IsLetterOrDigit(ch) || ch == ' ' || ch == '_' || ch == '-' || ch == '.') keep.Append(ch);
                 else keep.Append('_');
             }
-            string name = keep.ToString().Trim();
+            string name = Py.Strip(keep.ToString());
             return name.Length > 0 ? name : "model";
         }
 

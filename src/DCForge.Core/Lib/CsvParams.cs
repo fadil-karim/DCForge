@@ -184,7 +184,7 @@ namespace DCForge.Lib
             if (text == null) throw new ArgumentNullException("text");
             foreach (string line in Py.SplitLines(text))
             {
-                if (line.Trim().Length == 0) continue;
+                if (Py.Strip(line).Length == 0) continue;
                 // sorted (count, -index) descending: the highest count, the earlier delimiter on a tie
                 int best = 0, bestCount = Py.Count(line, DELIMITERS[0]);
                 for (int i = 1; i < DELIMITERS.Length; i++)
@@ -268,7 +268,7 @@ namespace DCForge.Lib
             {
                 bool any = false;
                 foreach (string c in r)
-                    if (c.Trim().Length > 0) { any = true; break; }
+                    if (Py.Strip(c).Length > 0) { any = true; break; }
                 if (any) res.Add(r);
             }
             return res;
@@ -285,7 +285,7 @@ namespace DCForge.Lib
             int i = 0;
             foreach (string c in cells)
             {
-                string name = U(c).Trim();
+                string name = Py.Strip(U(c));
                 if (name.Length == 0) name = Py.Fmt("Column {0}", i + 1);
                 string @base = name;
                 string low = @base.ToLowerInvariant();
@@ -326,7 +326,7 @@ namespace DCForge.Lib
             for (int ri = 1; ri < rows.Count; ri++)
             {
                 var r = new List<string>();
-                foreach (string c in rows[ri]) r.Add(U(c).Trim());
+                foreach (string c in rows[ri]) r.Add(Py.Strip(U(c)));
                 while (r.Count < width) r.Add("");
                 if (r.Count > width) r.RemoveRange(width, r.Count - width);
                 body.Add(r);
@@ -341,9 +341,9 @@ namespace DCForge.Lib
             string text = U(name);
             int at = headers.IndexOf(text);
             if (at >= 0) return at;
-            string low = text.Trim().ToLowerInvariant();
+            string low = Py.Strip(text).ToLowerInvariant();
             for (int i = 0; i < headers.Count; i++)
-                if (headers[i].Trim().ToLowerInvariant() == low) return i;
+                if (Py.Strip(headers[i]).ToLowerInvariant() == low) return i;
             return -1;
         }
 
@@ -360,7 +360,7 @@ namespace DCForge.Lib
             var avoided = new HashSet<string>(avoid ?? new string[0]);
             int i = ColumnIndex(headers, wanted);
             if (i >= 0) return headers[i];
-            string low = U(Py.Truthy(wanted) ? wanted : "").Trim().ToLowerInvariant();
+            string low = Py.Strip(U(Py.Truthy(wanted) ? wanted : "")).ToLowerInvariant();
             if (low.Length > 0)
             {
                 foreach (string h in headers)
@@ -402,7 +402,7 @@ namespace DCForge.Lib
         public static string NormKey(object text, bool ignoreCase = true)
         {
             if (text == null) return "";
-            string s = WS.Replace(U(text), " ").Trim();
+            string s = Py.Strip(WS.Replace(U(text), " "));
             if (INT_LIKE.IsMatch(s))
             {
                 s = Py.Split(s, ".")[0];
@@ -441,7 +441,7 @@ namespace DCForge.Lib
         public static double? ToNumber(object text)
         {
             if (text == null) return null;
-            string s = U(text).Trim();
+            string s = Py.Strip(U(text));
             if (s.Length == 0) return null;
             if (DECIMAL_COMMA.IsMatch(s)) s = s.Replace(",", ".");
             Match m = NUMBER.Match(s);
@@ -476,7 +476,7 @@ namespace DCForge.Lib
         /// <summary>(ok, 1 or 0, why) for a Yes/No parameter.</summary>
         public static (bool ok, int? value, string why) ToYesno(object text)
         {
-            string s = U(text != null ? text : "").Trim().ToLowerInvariant();
+            string s = Py.Strip(U(text != null ? text : "")).ToLowerInvariant();
             if (Array.IndexOf(YES, s) >= 0) return (true, 1, "");
             if (Array.IndexOf(NO, s) >= 0 && s != "") return (true, 0, "");
             return (false, null, "not yes/no");
@@ -529,7 +529,7 @@ namespace DCForge.Lib
                 }
                 Py.SetDefault(seen, key, new List<string>()).Add(r[vi]);
                 mapping[key] = r[vi];
-                Py.SetDefault(shown, key, U(r[ki]).Trim());
+                Py.SetDefault(shown, key, Py.Strip(U(r[ki])));
             }
             var duplicates = new List<Duplicate>();
             foreach (string key in Py.Sorted(seen.Keys))
@@ -585,7 +585,7 @@ namespace DCForge.Lib
                 {
                     Id = e.Id,
                     Label = !string.IsNullOrEmpty(e.Label) ? e.Label : "",
-                    Key = U(!string.IsNullOrEmpty(e.Key) ? e.Key : "").Trim(),
+                    Key = Py.Strip(U(!string.IsNullOrEmpty(e.Key) ? e.Key : "")),
                     Old = U(e.Old != null ? e.Old : ""),
                     New = "",
                     Kind = "",
@@ -602,7 +602,7 @@ namespace DCForge.Lib
                 else
                 {
                     claimed.Add(key);
-                    string @new = U(mapping[key] != null ? mapping[key] : "").Trim();
+                    string @new = Py.Strip(U(mapping[key] != null ? mapping[key] : ""));
                     row.New = @new;
                     if (@new.Length == 0 && skipBlank)
                     {

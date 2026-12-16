@@ -114,7 +114,7 @@ namespace DCForge.Commands
         private static bool TryWhole(string text, out long n)
         {
             if (Py.TryInt(text, out n)) return true;
-            string t = (text ?? "").Trim();
+            string t = Py.Strip(text ?? "");
             int start = t.Length > 0 && (t[0] == '+' || t[0] == '-') ? 1 : 0;
             if (t.Length > start && t.Skip(start).All(c => c >= '0' && c <= '9'))
                 throw new OverflowException("long int too large to convert to an id");

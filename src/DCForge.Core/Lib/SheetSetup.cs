@@ -70,7 +70,7 @@ namespace DCForge.Lib
         public static string SideLetter(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
-            Match m = SIDE_RE.Match(name.Trim());
+            Match m = SIDE_RE.Match(Py.Strip(name));
             return m.Success ? m.Groups["letter"].Value : null;
         }
 
@@ -82,7 +82,7 @@ namespace DCForge.Lib
         public static string KeyFromSectionName(string name)
         {
             if (string.IsNullOrEmpty(name) || SideLetter(name) == null) return null;
-            string stem = Py.RStrip(SIDE_RE.Replace(name.Trim(), ""), " /_-").Trim();
+            string stem = Py.Strip(Py.RStrip(SIDE_RE.Replace(Py.Strip(name), ""), " /_-"));
             string key = ChamberSections.ChamberKey(stem);
             return key.Length > 0 ? key : null;
         }
@@ -155,7 +155,7 @@ namespace DCForge.Lib
             foreach (var view in views)
             {
                 if (string.IsNullOrEmpty(view.name)) continue;
-                string name = view.name.Trim();
+                string name = Py.Strip(view.name);
                 names.Add((name, view.kind));
                 if (view.kind == "section")
                 {
@@ -214,7 +214,7 @@ namespace DCForge.Lib
         public static long? ParseScale(string text)
         {
             if (text == null) return null;
-            string s = text.Trim().Replace(" ", "");
+            string s = Py.Strip(text).Replace(" ", "");
             if (s.Length == 0) return null;
             foreach (string sep in new[] { ":", "/" })
             {
@@ -284,7 +284,7 @@ namespace DCForge.Lib
         public static string TemplateChoice(object text)
         {
             if (!Py.Truthy(text)) return "";
-            string t = Py.Fmt("{0}", text).Trim();
+            string t = Py.Strip(Py.Fmt("{0}", text));
             if (t.Length == 0 || t == LEAVE_TEMPLATE || t == DEFAULT_VIEWPORT) return "";
             return t;
         }

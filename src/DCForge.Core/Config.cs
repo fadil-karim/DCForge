@@ -174,14 +174,14 @@ namespace DCForge.Core
         {
             object v = s.Get(key);
             if (!Py.Truthy(v)) return "";
-            return Py.Str(v).Trim();
+            return Py.Strip(Py.Str(v));
         }
 
         /// <summary>(s.get(key) or default).strip()</summary>
         private static string TextOr(JObj s, string key, string dflt)
         {
             object v = s.Get(key);
-            return (Py.Truthy(v) ? Py.Str(v) : dflt).Trim();
+            return Py.Strip(Py.Truthy(v) ? Py.Str(v) : dflt);
         }
 
         // -----------------------------------------------------------------
@@ -197,7 +197,7 @@ namespace DCForge.Core
                 name = name.Substring(0, name.Length - 4);
             const string invalid = "<>:\"/\\|?*";
             var chars = name.Select(ch => invalid.IndexOf(ch) >= 0 ? '_' : ch).ToArray();
-            string safe = new string(chars).Trim();
+            string safe = Py.Strip(new string(chars));
             return safe.Length > 0 ? safe : "Untitled";
         }
 
@@ -391,7 +391,7 @@ namespace DCForge.Core
             var s = value as string;
             if (s != null)
             {
-                string t = s.Trim().ToLowerInvariant();
+                string t = Py.Strip(s).ToLowerInvariant();
                 return t == "true" || t == "yes" || t == "1" || t == "on" || t == "y";
             }
             return Py.Truthy(value);
@@ -446,7 +446,7 @@ namespace DCForge.Core
         public static string GetLocalVersion()
         {
             if (_localVersion != null) return _localVersion;
-            try { return File.ReadAllText(Path.Combine(ExtRoot, "version.txt")).Trim(); }
+            try { return Py.Strip(File.ReadAllText(Path.Combine(ExtRoot, "version.txt"))); }
             catch (Exception) { return ""; }
         }
 
@@ -459,7 +459,7 @@ namespace DCForge.Core
         /// </summary>
         public static string NormalizeGitHubRepo(object value)
         {
-            string s = (Py.Truthy(value) ? Py.Str(value) : "").Trim();
+            string s = Py.Strip(Py.Truthy(value) ? Py.Str(value) : "");
             s = Regex.Replace(s, @"^https?://(www\.)?github\.com/", "", RegexOptions.IgnoreCase).Trim('/');
             if (s.ToLowerInvariant().EndsWith(".git", StringComparison.Ordinal)) s = s.Substring(0, s.Length - 4);
             if (s.Length == 0 || LEGACY_GITHUB_REPOS.Any(r => r.ToLowerInvariant() == s.ToLowerInvariant()))

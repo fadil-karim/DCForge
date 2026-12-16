@@ -113,8 +113,8 @@ namespace DCForge.Lib
         public static string MovedTo(string repo, string fullName)
         {
             if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(repo)) return null;
-            fullName = fullName.Trim();
-            return fullName.ToLowerInvariant() != repo.Trim().ToLowerInvariant() ? fullName : null;
+            fullName = Py.Strip(fullName);
+            return fullName.ToLowerInvariant() != Py.Strip(repo).ToLowerInvariant() ? fullName : null;
         }
 
         /// <summary>
@@ -147,7 +147,7 @@ namespace DCForge.Lib
         /// <summary>'v1.10.2' -> [1, 10, 2], or null when the tag isn't version-like.</summary>
         public static int[] VersionKey(string name)
         {
-            Match m = VersionRe.Match((name ?? "").Trim());
+            Match m = VersionRe.Match(Py.Strip(name ?? ""));
             if (!m.Success) return null;
             try { return m.Groups[1].Value.Split('.').Select(p => int.Parse(p, Py.Inv)).ToArray(); }
             catch (Exception) { return null; }
@@ -350,7 +350,7 @@ namespace DCForge.Lib
                 ZipArchiveEntry ver = zip.Entries.FirstOrDefault(e => e.FullName.Replace('\\', '/') == prefix + "version.txt");
                 if (ver != null)
                     using (var reader = new StreamReader(ver.Open(), Encoding.UTF8))
-                        version = reader.ReadToEnd().Trim();
+                        version = Py.Strip(reader.ReadToEnd());
                 return new PackageInfo
                 {
                     Version = version,
@@ -517,7 +517,7 @@ namespace DCForge.Lib
             {
                 string path = PointerPath;
                 if (!File.Exists(path)) return null;
-                string name = (File.ReadAllText(path).Split('\n').FirstOrDefault() ?? "").Trim().TrimStart((char)0xFEFF).Trim();
+                string name = Py.Strip(Py.Strip(File.ReadAllText(path).Split('\n').FirstOrDefault() ?? "").TrimStart((char)0xFEFF));
                 return IsFolderName(name) ? name : null;
             }
             catch (Exception) { return null; }
@@ -595,7 +595,7 @@ namespace DCForge.Lib
                     throw new RuntimeError(Py.Fmt("the extracted zip has no content\\ribbon.json or no bin folder - not a {} build?", Brand.Name));
 
                 string version = "";
-                try { version = File.ReadAllText(Path.Combine(root, "version.txt")).Trim(); }
+                try { version = Py.Strip(File.ReadAllText(Path.Combine(root, "version.txt"))); }
                 catch (Exception) { version = ""; }
 
                 // a folder of its own: the running copy is never touched (its
