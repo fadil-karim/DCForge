@@ -91,7 +91,7 @@ namespace DCForge.Lib
                 if (backOld != null)
                 {
                     double rounding = 2.0 * Math.Abs(backOld.Value - valueFt);
-                    tol = tol > rounding ? tol : rounding;      // max(tol, ...) the way IronPython picks
+                    tol = rounding > tol ? rounding : tol;      // max(tol, ...): the first unless the second is larger
                 }
                 if (back == null || Math.Abs(back.Value - target) > tol)
                     continue;

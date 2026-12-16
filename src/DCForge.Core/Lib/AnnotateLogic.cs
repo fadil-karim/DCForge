@@ -160,7 +160,7 @@ namespace DCForge.Lib
             // a run split into segments must count ONCE: cells closer than
             // this are the same position in the bank
             double smallest = 0.4 * MinOf(members.Select(i => items[i].Dia));
-            double tol = 10.0 > smallest ? 10.0 : smallest;      // max(10.0, ...) the way IronPython picks
+            double tol = smallest > 10.0 ? smallest : 10.0;      // max(10.0, ...): the first unless the second is larger
             string combo = Annotate.ComboText(cells, tol, swap: swap);
             string dia = Annotate.SizesText(members.Select(i => items[i].Size));
             string slope = isPipe
