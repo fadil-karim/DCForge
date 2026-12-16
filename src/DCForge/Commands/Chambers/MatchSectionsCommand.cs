@@ -597,7 +597,7 @@ namespace DCForge.Commands
                     t.Start();
                     try
                     {
-                        // insertion order, as the IronPython dict iterates it
+                        // filled in insertion order; iterated below in IronPython's order
                         var tempMap = new List<(long eid, ML.RenameItem r)>();
                         foreach (ML.RenameItem r in changedPlan)
                         {
@@ -616,10 +616,13 @@ namespace DCForge.Commands
                             }
                         }
 
-                        foreach (var entry in tempMap)
+                        // temp_map.items(): IronPython iterates an int-keyed dict in its
+                        // hash-table order, not in insertion order
+                        var tempByEid = new Dictionary<long, ML.RenameItem>();
+                        foreach (var entry in tempMap) tempByEid[entry.eid] = entry.r;
+                        foreach (long eid in MergePipes.IpyKeyOrder(tempMap.Select(e => e.eid).ToList()))
                         {
-                            long eid = entry.eid;
-                            ML.RenameItem r = entry.r;
+                            ML.RenameItem r = tempByEid[eid];
                             View view = viewBySid[eid];
                             Exception firstEx;
                             try

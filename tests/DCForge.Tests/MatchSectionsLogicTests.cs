@@ -120,5 +120,14 @@ namespace DCForge.Tests
             Assert.Equal("K1_2 SIDE B_2", ML.PreviewNewName(true, planned.plan[1]));
             Assert.Equal("(already ok)", ML.PreviewNewName(true, planned.plan[3]));
         }
+
+        [Fact]
+        public void RenamePassFollowsIronPythonDictOrder()
+        {
+            // temp_map = {}; filled with these section ids in this order;
+            // IronPython 2.7.12 printed list(temp_map.keys()) as below
+            var order = MergePipes.IpyKeyOrder(new List<long> { 5000123, 12, 300, 4000001, 77 });
+            Assert.Equal(new List<long> { 300, 4000001, 12, 77, 5000123 }, order);
+        }
     }
 }
