@@ -697,5 +697,14 @@ namespace DCForge.Tests
                          "Skipped (Set() threw): 1  (last: E: m)",
                          PipeDiaSlopeLabelLogic.Summary(5, 1, 2, 1, 1, "E: m"));
         }
+
+        [Fact]
+        public void Leader_only_for_the_left_side()
+        {
+            // IronPython converted only the int 0 into TextNoteLeaderTypes:
+            // note.AddLeader(1) raised, so right-side labels had no leader.
+            Assert.True(AnnotateLogic.LeaderAccepted(AnnotateLogic.LEADER_LEFT));
+            Assert.False(AnnotateLogic.LeaderAccepted(AnnotateLogic.LEADER_RIGHT));
+        }
     }
 }

@@ -19,6 +19,16 @@ namespace DCForge.Lib
         public const int LEADER_LEFT = 0;
         public const int LEADER_RIGHT = 1;
 
+        /// <summary>
+        /// Whether note.AddLeader(side) went through under IronPython: it
+        /// converts only the int 0 into an enum argument, so AddLeader(1)
+        /// raised TypeError and the label was left without a leader.
+        /// </summary>
+        public static bool LeaderAccepted(int side)
+        {
+            return side == 0;
+        }
+
         /// <summary>One bank as section 4 of the script records it.</summary>
         public sealed class BankRecord
         {
