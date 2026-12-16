@@ -391,7 +391,10 @@ namespace DCForge.Commands
             else
             {
                 double mm;
-                if (!Py.TryFloat(maxdStr, out mm))
+                // (x / MM_PER_FOOT) ** 2 of a finite x too large to square raised
+                // OverflowError ("math range error") inside the same try
+                if (!Py.TryFloat(maxdStr, out mm) ||
+                    (!double.IsInfinity(mm) && double.IsInfinity(Math.Pow(mm / MM_PER_FOOT, 2))))
                 {
                     Forms.Alert("Enter a number in mm, or blank for no limit.", exitscript: true);
                     throw Script.Exit();
