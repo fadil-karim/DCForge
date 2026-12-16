@@ -1,0 +1,1788 @@
+[
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {},
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "create",
+     "150",
+     "200",
+     "0"
+    ],
+    [
+     "create",
+     "abc",
+     "200",
+     "0"
+    ],
+    [
+     "create",
+     "-5",
+     "200",
+     "0"
+    ],
+    [
+     "create",
+     "225",
+     "0",
+     "1.5"
+    ],
+    [
+     "create",
+     "225",
+     "x",
+     "1.5"
+    ],
+    [
+     "create",
+     "225",
+     "80",
+     "y"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": {
+      "auto_type": true,
+      "dia_mm": 150.0,
+      "invert_m": 0.0,
+      "pipe_type": "PVC",
+      "prefix": "Pipe",
+      "segment": null,
+      "slope_n": 200.0,
+      "style": "(styles starting with the prefix)",
+      "sys_type": "Storm",
+      "workset": null
+     },
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "abc",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "The diameter must be a positive number; the invert is in metres.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "-5",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "The diameter must be a positive number; the invert is in metres.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "225",
+     "dia_items": [],
+     "invert": "1.5",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "0",
+     "slope_en": true,
+     "status": "1 line(s) have no slope in their style name - give them a positive default gradient.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "225",
+     "dia_items": [],
+     "invert": "1.5",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "x",
+     "slope_en": true,
+     "status": "1 line(s) have no slope in their style name - give them a positive default gradient.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "225",
+     "dia_items": [],
+     "invert": "y",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "80",
+     "slope_en": true,
+     "status": "The diameter must be a positive number; the invert is in metres.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_dia_mm": 225.0,
+    "lines_invert_m": 41.25,
+    "lines_pipe_type": "PE",
+    "lines_prefix": "Slope",
+    "lines_segment": "PE - 80",
+    "lines_slope": 120.0,
+    "lines_style": "Pipe 1-80",
+    "lines_sys_type": "Foul",
+    "lines_workset": "Drain"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "create",
+     "300",
+     "100",
+     "40.5"
+    ],
+    [
+     "ws",
+     "Site"
+    ],
+    [
+     "style",
+     "Lines"
+    ],
+    [
+     "style",
+     "(any line style)"
+    ],
+    [
+     "ws",
+     "(any workset)"
+    ],
+    [
+     "style",
+     "(styles starting with the prefix)"
+    ],
+    [
+     "prefix",
+     ""
+    ],
+    [
+     "prefix",
+     "  slope "
+    ],
+    [
+     "prefix",
+     "zzz"
+    ],
+    [
+     "ws",
+     "Drain"
+    ],
+    [
+     "create",
+     "300",
+     "100",
+     "40.5"
+    ],
+    [
+     "style",
+     "(all slope-named styles - Pipe 1-n / Custom)"
+    ],
+    [
+     "create",
+     "300",
+     "100",
+     "40.5"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "1 line(s): 1 sloped by their style name.",
+    "dia": "225",
+    "dia_items": [
+     "100",
+     "150",
+     "225"
+    ],
+    "invert": "41.25",
+    "invert_en": true,
+    "opacity": 0.45,
+    "prefix": "Slope",
+    "pt_i": 2,
+    "seg_i": 2,
+    "slope": "120",
+    "slope_en": false,
+    "status": "",
+    "style": "Pipe 1-80",
+    "sys_i": 1,
+    "ws": "Drain"
+   },
+   "steps": [
+    {
+     "count": "1 line(s): 1 sloped by their style name.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "Pipe 1-80",
+     "sys_i": 1,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - those lines sit on workset(s) 'Drain', not 'Site'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "Pipe 1-80",
+     "sys_i": 1,
+     "ws": "Site"
+    },
+    {
+     "count": "1 line(s): 1 with NO slope in the style - the default gradient applies.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": true,
+     "status": "",
+     "style": "Lines",
+     "sys_i": 1,
+     "ws": "Site"
+    },
+    {
+     "count": "4 line(s): 1 sloped by their style name; 1 'Slope Custom' (asked after OK); 2 with NO slope in the style - the default gradient applies.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": true,
+     "status": "",
+     "style": "(any line style)",
+     "sys_i": 1,
+     "ws": "Site"
+    },
+    {
+     "count": "9 line(s): 3 sloped by their style name; 2 'Slope Custom' (asked after OK); 4 with NO slope in the style - the default gradient applies.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": true,
+     "status": "",
+     "style": "(any line style)",
+     "sys_i": 1,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "2 line(s): 1 sloped by their style name; 1 'Slope Custom' (asked after OK).",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Slope",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "5 line(s): 3 sloped by their style name; 2 'Slope Custom' (asked after OK).",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "2 line(s): 1 sloped by their style name; 1 'Slope Custom' (asked after OK).",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "  slope ",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "0 match - no straight model line carries the style '(styles starting with the prefix)'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "zzz",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "0 match - no straight model line carries the style '(styles starting with the prefix)'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "zzz",
+     "pt_i": 2,
+     "result": {
+      "auto_type": false,
+      "dia_mm": 300.0,
+      "invert_m": 40.5,
+      "pipe_type": "PE",
+      "prefix": "Slope",
+      "segment": "PE - 80",
+      "slope_n": 120.0,
+      "style": "Pipe 1-80",
+      "sys_type": "Foul",
+      "workset": "Drain"
+     },
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - no straight model line carries the style '(styles starting with the prefix)'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "zzz",
+     "pt_i": 2,
+     "result": null,
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "No straight model lines match.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 1,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - no straight model line carries the style '(styles starting with the prefix)'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "zzz",
+     "pt_i": 2,
+     "result": null,
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "No straight model lines match.",
+     "style": null,
+     "sys_i": 1,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - no straight model line carries the style '(styles starting with the prefix)'.",
+     "dia": "300",
+     "dia_items": [
+      "100",
+      "150",
+      "225"
+     ],
+     "invert": "40.5",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "zzz",
+     "pt_i": 2,
+     "result": null,
+     "seg_i": 2,
+     "slope": "100",
+     "slope_en": false,
+     "status": "No straight model lines match.",
+     "style": null,
+     "sys_i": 1,
+     "ws": "Drain"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": null,
+    "lines_slope": 0,
+    "lines_style": "(all slope-named styles - Pipe 1-n / Custom)",
+    "lines_workset": "Nope"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "create",
+     "100",
+     "",
+     "2"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "0",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "100",
+     "dia_items": [],
+     "invert": "2",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "",
+     "slope_en": true,
+     "status": "1 line(s) have no slope in their style name - give them a positive default gradient.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Pipe",
+    "lines_style": "Gone Style",
+    "lines_workset": "Site"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "ws",
+     "Drain"
+    ],
+    [
+     "create",
+     "100",
+     "",
+     "2"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "Drain"
+    },
+    {
+     "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+     "dia": "100",
+     "dia_items": [],
+     "invert": "2",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "",
+     "slope_en": true,
+     "status": "1 line(s) have no slope in their style name - give them a positive default gradient.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "Drain"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Pipe",
+    "lines_style": "Pipe 1-80",
+    "lines_workset": "Site"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "1 line(s): 1 sloped by their style name.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 0.45,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": false,
+    "status": "",
+    "style": "Pipe 1-80",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": []
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Pipe",
+    "lines_style": "(styles starting with the prefix)",
+    "lines_workset": "Site"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "4 line(s): 2 sloped by their style name; 1 'Slope Custom' (asked after OK); 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": []
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Medium",
+    "lines_style": "(styles starting with the prefix)",
+    "lines_workset": "Drain"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "1 line(s): 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Medium",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": []
+  }
+ },
+ {
+  "in": {
+   "markers": 3,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     "Drain"
+    ],
+    [
+     "Pipe 1-150",
+     "Drain"
+    ],
+    [
+     "Pipe Custom",
+     "Drain"
+    ],
+    [
+     "Pipe",
+     "Drain"
+    ],
+    [
+     "Slope 1:60",
+     "Site"
+    ],
+    [
+     "Slope Custom",
+     "Site"
+    ],
+    [
+     "Lines",
+     "Site"
+    ],
+    [
+     null,
+     "Site"
+    ],
+    [
+     "Medium Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Nothing",
+    "lines_style": "(any line style)"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "style",
+     "Pipe 1-80"
+    ],
+    [
+     "ws",
+     "Site"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Medium Lines",
+    "Pipe",
+    "Pipe 1-150",
+    "Pipe 1-80",
+    "Pipe Custom",
+    "Slope 1:60",
+    "Slope Custom"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "9 line(s): 3 sloped by their style name; 2 'Slope Custom' (asked after OK); 4 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "(from 3 Invert Level node(s))",
+    "invert_en": false,
+    "opacity": 1.0,
+    "prefix": "Nothing",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(any line style)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "1 line(s): 1 sloped by their style name.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "(from 3 Invert Level node(s))",
+     "invert_en": false,
+     "opacity": 0.45,
+     "prefix": "Nothing",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": false,
+     "status": "",
+     "style": "Pipe 1-80",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    },
+    {
+     "count": "0 match - those lines sit on workset(s) 'Drain', not 'Site'.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "(from 3 Invert Level node(s))",
+     "invert_en": false,
+     "opacity": 0.45,
+     "prefix": "Nothing",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": false,
+     "status": "",
+     "style": "Pipe 1-80",
+     "sys_i": 0,
+     "ws": "Site"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 2,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Medium Lines",
+     "Site"
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Nothing"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "create",
+     "150",
+     "200",
+     null
+    ]
+   ],
+   "styles": [
+    "Medium Lines"
+   ],
+   "worksets": [
+    "Drain",
+    "Site"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "1 line(s): 1 with NO slope in the style - the default gradient applies.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "(from 2 Invert Level node(s))",
+    "invert_en": false,
+    "opacity": 1.0,
+    "prefix": "Nothing",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(any line style)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "1 line(s): 1 with NO slope in the style - the default gradient applies.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "(from 2 Invert Level node(s))",
+     "invert_en": false,
+     "opacity": 1.0,
+     "prefix": "Nothing",
+     "pt_i": 0,
+     "result": {
+      "auto_type": true,
+      "dia_mm": 150.0,
+      "invert_m": 0.0,
+      "pipe_type": "PVC",
+      "prefix": "Nothing",
+      "segment": null,
+      "slope_n": 200.0,
+      "style": "(any line style)",
+      "sys_type": "Storm",
+      "workset": null
+     },
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "",
+     "style": "(any line style)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {},
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "create",
+     "150",
+     "200",
+     "1"
+    ]
+   ],
+   "styles": [],
+   "worksets": []
+  },
+  "out": {
+   "init": {
+    "count": "0 straight model line(s) match.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 1.0,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": true,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "0 straight model line(s) match.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "1",
+     "invert_en": true,
+     "opacity": 1.0,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": true,
+     "status": "No straight model lines match.",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "(any workset)"
+    }
+   ]
+  }
+ },
+ {
+  "in": {
+   "markers": 0,
+   "pt": [
+    "PVC",
+    "PE"
+   ],
+   "rows": [
+    [
+     "Pipe 1-80",
+     null
+    ],
+    [
+     "Lines",
+     null
+    ]
+   ],
+   "seg": [
+    "PVC - 40",
+    "PE - 80"
+   ],
+   "settings": {
+    "lines_prefix": "Pipe"
+   },
+   "st": [
+    "Storm",
+    "Foul"
+   ],
+   "steps": [
+    [
+     "ws",
+     "Drain"
+    ],
+    [
+     "style",
+     "Lines"
+    ],
+    [
+     "create",
+     "150",
+     "200",
+     "1"
+    ]
+   ],
+   "styles": [
+    "Lines",
+    "Pipe 1-80"
+   ],
+   "worksets": [
+    "Drain"
+   ]
+  },
+  "out": {
+   "init": {
+    "count": "1 line(s): 1 sloped by their style name.",
+    "dia": "150",
+    "dia_items": [],
+    "invert": "0",
+    "invert_en": true,
+    "opacity": 0.45,
+    "prefix": "Pipe",
+    "pt_i": 0,
+    "seg_i": 0,
+    "slope": "200",
+    "slope_en": false,
+    "status": "",
+    "style": "(styles starting with the prefix)",
+    "sys_i": 0,
+    "ws": "(any workset)"
+   },
+   "steps": [
+    {
+     "count": "0 match - those lines sit on workset(s) '(none)', not 'Drain'.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": false,
+     "status": "",
+     "style": "(styles starting with the prefix)",
+     "sys_i": 0,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - those lines sit on workset(s) '(none)', not 'Drain'.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "0",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": false,
+     "status": "",
+     "style": "Lines",
+     "sys_i": 0,
+     "ws": "Drain"
+    },
+    {
+     "count": "0 match - those lines sit on workset(s) '(none)', not 'Drain'.",
+     "dia": "150",
+     "dia_items": [],
+     "invert": "1",
+     "invert_en": true,
+     "opacity": 0.45,
+     "prefix": "Pipe",
+     "pt_i": 0,
+     "result": null,
+     "seg_i": 0,
+     "slope": "200",
+     "slope_en": false,
+     "status": "No straight model lines match.",
+     "style": "Lines",
+     "sys_i": 0,
+     "ws": "Drain"
+    }
+   ]
+  }
+ }
+]

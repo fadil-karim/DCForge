@@ -1,0 +1,615 @@
+[
+ {
+  "in": {
+   "custom_idx": [
+    1,
+    2
+   ],
+   "fittings": [
+    [
+     "f1",
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     "DEAD",
+     [
+      1
+     ]
+    ],
+    [
+     "f2",
+     [
+      2,
+      1
+     ]
+    ]
+   ],
+   "lines": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "markers": 0,
+   "opt": {
+    "auto_type": true,
+    "dia_mm": 150.0,
+    "invert_m": 41.25,
+    "pipe_type": "PVC",
+    "prefix": "Pipe",
+    "segment": null,
+    "slope_n": 200.0,
+    "style": "(styles starting with the prefix)",
+    "sys_type": "Storm",
+    "workset": null
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [
+    [
+     0,
+     [
+      "pA",
+      "pB"
+     ]
+    ],
+    [
+     1,
+     [
+      "pC",
+      "DEAD"
+     ]
+    ],
+    [
+     2,
+     [
+      "DEAD"
+     ]
+    ]
+   ],
+   "prev": {},
+   "reused": [],
+   "slopes": [
+    [
+     0,
+     200.0
+    ],
+    [
+     1,
+     37.5
+    ]
+   ]
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (3 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {\n    \"L2\": 37.5\n  }, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"pA\", \n    \"pB\", \n    \"pC\"\n  ], \n  \"fitting_lines\": {\n    \"f1\": [\n      \"L1\", \n      \"L2\"\n    ], \n    \"f2\": [\n      \"L2\", \n      \"L3\"\n    ]\n  }, \n  \"fitting_uids\": [\n    \"f1\", \n    \"f2\"\n  ], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"pA\", \n      \"pB\"\n    ], \n    \"L2\": [\n      \"pC\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [],
+   "log": [
+    "ALERT Nothing updatable is recorded for this model (or the record is from an older pyMEP) - run Lines to Pipes first; every build it records can then be updated here."
+   ],
+   "record": null,
+   "reusable": [],
+   "reuse": {}
+  }
+ },
+ {
+  "in": {
+   "custom_idx": [
+    1
+   ],
+   "fittings": [
+    [
+     "fE",
+     [
+      0,
+      2
+     ]
+    ]
+   ],
+   "lines": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "markers": 2,
+   "opt": {
+    "auto_type": false,
+    "dia_mm": 225.5,
+    "invert_m": 0.0,
+    "pipe_type": "PE",
+    "prefix": "Slope",
+    "segment": "PE - 80",
+    "slope_n": 80.0,
+    "style": "Pipe 1-80",
+    "sys_type": "Storm",
+    "workset": "Drain"
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [
+    [
+     0,
+     [
+      "p1a",
+      "pN"
+     ]
+    ],
+    [
+     2,
+     [
+      "p3"
+     ]
+    ]
+   ],
+   "prev": {
+    "custom_slopes": {
+     "L2": 50
+    },
+    "fitting_lines": {
+     "fA": [
+      "L1",
+      "L2"
+     ],
+     "fB": [
+      "L2",
+      "L9"
+     ],
+     "fC": [],
+     "fD": [
+      "L3"
+     ]
+    },
+    "fitting_uids": [
+     "fA",
+     "fB",
+     "fC",
+     "fD"
+    ],
+    "line_pipes": {
+     "L1": [
+      "p1a",
+      "p1b"
+     ],
+     "L2": [
+      "p2",
+      "x2"
+     ],
+     "L4": [
+      "q4"
+     ],
+     "L9": [
+      "p9"
+     ]
+    }
+   },
+   "reused": [
+    "p1a",
+    "DEAD"
+   ],
+   "slopes": [
+    [
+     0,
+     80.0
+    ],
+    [
+     1,
+     50.0
+    ],
+    [
+     2,
+     120.0
+    ],
+    [
+     3,
+     75.25
+    ]
+   ]
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (7 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": false, \n  \"custom_slopes\": {\n    \"L2\": 50.0\n  }, \n  \"dia_mm\": 225.5, \n  \"element_uids\": [\n    \"p1a\", \n    \"p2\", \n    \"p3\", \n    \"p9\", \n    \"pN\", \n    \"q4\", \n    \"x2\"\n  ], \n  \"fitting_lines\": {\n    \"fA\": [\n      \"L1\", \n      \"L2\"\n    ], \n    \"fB\": [\n      \"L2\", \n      \"L9\"\n    ], \n    \"fC\": [], \n    \"fD\": [\n      \"L3\"\n    ], \n    \"fE\": [\n      \"L1\", \n      \"L3\"\n    ]\n  }, \n  \"fitting_uids\": [\n    \"fA\", \n    \"fB\", \n    \"fC\", \n    \"fD\", \n    \"fE\"\n  ], \n  \"invert_m\": 0.0, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1a\", \n      \"pN\"\n    ], \n    \"L2\": [\n      \"p2\", \n      \"x2\"\n    ], \n    \"L3\": [\n      \"p3\"\n    ], \n    \"L4\": [\n      \"q4\"\n    ], \n    \"L9\": [\n      \"p9\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PE\", \n  \"prefix\": \"Slope\", \n  \"segment\": \"PE - 80\", \n  \"slope_default\": 80.0, \n  \"style\": \"Pipe 1-80\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": true, \n  \"workset\": \"Drain\"\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [
+    [
+     "remove the scope's fittings",
+     [
+      "fA",
+      "fD"
+     ]
+    ],
+    [
+     "sweep stale pipes",
+     [
+      "p1b",
+      "p2"
+     ]
+    ]
+   ],
+   "log": [
+    "Scope: **4** line(s) - **3** recorded (updated in place), **1** new to the record (created fresh).",
+    "Fittings removed in scope: **2** - existing pipes stay and are re-graded in place, so drawing tags keep their host.",
+    "Stale old pipe(s) swept: **2**.",
+    "Build recorded (4 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": false, \n  \"custom_slopes\": {\n    \"L2\": 50.0\n  }, \n  \"dia_mm\": 225.5, \n  \"element_uids\": [\n    \"p1a\", \n    \"p3\", \n    \"p9\", \n    \"pN\"\n  ], \n  \"fitting_lines\": {\n    \"fB\": [\n      \"L2\", \n      \"L9\"\n    ], \n    \"fC\": [], \n    \"fE\": [\n      \"L1\", \n      \"L3\"\n    ]\n  }, \n  \"fitting_uids\": [\n    \"fB\", \n    \"fC\", \n    \"fE\"\n  ], \n  \"invert_m\": 0.0, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1a\", \n      \"pN\"\n    ], \n    \"L3\": [\n      \"p3\"\n    ], \n    \"L9\": [\n      \"p9\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PE\", \n  \"prefix\": \"Slope\", \n  \"segment\": \"PE - 80\", \n  \"slope_default\": 80.0, \n  \"style\": \"Pipe 1-80\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": true, \n  \"workset\": \"Drain\"\n}",
+   "reusable": [
+    "p1a",
+    "p1b",
+    "p2"
+   ],
+   "reuse": {
+    "0": [
+     "p1a",
+     "p1b"
+    ],
+    "1": [
+     "p2"
+    ]
+   }
+  }
+ },
+ {
+  "in": {
+   "custom_idx": [],
+   "fittings": [],
+   "lines": [
+    "L1",
+    "L2"
+   ],
+   "markers": 0,
+   "opt": {
+    "auto_type": true,
+    "dia_mm": 150.0,
+    "invert_m": 41.25,
+    "pipe_type": "PVC",
+    "prefix": "Pipe",
+    "segment": null,
+    "slope_n": 200.0,
+    "style": "(styles starting with the prefix)",
+    "sys_type": "Storm",
+    "workset": null
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [
+    [
+     0,
+     [
+      "p1"
+     ]
+    ],
+    [
+     1,
+     [
+      "p2",
+      "p2b"
+     ]
+    ]
+   ],
+   "prev": {
+    "fitting_uids": [
+     "f1",
+     "f2",
+     "gone3"
+    ],
+    "line_pipes": {
+     "L1": [
+      "p1"
+     ],
+     "L2": [
+      "p2"
+     ]
+    }
+   },
+   "reused": [
+    "p1",
+    "p2"
+   ],
+   "slopes": []
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (3 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p1\", \n    \"p2\", \n    \"p2b\"\n  ], \n  \"fitting_lines\": {}, \n  \"fitting_uids\": [], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1\"\n    ], \n    \"L2\": [\n      \"p2\", \n      \"p2b\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [
+    [
+     "remove the scope's fittings",
+     [
+      "f1",
+      "f2",
+      "gone3"
+     ]
+    ]
+   ],
+   "log": [
+    "Scope: **2** line(s) - **2** recorded (updated in place), **0** new to the record (created fresh).",
+    "Fittings removed in scope: **2** - existing pipes stay and are re-graded in place, so drawing tags keep their host.",
+    "Build recorded (3 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p1\", \n    \"p2\", \n    \"p2b\"\n  ], \n  \"fitting_lines\": {}, \n  \"fitting_uids\": [], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1\"\n    ], \n    \"L2\": [\n      \"p2\", \n      \"p2b\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [
+    "p1",
+    "p2"
+   ],
+   "reuse": {
+    "0": [
+     "p1"
+    ],
+    "1": [
+     "p2"
+    ]
+   }
+  }
+ },
+ {
+  "in": {
+   "custom_idx": [],
+   "fittings": [],
+   "lines": [
+    "L1",
+    "L2"
+   ],
+   "markers": 0,
+   "opt": {
+    "auto_type": true,
+    "dia_mm": 150.0,
+    "invert_m": 41.25,
+    "pipe_type": "PVC",
+    "prefix": "Pipe",
+    "segment": null,
+    "slope_n": 200.0,
+    "style": "(styles starting with the prefix)",
+    "sys_type": "Storm",
+    "workset": null
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [
+    [
+     0,
+     [
+      "p1"
+     ]
+    ]
+   ],
+   "prev": {
+    "fitting_uids": [
+     "f1"
+    ],
+    "line_pipes": {
+     "L1": [
+      "p1"
+     ],
+     "L2": [
+      "p2"
+     ],
+     "L7": [
+      "p7"
+     ]
+    }
+   },
+   "reused": [],
+   "slopes": []
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (3 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p1\", \n    \"p2\", \n    \"p7\"\n  ], \n  \"fitting_lines\": {}, \n  \"fitting_uids\": [], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1\"\n    ], \n    \"L2\": [\n      \"p2\"\n    ], \n    \"L7\": [\n      \"p7\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [
+    [
+     "sweep stale pipes",
+     [
+      "p1",
+      "p2"
+     ]
+    ]
+   ],
+   "log": [
+    "Scope: **2** line(s) - **2** recorded (updated in place), **0** new to the record (created fresh).",
+    "! this record predates per-line fittings - update with a filter covering ALL recorded lines once to upgrade it; fittings are kept this run (blocked pipes get fresh replacements).",
+    "Stale old pipe(s) swept: **2**.",
+    "Build recorded (2 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p1\", \n    \"p7\"\n  ], \n  \"fitting_lines\": {}, \n  \"fitting_uids\": [], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1\"\n    ], \n    \"L7\": [\n      \"p7\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [
+    "p1",
+    "p2"
+   ],
+   "reuse": {
+    "0": [
+     "p1"
+    ],
+    "1": [
+     "p2"
+    ]
+   }
+  }
+ },
+ {
+  "in": {
+   "custom_idx": [],
+   "fittings": [],
+   "lines": [
+    "L1"
+   ],
+   "markers": 0,
+   "opt": {
+    "auto_type": true,
+    "dia_mm": 150.0,
+    "invert_m": 41.25,
+    "pipe_type": "PVC",
+    "prefix": "Pipe",
+    "segment": null,
+    "slope_n": 200.0,
+    "style": "(styles starting with the prefix)",
+    "sys_type": "Storm",
+    "workset": null
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [],
+   "prev": {
+    "line_pipes": {}
+   },
+   "reused": [],
+   "slopes": []
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (0 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [], \n  \"fitting_lines\": {}, \n  \"fitting_uids\": [], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {}, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [],
+   "log": [
+    "ALERT Nothing updatable is recorded for this model (or the record is from an older pyMEP) - run Lines to Pipes first; every build it records can then be updated here."
+   ],
+   "record": null,
+   "reusable": [],
+   "reuse": {}
+  }
+ },
+ {
+  "in": {
+   "custom_idx": [],
+   "fittings": [],
+   "lines": [
+    "L1",
+    "L2"
+   ],
+   "markers": 0,
+   "opt": {
+    "auto_type": true,
+    "dia_mm": 150.0,
+    "invert_m": 41.25,
+    "pipe_type": "PVC",
+    "prefix": "Pipe",
+    "segment": null,
+    "slope_n": 200.0,
+    "style": "(styles starting with the prefix)",
+    "sys_type": "Storm",
+    "workset": null
+   },
+   "pick": [
+    1000.5,
+    -2000.25
+   ],
+   "pieces": [
+    [
+     0,
+     []
+    ],
+    [
+     1,
+     [
+      "p2"
+     ]
+    ]
+   ],
+   "prev": {
+    "fitting_lines": {
+     "fA": null,
+     "fB": [
+      "L1",
+      "L1"
+     ],
+     "fC": [
+      "L1",
+      "L5"
+     ]
+    },
+    "fitting_uids": null,
+    "line_pipes": {
+     "L1": [
+      "p1",
+      "zz"
+     ],
+     "L2": [
+      "gone"
+     ]
+    }
+   },
+   "reused": [
+    "p1",
+    "gone"
+   ],
+   "slopes": []
+  },
+  "ltp": {
+   "deleted": [],
+   "log": [
+    "Build recorded (3 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p1\", \n    \"p2\", \n    \"zz\"\n  ], \n  \"fitting_lines\": {\n    \"fA\": null, \n    \"fB\": [\n      \"L1\", \n      \"L1\"\n    ], \n    \"fC\": [\n      \"L1\", \n      \"L5\"\n    ]\n  }, \n  \"fitting_uids\": [\n    \"fA\", \n    \"fB\", \n    \"fC\"\n  ], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L1\": [\n      \"p1\", \n      \"zz\"\n    ], \n    \"L2\": [\n      \"p2\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [],
+   "reuse": {}
+  },
+  "up": {
+   "deleted": [
+    [
+     "remove the scope's fittings",
+     [
+      "fB"
+     ]
+    ]
+   ],
+   "log": [
+    "Scope: **2** line(s) - **2** recorded (updated in place), **0** new to the record (created fresh).",
+    "Fittings removed in scope: **1** - existing pipes stay and are re-graded in place, so drawing tags keep their host.",
+    "Build recorded (1 element(s)) - the next run updates these pipes in place."
+   ],
+   "record": "{\n  \"auto_type\": true, \n  \"custom_slopes\": {}, \n  \"dia_mm\": 150.0, \n  \"element_uids\": [\n    \"p2\"\n  ], \n  \"fitting_lines\": {\n    \"fA\": null, \n    \"fC\": [\n      \"L1\", \n      \"L5\"\n    ]\n  }, \n  \"fitting_uids\": [\n    \"fA\", \n    \"fC\"\n  ], \n  \"invert_m\": 41.25, \n  \"line_pipes\": {\n    \"L2\": [\n      \"p2\"\n    ]\n  }, \n  \"pick_mm\": [\n    1000.5, \n    -2000.25\n  ], \n  \"pipe_type\": \"PVC\", \n  \"prefix\": \"Pipe\", \n  \"segment\": null, \n  \"slope_default\": 200.0, \n  \"style\": \"(styles starting with the prefix)\", \n  \"sys_type\": \"Storm\", \n  \"use_markers\": false, \n  \"workset\": null\n}",
+   "reusable": [
+    "p1"
+   ],
+   "reuse": {
+    "0": [
+     "p1"
+    ]
+   }
+  }
+ }
+]
