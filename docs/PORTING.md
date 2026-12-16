@@ -22,7 +22,7 @@ ports), its `bundle` name and its C# `class`.
 ## 1. Layout
 
 ```
-version.txt                         the one version ("v1.0.0")
+version.txt                         the one version ("v1.0")
 content/                            shipped next to the DLLs
   ribbon.json                       the whole ribbon: panels, buttons, tooltips, classes
   icons/<PanelKey>/<Name>.png       button icons (+ .dark.png)

@@ -14,15 +14,21 @@ years=("$@")
 config="${CONFIG:-Debug}"
 fail=0
 for y in "${years[@]}"; do
-  out=$(dotnet build src/DCForge -c "$config" -p:RevitYear="$y" -v q -nologo 2>&1)
-  if echo "$out" | grep -q "Build succeeded"; then
-    warn=$(echo "$out" | grep -cE "warning (CS|MC|XAML)[0-9]+" || true)
-    echo "Revit $y: build ok ($warn compiler warnings)"
-  else
-    echo "Revit $y: BUILD FAILED"
-    echo "$out" | grep -E "error|Error" | sort -u | head -60
-    fail=1
-  fi
+  ok=1
+  warn=0
+  # the add-in, then the small loader Revit's manifest points at
+  for project in src/DCForge src/DCForge.Loader; do
+    out=$(dotnet build "$project" -c "$config" -p:RevitYear="$y" -v q -nologo 2>&1)
+    if echo "$out" | grep -q "Build succeeded"; then
+      warn=$((warn + $(echo "$out" | grep -cE "warning (CS|MC|XAML)[0-9]+" || true)))
+    else
+      echo "Revit $y: BUILD FAILED ($project)"
+      echo "$out" | grep -E "error|Error" | sort -u | head -60
+      ok=0
+      fail=1
+    fi
+  done
+  [ $ok -eq 1 ] && echo "Revit $y: build ok ($warn compiler warnings)"
 done
 if [ -z "${NO_TESTS:-}" ]; then
   out=$(dotnet test tests/DCForge.Tests -v q -nologo 2>&1)

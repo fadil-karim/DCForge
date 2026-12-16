@@ -14,6 +14,10 @@
     <ProjectReference Include="..\..\src\DCForge.Core\DCForge.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- the loader's file-system logic is plain C#: test the very file Revit runs -->
+    <Compile Include="..\..\src\DCForge.Loader\Locator.cs" Link="Loader\Locator.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- repository files some tests read (ribbon manifest, bundled content) -->
     <None Include="..\..\content\ribbon.json" Link="content\ribbon.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\version.txt" Link="version.txt" CopyToOutputDirectory="PreserveNewest" />

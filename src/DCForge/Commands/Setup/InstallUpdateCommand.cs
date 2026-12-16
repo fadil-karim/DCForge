@@ -18,10 +18,10 @@ namespace DCForge.Commands
     ///      the download fails but Downloads already holds a DCForge.zip,
     ///      offers to install that instead.
     ///   3. Deploy: the new version is extracted into a folder of its own
-    ///      and the Revit manifests are pointed at it; on success the zip is
-    ///      deleted and the old folder goes at the next Revit start. Any
-    ///      failure changes nothing. Older versions stay reinstallable via
-    ///      Settings > Updates.
+    ///      and the pointer Revit's loader follows is moved to it; on
+    ///      success the zip is deleted and the old folder goes at the next
+    ///      Revit start. Any failure changes nothing. Older versions stay
+    ///      reinstallable via Settings > Updates.
     ///   4. Switches the running Revit session over AUTOMATICALLY so the
     ///      new version is live - accepting the install is the go-ahead.
     ///
@@ -122,7 +122,9 @@ namespace DCForge.Commands
                         "The output window lists every URL tried and the exact " +
                         "error for each. Usual causes: no internet access from " +
                         "inside Revit, or a proxy/firewall blocking github.com / " +
-                        "objects.githubusercontent.com.\n\n" +
+                        "objects.githubusercontent.com. A release published only " +
+                        "minutes ago may also still be waiting for its build - try " +
+                        "again shortly.\n\n" +
                         "A 'github_token' key in pyMEP_settings.json lifts the " +
                         "GitHub API rate limit on shared office connections (and " +
                         "is required for private repos).",
@@ -160,6 +162,10 @@ namespace DCForge.Commands
 
             string newVer = deployed.Version;
             log.Log(Py.Fmt("### Installed **{}**", !string.IsNullOrEmpty(newVer) ? newVer : "(no version.txt in zip)"));
+            if (!Updater.IsRegistered(Session.RevitYear.ToString()))
+                log.Log(Py.Fmt("Note: Revit {} does not start {} through its setup (a development " +
+                               "build?) - run {} once so the installed version is the one Revit loads.",
+                               Session.RevitYear, Brand.Name, Updater.SetupName));
 
             // accepting the upgrade IS the go-ahead: switch this Revit session
             // over straight away so the new version is live - no second

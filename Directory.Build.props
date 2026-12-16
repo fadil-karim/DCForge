@@ -25,17 +25,21 @@
     <!-- CS1591 missing XML doc; NU1701/NU1603 package fallback noise from the Revit API packages;
          MSB3277 reference-version noise between the Revit API and the framework -->
     <NoWarn>$(NoWarn);CS1591;NU1701;NU1603;MSB3277</NoWarn>
-    <DebugType>portable</DebugType>
+    <!-- line numbers in error reports without shipping a second file -->
+    <DebugType>embedded</DebugType>
+    <!-- a build on GitHub records repository-relative source paths, not the runner's -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
   </PropertyGroup>
 
   <!--
-    The add-in is built once per Revit year:  dotnet build src/DCForge -p:RevitYear=2025
+    The add-in and its loader are built once per Revit year:
+        dotnet build src/DCForge -p:RevitYear=2025
     Each year gets its own obj/ and bin/ folder so the builds never share
     restore or intermediate state.
   -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCForge'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCForge' or '$(MSBuildProjectName)' == 'DCForge.Loader'">
     <RevitYear Condition="'$(RevitYear)' == ''">2024</RevitYear>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/R$(RevitYear)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/R$(RevitYear)/</BaseOutputPath>

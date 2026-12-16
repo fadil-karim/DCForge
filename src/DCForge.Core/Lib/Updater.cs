@@ -26,9 +26,10 @@ namespace DCForge.Lib
     ///
     ///   1. the zip is extracted into a NEW folder next to the live one
     ///      (%APPDATA%\DCForge\versions\&lt;tag&gt;) and sanity-checked;
-    ///   2. the Revit manifests (DCForge.addin) are re-pointed at the new
-    ///      build - Revit loads it on its next start, and Install Update
-    ///      switches the running ribbon over straight away when it can;
+    ///   2. the pointer (%APPDATA%\DCForge\current.txt) is set to the new
+    ///      folder - Revit's loader starts it from then on, and Install
+    ///      Update switches the running ribbon over straight away when it
+    ///      can. Revit's own manifests are never touched;
     ///   3. on success the downloaded zip is DELETED; the previous version's
     ///      folder is removed the next time Revit starts (its DLL is locked
     ///      until then). On ANY failure nothing is changed.
@@ -37,9 +38,15 @@ namespace DCForge.Lib
     {
         /// <summary>Name of the release asset, and of the copy staged in Downloads.</summary>
         public const string PackageName = "DCForge.zip";
+        /// <summary>Name of the installer every release carries next to the package.</summary>
+        public const string SetupName = "DCForge-Setup.exe";
+        /// <summary>Revit's manifest - written once by the setup, never changed by an update.</summary>
         public const string AddinFileName = "DCForge.addin";
-        /// <summary>The manifest template shipped in content\ ("{assembly}" = the DLL path).</summary>
-        public const string AddinTemplateName = "DCForge.addin.template";
+        /// <summary>The folder next to a Revit manifest that holds the loader.</summary>
+        public const string LoaderFolderName = "DCForge";
+        public const string LoaderFileName = "DCForge.Loader.dll";
+        /// <summary>The file that names the version folder Revit starts (see <see cref="PointerPath"/>).</summary>
+        public const string PointerName = "current.txt";
         public const string UserAgent = "DCForge-updater";
 
         static Updater()
@@ -232,9 +239,7 @@ namespace DCForge.Lib
                     var rel = r as JObj;
                     if (rel == null) continue;
                     string tag = rel.GetStr("tag_name");
-                    bool hasBuild = (rel.GetArr("assets") ?? new JArr())
-                        .OfType<JObj>().Any(a => a.GetStr("name") == PackageName);
-                    if (!string.IsNullOrEmpty(tag) && hasBuild) named.Add(tag);
+                    if (!string.IsNullOrEmpty(tag) && HasBuild(rel)) named.Add(tag);
                 }
             }
             catch (Exception) { named = new List<string>(); }
@@ -259,6 +264,13 @@ namespace DCForge.Lib
             return SortVersions(named);
         }
 
+        /// <summary>True when a release (GitHub API object) carries the build the updater installs.</summary>
+        public static bool HasBuild(JObj release)
+        {
+            return release != null
+                && (release.GetArr("assets") ?? new JArr()).OfType<JObj>().Any(a => a.GetStr("name") == PackageName);
+        }
+
         /// <summary>The version-like names of a list, newest first. Pure - unit-tested.</summary>
         public static List<string> SortVersions(IEnumerable<string> names)
         {
@@ -280,7 +292,9 @@ namespace DCForge.Lib
             {
                 var rel = ApiJson(repo, "releases/latest", token) as JObj;
                 string tag = rel != null ? rel.GetStr("tag_name") : null;
-                if (!string.IsNullOrEmpty(tag)) return (tag, ZipUrlFor(repo, tag));
+                // a release published a moment ago has no build yet (it is
+                // attached a few minutes later): then the newest one that has
+                if (!string.IsNullOrEmpty(tag) && HasBuild(rel)) return (tag, ZipUrlFor(repo, tag));
             }
             catch (Exception) { }
             try
@@ -436,8 +450,6 @@ namespace DCForge.Lib
             public string Version = "";
             /// <summary>The folder the new version was extracted into.</summary>
             public string Root = "";
-            /// <summary>Revit years whose manifest now points at the new build.</summary>
-            public List<string> Years = new List<string>();
         }
 
         /// <summary>The add-in DLL of an installed version for one Revit year, or null.</summary>
@@ -448,39 +460,89 @@ namespace DCForge.Lib
             return Directory.GetFiles(dir, Brand.Name + ".*.dll").OrderBy(p => p, StringComparer.OrdinalIgnoreCase).LastOrDefault();
         }
 
-        /// <summary>The text of a Revit manifest pointing at <paramref name="assemblyPath"/>.</summary>
-        public static string AddinText(string template, string assemblyPath)
-        {
-            return template.Replace("{assembly}", WebUtility.HtmlEncode(assemblyPath));
-        }
+        // -----------------------------------------------------------------
+        // which version Revit starts
+        // -----------------------------------------------------------------
 
-        /// <summary>The assembly path a Revit manifest points at, or null.</summary>
-        public static string AddinAssembly(string addinText)
+        /// <summary>
+        /// %APPDATA%\DCForge\current.txt - the NAME of the version folder
+        /// Revit starts. Revit's own manifests never change: each points at
+        /// the small loader the setup put next to it (src/DCForge.Loader),
+        /// and the loader reads this file. An update is therefore one new
+        /// folder and one changed line - and Revit, which asks again about
+        /// every add-in DLL it has not seen before, keeps seeing the same one.
+        /// </summary>
+        public static string PointerPath
         {
-            Match m = Regex.Match(addinText ?? "", @"<Assembly>\s*(.*?)\s*</Assembly>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-            return m.Success ? WebUtility.HtmlDecode(m.Groups[1].Value) : null;
-        }
-
-        /// <summary>Revit year folders that already carry a DCForge manifest.</summary>
-        public static List<string> InstalledYears()
-        {
-            var years = new List<string>();
-            try
-            {
-                if (!Directory.Exists(AddinsRoot)) return years;
-                foreach (string dir in Directory.GetDirectories(AddinsRoot))
-                    if (File.Exists(Path.Combine(dir, AddinFileName))) years.Add(Path.GetFileName(dir));
-            }
-            catch (Exception) { }
-            years.Sort(StringComparer.Ordinal);
-            return years;
+            get { return Path.Combine(Path.GetDirectoryName(VersionsDir.TrimEnd('\\', '/')), PointerName); }
         }
 
         /// <summary>
-        /// Deploy <paramref name="zipPath"/> next to the live install and point
-        /// Revit at it. Raises RuntimeError on any failure - with NOTHING
-        /// changed (the new folder is removed again and every manifest put
-        /// back).
+        /// A plain folder name - nothing that could step outside the versions
+        /// folder. The loader applies the same rule (Locator.IsFolderName).
+        /// </summary>
+        public static bool IsFolderName(string name)
+        {
+            if (string.IsNullOrEmpty(name) || name[0] == '.' || name.Length > 200) return false;
+            foreach (char ch in name)
+                if (ch < ' ' || "\\/:*?\"<>|".IndexOf(ch) >= 0) return false;
+            return true;
+        }
+
+        /// <summary>The version folder the pointer names, or null (no pointer, or one that names nothing usable).</summary>
+        public static string CurrentFolder()
+        {
+            try
+            {
+                string path = PointerPath;
+                if (!File.Exists(path)) return null;
+                string name = (File.ReadAllText(path).Split('\n').FirstOrDefault() ?? "").Trim().TrimStart((char)0xFEFF).Trim();
+                return IsFolderName(name) ? name : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>
+        /// Make <paramref name="folderName"/> the version Revit starts. The
+        /// file is written beside the old one and swapped in, so a reader
+        /// never finds half a name.
+        /// </summary>
+        public static void SetCurrent(string folderName)
+        {
+            if (!IsFolderName(folderName))
+                throw new ValueError(Py.Fmt("'{}' is not a version folder name", folderName));
+            string path = PointerPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string staged = path + ".new";
+            File.WriteAllText(staged, folderName + "\r\n", new UTF8Encoding(false));
+            try
+            {
+                if (File.Exists(path)) File.Replace(staged, path, null);
+                else File.Move(staged, path);
+            }
+            catch (Exception)
+            {
+                // some redirected profile folders refuse the swap: plain replace
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(staged, path);
+            }
+        }
+
+        /// <summary>
+        /// True when Revit <paramref name="year"/> starts the installed
+        /// add-in: the setup has put its loader next to that Revit's manifest.
+        /// </summary>
+        public static bool IsRegistered(string year)
+        {
+            try { return File.Exists(Path.Combine(AddinsRoot, year, LoaderFolderName, LoaderFileName)); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>
+        /// Deploy <paramref name="zipPath"/> next to the live install and make
+        /// it the version Revit starts. Raises RuntimeError on any failure -
+        /// with NOTHING changed (the new folder is removed again and the
+        /// pointer still names the old version).
         /// </summary>
         public static DeployResult DeployZip(string zipPath, Action<string> log = null)
         {
@@ -488,7 +550,6 @@ namespace DCForge.Lib
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss", Py.Inv);
             string tempDir = Path.Combine(versions, ".__extract_" + ts);
             string target = null;
-            var written = new List<KeyValuePair<string, string>>();   // (manifest path, previous text or null)
             try
             {
                 Directory.CreateDirectory(versions);
@@ -512,6 +573,7 @@ namespace DCForge.Lib
                 // DLL is locked by Revit), so reinstalling the SAME version
                 // lands beside it
                 string name = Config.SafeFolderName(version.Length > 0 ? version : "unversioned");
+                if (!IsFolderName(name)) name = "unversioned";
                 target = Path.Combine(versions, name);
                 if (Directory.Exists(target)) target = Path.Combine(versions, name + "_" + ts);
                 Directory.Move(root, target);
@@ -519,44 +581,20 @@ namespace DCForge.Lib
                     try { Directory.Delete(tempDir, true); } catch (Exception) { }
                 Say(log, Py.Fmt("Extracted -> {}", target));
 
-                // re-point every Revit that already loads the add-in
-                string template = PyFile.ReadRaw(Path.Combine(target, "content", AddinTemplateName));
-                var result = new DeployResult { Version = version, Root = target };
-                foreach (string year in InstalledYears())
-                {
-                    string dll = FindAssembly(target, year);
-                    string manifest = Path.Combine(AddinsRoot, year, AddinFileName);
-                    if (dll == null)
-                    {
-                        Say(log, Py.Fmt("Revit {}: this build has no add-in for it - left as it is.", year));
-                        continue;
-                    }
-                    string before = null;
-                    try { before = PyFile.ReadRaw(manifest); } catch (Exception) { before = null; }
-                    written.Add(new KeyValuePair<string, string>(manifest, before));
-                    File.WriteAllText(manifest, AddinText(template, dll), new UTF8Encoding(false));
-                    result.Years.Add(year);
-                }
-                if (result.Years.Count > 0)
-                    Say(log, Py.Fmt("Revit {} now load{} the new build.", string.Join(", ", result.Years), result.Years.Count == 1 ? "s" : ""));
-                else
-                    Say(log, "No Revit manifest (DCForge.addin) was found to update - run the installer once to register the add-in.");
+                // the last step, and the only one Revit notices: the pointer
+                SetCurrent(Path.GetFileName(target));
+                Say(log, Py.Fmt("Revit starts {} from now on.", version.Length > 0 ? version : "this build"));
 
                 // Success: the zip is no longer needed - any version can be
                 // reinstalled from GitHub via Downgrade / reinstall.
                 try { File.Delete(zipPath); } catch (Exception) { }
-                return result;
+                return new DeployResult { Version = version, Root = target };
             }
             catch (Exception ex)
             {
                 string outcome = "Nothing was changed.";
                 try
                 {
-                    foreach (KeyValuePair<string, string> w in written)
-                    {
-                        if (w.Value == null) { if (File.Exists(w.Key)) File.Delete(w.Key); }
-                        else File.WriteAllText(w.Key, w.Value, new UTF8Encoding(false));
-                    }
                     if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
                     if (target != null && Directory.Exists(target)) Directory.Delete(target, true);
                 }
@@ -569,11 +607,35 @@ namespace DCForge.Lib
         }
 
         /// <summary>
+        /// True when something still has a DLL of the version folder
+        /// <paramref name="dir"/> loaded - another Revit session running that
+        /// version. A loaded DLL cannot be opened for writing; when that
+        /// cannot even be tried the answer is "in use" (leave it alone).
+        /// </summary>
+        public static bool InUse(string dir)
+        {
+            try
+            {
+                string bin = Path.Combine(dir, "bin");
+                if (!Directory.Exists(bin)) return false;
+                foreach (string dll in Directory.GetFiles(bin, "*.dll", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        using (new FileStream(dll, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+                    }
+                    catch (Exception) { return true; }
+                }
+                return false;
+            }
+            catch (Exception) { return true; }
+        }
+
+        /// <summary>
         /// Remove the version folders nothing uses any more: everything in
-        /// the versions folder except the running one and whatever a Revit
-        /// manifest still points at. A folder another Revit session is
-        /// running from is locked and simply stays. Never raises; returns
-        /// the number of folders removed.
+        /// the versions folder except the running one, the one the pointer
+        /// names and any that another Revit session still runs. Never
+        /// raises; returns the number of folders removed.
         /// </summary>
         public static int CleanOldVersions(string runningRoot)
         {
@@ -581,31 +643,23 @@ namespace DCForge.Lib
             try
             {
                 string versions = VersionsDir;
-                if (!Directory.Exists(versions)) return 0;
+                if (!Directory.Exists(versions) || string.IsNullOrEmpty(runningRoot)) return 0;
                 Func<string, string> norm = p => Path.GetFullPath(p).TrimEnd('\\', '/').ToLowerInvariant();
-                var keep = new HashSet<string>();
-                if (!string.IsNullOrEmpty(runningRoot)) keep.Add(norm(runningRoot));
-                foreach (string year in InstalledYears())
-                {
-                    try
-                    {
-                        string dll = AddinAssembly(PyFile.ReadRaw(Path.Combine(AddinsRoot, year, AddinFileName)));
-                        // <root>\bin\R<year>\DCForge.x.dll
-                        if (!string.IsNullOrEmpty(dll)) keep.Add(norm(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(dll)))));
-                    }
-                    catch (Exception) { }
-                }
                 // only clean when the running copy really lives in the versions folder
-                if (string.IsNullOrEmpty(runningRoot) || norm(Path.GetDirectoryName(Path.GetFullPath(runningRoot))) != norm(versions)) return 0;
+                if (norm(Path.GetDirectoryName(norm(runningRoot))) != norm(versions)) return 0;
+
+                var keep = new HashSet<string> { norm(runningRoot) };
+                string current = CurrentFolder();
+                if (current != null) keep.Add(norm(Path.Combine(versions, current)));
 
                 foreach (string dir in Directory.GetDirectories(versions))
                 {
                     if (keep.Contains(norm(dir))) continue;
+                    if (InUse(dir)) continue;
                     try
                     {
-                        // the rename is atomic and refused while any file inside
-                        // is in use - so a version another Revit runs is never
-                        // half-deleted
+                        // out of the way in one step first, so a version is
+                        // never left half-deleted under its own name
                         string name = Path.GetFileName(dir);
                         string doomed = name.StartsWith(".__", StringComparison.Ordinal)
                             ? dir

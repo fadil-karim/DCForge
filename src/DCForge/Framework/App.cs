@@ -9,8 +9,12 @@ using DCForge.Lib;
 namespace DCForge.Framework
 {
     /// <summary>
-    /// The add-in's entry point: Revit creates it from DCForge.addin at
-    /// startup. It builds the ribbon tab from content\ribbon.json, dresses
+    /// The add-in's entry point. Revit's manifest (DCForge.addin) names the
+    /// small loader next to it; the loader finds the installed version and
+    /// creates this class from it (a developer's manifest may name it
+    /// directly). KEEP ITS FULL NAME, DCForge.Framework.App - every loader
+    /// already installed looks for exactly that. It builds the ribbon tab
+    /// from content\ribbon.json, dresses
     /// the icon-only buttons, applies the hidden-panels choice and keeps the
     /// icons in step with Revit's light / dark theme.
     ///
@@ -36,17 +40,24 @@ namespace DCForge.Framework
                 Session.EnsureInitialized();
                 _host = RibbonBuilder.Host.From(application);
                 _dark = IsDarkTheme();
-                RibbonBuilder.Build(_host, Session.Manifest, Session.AssemblyPath, Session.ContentRoot, _dark);
-                Dress();
-                Hook(application);
+                int buttons = RibbonBuilder.Build(_host, Session.Manifest, Session.AssemblyPath, Session.ContentRoot, _dark);
+                if (buttons == 0) throw new InvalidOperationException("its ribbon came out empty (content\\ribbon.json missing or unreadable?)");
             }
             catch (Exception ex)
             {
-                // never hurt Revit's startup - say what happened and carry on
-                try { TaskDialog.Show(Brand.Name, Brand.Name + " could not build its ribbon tab:\n\n" + ex.Message); }
-                catch (Exception) { }
+                // A build that cannot put its ribbon up has NOT started, and
+                // says so by throwing: the loader that brought it in then
+                // starts the version before it and tells the user (see
+                // src/DCForge.Loader). Started straight from a manifest,
+                // Revit reports the failure itself.
+                Retire();
+                throw new InvalidOperationException("the ribbon tab could not be built - " + ex.Message, ex);
             }
+            // from here on nothing may hurt Revit's startup
+            try { Dress(); } catch (Exception) { }
+            try { Hook(application); } catch (Exception) { }
             try { ElementSelector.Prepare(); } catch (Exception) { }
+            // only a version that came up clears away the ones before it
             try { Updater.CleanOldVersions(Session.InstallRoot); } catch (Exception) { }
             return Result.Succeeded;
         }

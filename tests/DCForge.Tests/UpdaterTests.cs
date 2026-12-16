@@ -14,8 +14,8 @@ namespace DCForge.Tests
     /// The self-updater. Ports tests/test_update.py (version tags, the git
     /// refs parser, the download-URL ladder, moved repositories) and adds
     /// what the compiled add-in does differently: packages are inspected and
-    /// deployed into a folder of their own, and the Revit manifests are
-    /// re-pointed - or everything is put back.
+    /// deployed into a folder of their own, and the pointer Revit's loader
+    /// follows is moved to it - or everything is left as it was.
     /// </summary>
     [Collection("config")]
     public class UpdaterTests
@@ -112,18 +112,6 @@ namespace DCForge.Tests
             }
         }
 
-        [Fact]
-        public void Manifest_text_round_trips_awkward_paths()
-        {
-            const string template = "<RevitAddIns><AddIn Type=\"Application\"><Assembly>{assembly}</Assembly></AddIn></RevitAddIns>";
-            const string path = "C:\\Users\\O'Brien & Sons\\AppData\\Roaming\\DCForge\\versions\\v1.2.0\\bin\\R2024\\DCForge.1.2.0.dll";
-            string text = Updater.AddinText(template, path);
-            Assert.DoesNotContain("& Sons", text);                      // escaped for XML
-            Assert.Equal(path, Updater.AddinAssembly(text));
-            Assert.Null(Updater.AddinAssembly("<RevitAddIns/>"));
-            Assert.Null(Updater.AddinAssembly(null));
-        }
-
         // ---------------------------------------------------------------
         // packages on disk
         // ---------------------------------------------------------------
@@ -131,11 +119,12 @@ namespace DCForge.Tests
         private sealed class Sandbox : IDisposable
         {
             public readonly ConfigSandbox Config = new ConfigSandbox();
-            public readonly string Versions, Addins, Downloads;
+            public readonly string Root, Versions, Addins, Downloads;
 
             public Sandbox()
             {
-                Versions = Path.Combine(Config.AppData, "DCForge", "versions");
+                Root = Path.Combine(Config.AppData, "DCForge");
+                Versions = Path.Combine(Root, "versions");
                 Addins = Path.Combine(Config.AppData, "Autodesk", "Revit", "Addins");
                 Downloads = Directory.CreateDirectory(Path.Combine(Config.AppData, "Downloads")).FullName;
                 Updater.VersionsDir = null;      // follow the sandboxed APPDATA
@@ -157,25 +146,22 @@ namespace DCForge.Tests
                 return root;
             }
 
-            /// <summary>Register the add-in with a Revit year, pointing at an installed version.</summary>
-            public string Register(string year, string root)
+            /// <summary>What the setup leaves next to a Revit manifest.</summary>
+            public void Register(string year)
             {
-                string dir = Directory.CreateDirectory(Path.Combine(Addins, year)).FullName;
-                string manifest = Path.Combine(dir, Updater.AddinFileName);
-                File.WriteAllText(manifest, Updater.AddinText(Template, Updater.FindAssembly(root, year)));
-                return manifest;
+                string dir = Directory.CreateDirectory(Path.Combine(Addins, year, Updater.LoaderFolderName)).FullName;
+                File.WriteAllText(Path.Combine(dir, Updater.LoaderFileName), "loader");
+                File.WriteAllText(Path.Combine(Addins, year, Updater.AddinFileName), "<RevitAddIns/>");
             }
+
+            public string Pointer { get { return File.Exists(Updater.PointerPath) ? File.ReadAllText(Updater.PointerPath) : null; } }
 
             public void Dispose() { Config.Dispose(); }
         }
 
-        private const string Template =
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<RevitAddIns>\n  <AddIn Type=\"Application\">\n" +
-            "    <Assembly>{assembly}</Assembly>\n    <FullClassName>DCForge.Framework.App</FullClassName>\n  </AddIn>\n</RevitAddIns>\n";
-
         /// <summary>A release package: version.txt, content\ and bin\R&lt;year&gt;\, optionally under one top folder.</summary>
         private static string MakeZip(string folder, string tag, string[] years, string top = "", bool withBin = true,
-                                      bool withManifest = true, bool withTemplate = true)
+                                      bool withManifest = true)
         {
             string path = Path.Combine(folder, Updater.PackageName);
             if (File.Exists(path)) File.Delete(path);
@@ -187,7 +173,6 @@ namespace DCForge.Tests
                 };
                 if (tag != null) add("version.txt", tag + "\n");
                 if (withManifest) add("content/ribbon.json", "{\"tab\": \"{brand}\", \"panels\": []}");
-                if (withTemplate) add("content/" + Updater.AddinTemplateName, Template);
                 add("content/icons/Setup/Settings.png", "png");
                 if (withBin)
                     foreach (string y in years)
@@ -201,53 +186,87 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                Updater.PackageInfo info = Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2.0", new[] { "2024", "2026" }));
-                Assert.Equal("v1.2.0", info.Version);
+                Updater.PackageInfo info = Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2", new[] { "2024", "2026" }));
+                Assert.Equal("v1.2", info.Version);
                 Assert.Equal("", info.Prefix);
-                Assert.Equal(6, info.FileCount);
+                Assert.Equal(5, info.FileCount);
 
                 // one top folder is fine too
-                info = Updater.InspectPackage(MakeZip(sb.Downloads, "v1.3.0", new[] { "2024" }, top: "DCForge/"));
-                Assert.Equal("v1.3.0", info.Version);
+                info = Updater.InspectPackage(MakeZip(sb.Downloads, "v1.3", new[] { "2024" }, top: "DCForge/"));
+                Assert.Equal("v1.3", info.Version);
                 Assert.Equal("DCForge/", info.Prefix);
 
                 // no version.txt reads as ""
                 Assert.Equal("", Updater.InspectPackage(MakeZip(sb.Downloads, null, new[] { "2024" })).Version);
 
                 // a source archive or any other zip is not a build
-                Assert.Null(Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2.0", new[] { "2024" }, withBin: false)));
-                Assert.Null(Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2.0", new[] { "2024" }, withManifest: false)));
+                Assert.Null(Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2", new[] { "2024" }, withBin: false)));
+                Assert.Null(Updater.InspectPackage(MakeZip(sb.Downloads, "v1.2", new[] { "2024" }, withManifest: false)));
             }
         }
 
         [Fact]
-        public void Deploy_lands_beside_the_live_version_and_repoints_revit()
+        public void Pointer_names_one_plain_folder()
         {
             using (var sb = new Sandbox())
             {
-                string live = sb.Install("v1.0.0", "2024", "2026");
-                string m24 = sb.Register("2024", live);
-                string m26 = sb.Register("2026", live);
-                Directory.CreateDirectory(Path.Combine(sb.Addins, "2023"));        // a Revit without the add-in
-                string zip = MakeZip(sb.Downloads, "v1.1.0", new[] { "2024", "2025", "2026" });
+                Assert.Equal(Path.Combine(sb.Root, "current.txt"), Updater.PointerPath);
+                Assert.Null(Updater.CurrentFolder());                           // nothing installed yet
+
+                Updater.SetCurrent("v1.2");
+                Assert.Equal("v1.2", Updater.CurrentFolder());
+                Updater.SetCurrent("v1.10_20261216_101500");                    // swapped in over the old one
+                Assert.Equal("v1.10_20261216_101500", Updater.CurrentFolder());
+                Assert.False(File.Exists(Updater.PointerPath + ".new"));
+
+                // only the first line counts; a byte-order mark and stray spaces are shrugged off
+                File.WriteAllText(Updater.PointerPath, "  v1.3 \r\nanything else\r\n", new UTF8Encoding(true));
+                Assert.Equal("v1.3", Updater.CurrentFolder());
+
+                // nothing that could lead out of the versions folder is ever followed or written
+                foreach (string bad in new[] { "", "..", ".hidden", "..\\elsewhere", "a/b", "C:evil", "v1?", "tab\there" })
+                {
+                    Assert.False(Updater.IsFolderName(bad), bad);
+                    File.WriteAllText(Updater.PointerPath, bad);
+                    Assert.Null(Updater.CurrentFolder());
+                    Assert.Throws<ValueError>(() => Updater.SetCurrent(bad));
+                }
+                Assert.False(Updater.IsFolderName(null));
+                Assert.True(Updater.IsFolderName("v1.0"));
+                Assert.True(Updater.IsFolderName("unversioned_20261216_101500"));
+            }
+        }
+
+        [Fact]
+        public void Deploy_lands_beside_the_live_version_and_moves_the_pointer()
+        {
+            using (var sb = new Sandbox())
+            {
+                string live = sb.Install("v1.0", "2024", "2026");
+                Updater.SetCurrent("v1.0");
+                sb.Register("2024");
+                string manifest = Path.Combine(sb.Addins, "2024", Updater.AddinFileName);
+                string zip = MakeZip(sb.Downloads, "v1.1", new[] { "2024", "2025", "2026" });
 
                 var log = new List<string>();
                 Updater.DeployResult res = Updater.DeployZip(zip, log.Add);
 
-                Assert.Equal("v1.1.0", res.Version);
-                Assert.Equal(Path.Combine(sb.Versions, "v1.1.0"), res.Root);
-                Assert.Equal(new[] { "2024", "2026" }, res.Years);                // only where it was registered
+                Assert.Equal("v1.1", res.Version);
+                Assert.Equal(Path.Combine(sb.Versions, "v1.1"), res.Root);
                 Assert.True(File.Exists(Path.Combine(res.Root, "content", "ribbon.json")));
-                Assert.Equal(Path.Combine(res.Root, "bin", "R2024", "DCForge.1.1.0.dll"), Updater.AddinAssembly(File.ReadAllText(m24)));
-                Assert.Equal(Path.Combine(res.Root, "bin", "R2026", "DCForge.1.1.0.dll"), Updater.AddinAssembly(File.ReadAllText(m26)));
-                Assert.False(File.Exists(Path.Combine(sb.Addins, "2023", Updater.AddinFileName)));
-                Assert.False(File.Exists(Path.Combine(sb.Addins, "2025", Updater.AddinFileName)));
+                Assert.Equal("v1.1", Updater.CurrentFolder());
+                // Revit's manifest and loader are not the updater's business
+                Assert.Equal("<RevitAddIns/>", File.ReadAllText(manifest));
+                Assert.Equal(new[] { "2024" }, Directory.GetDirectories(sb.Addins).Select(Path.GetFileName));
                 // the running copy is untouched, the zip is gone, no work folder is left behind
-                Assert.True(File.Exists(Path.Combine(live, "bin", "R2024", "DCForge.1.0.0.dll")));
+                Assert.True(File.Exists(Path.Combine(live, "bin", "R2024", "DCForge.1.0.dll")));
                 Assert.False(File.Exists(zip));
                 Assert.DoesNotContain(Directory.GetDirectories(sb.Versions), d => Path.GetFileName(d).StartsWith(".__", StringComparison.Ordinal));
                 Assert.Contains(log, l => l.StartsWith("Extracted -> ", StringComparison.Ordinal));
-                Assert.Contains(log, l => l == "Revit 2024, 2026 now load the new build.");
+                Assert.Contains(log, l => l == "Revit starts v1.1 from now on.");
+                // ... and the loader, reading the same pointer, starts the new build
+                Assert.Equal(Path.Combine(res.Root, "bin", "R2024", "DCForge.1.1.dll"), DCForge.Loader.Locator.FindBuild(sb.Root, "2024"));
+                Assert.Equal(Path.Combine(res.Root, "bin", "R2025", "DCForge.1.1.dll"), DCForge.Loader.Locator.FindBuild(sb.Root, "2025"));
             }
         }
 
@@ -256,11 +275,12 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                sb.Register("2024", sb.Install("v1.0.0", "2024"));
-                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.1.0", new[] { "2024" }, top: "DCForge/"));
-                Assert.Equal(Path.Combine(sb.Versions, "v1.1.0"), res.Root);
+                sb.Install("v1.0", "2024");
+                Updater.SetCurrent("v1.0");
+                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.1", new[] { "2024" }, top: "DCForge/"));
+                Assert.Equal(Path.Combine(sb.Versions, "v1.1"), res.Root);
                 Assert.True(File.Exists(Path.Combine(res.Root, "version.txt")));
-                Assert.Equal(new[] { "2024" }, res.Years);
+                Assert.Equal("v1.1", Updater.CurrentFolder());
             }
         }
 
@@ -269,29 +289,14 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                string live = sb.Install("v1.0.0", "2024");
-                string manifest = sb.Register("2024", live);
-                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.0.0", new[] { "2024" }));
+                string live = sb.Install("v1.0", "2024");
+                Updater.SetCurrent("v1.0");
+                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.0", new[] { "2024" }));
                 Assert.NotEqual(live, res.Root);
                 Assert.StartsWith(live + "_", res.Root);
-                Assert.StartsWith(res.Root, Updater.AddinAssembly(File.ReadAllText(manifest)));
+                Assert.Equal(Path.GetFileName(res.Root), Updater.CurrentFolder());
+                Assert.StartsWith(res.Root, DCForge.Loader.Locator.FindBuild(sb.Root, "2024"));
                 Assert.True(Directory.Exists(live));
-            }
-        }
-
-        [Fact]
-        public void A_year_the_build_does_not_cover_keeps_its_manifest()
-        {
-            using (var sb = new Sandbox())
-            {
-                string live = sb.Install("v1.0.0", "2022", "2024");
-                string m22 = sb.Register("2022", live);
-                string before = File.ReadAllText(m22);
-                var log = new List<string>();
-                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.1.0", new[] { "2024" }), log.Add);
-                Assert.DoesNotContain("2022", res.Years);
-                Assert.Equal(before, File.ReadAllText(m22));
-                Assert.Contains(log, l => l == "Revit 2022: this build has no add-in for it - left as it is.");
             }
         }
 
@@ -300,43 +305,53 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                string live = sb.Install("v1.0.0", "2024");
-                string manifest = sb.Register("2024", live);
-                string before = File.ReadAllText(manifest);
+                string live = sb.Install("v1.0", "2024");
+                Updater.SetCurrent("v1.0");
+                string before = sb.Pointer;
 
                 // not a build at all
-                string zip = MakeZip(sb.Downloads, "v1.1.0", new[] { "2024" }, withBin: false);
+                string zip = MakeZip(sb.Downloads, "v1.1", new[] { "2024" }, withBin: false);
                 RuntimeError ex = Assert.Throws<RuntimeError>(() => Updater.DeployZip(zip));
                 Assert.StartsWith("Install failed:\n\n", ex.Message);
                 Assert.EndsWith("\n\nNothing was changed.", ex.Message);
-                Assert.Equal(before, File.ReadAllText(manifest));
+                Assert.Equal(before, sb.Pointer);
                 Assert.Equal(new[] { live }, Directory.GetDirectories(sb.Versions));
                 Assert.True(File.Exists(zip));                                   // kept for another try
-
-                // a build without its manifest template: the new folder is removed again
-                zip = MakeZip(sb.Downloads, "v1.1.0", new[] { "2024" }, withTemplate: false);
-                Assert.Throws<RuntimeError>(() => Updater.DeployZip(zip));
-                Assert.Equal(before, File.ReadAllText(manifest));
-                Assert.Equal(new[] { live }, Directory.GetDirectories(sb.Versions));
 
                 // a file that is no zip
                 string junk = Path.Combine(sb.Downloads, "junk.zip");
                 File.WriteAllText(junk, "not a zip");
                 Assert.Throws<RuntimeError>(() => Updater.DeployZip(junk));
+                Assert.Equal(before, sb.Pointer);
                 Assert.Equal(new[] { live }, Directory.GetDirectories(sb.Versions));
+
+                // the pointer cannot be written (something else sits where it goes): the new folder is removed again
+                File.Delete(Updater.PointerPath);
+                Directory.CreateDirectory(Updater.PointerPath);
+                zip = MakeZip(sb.Downloads, "v1.1", new[] { "2024" });
+                Assert.Throws<RuntimeError>(() => Updater.DeployZip(zip));
+                Assert.Equal(new[] { live }, Directory.GetDirectories(sb.Versions));
+                Assert.True(File.Exists(zip));
             }
         }
 
         [Fact]
-        public void Deploy_without_any_registered_revit_still_extracts()
+        public void Deploy_on_a_machine_without_an_install_still_works()
         {
             using (var sb = new Sandbox())
             {
-                var log = new List<string>();
-                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.1.0", new[] { "2024" }), log.Add);
-                Assert.Empty(res.Years);
+                Assert.False(Updater.IsRegistered("2024"));
+                Updater.DeployResult res = Updater.DeployZip(MakeZip(sb.Downloads, "v1.1", new[] { "2024" }));
                 Assert.True(Directory.Exists(res.Root));
-                Assert.Contains(log, l => l.StartsWith("No Revit manifest", StringComparison.Ordinal));
+                Assert.Equal("v1.1", Updater.CurrentFolder());
+                // a zip without a version.txt lands in a folder that says so
+                res = Updater.DeployZip(MakeZip(sb.Downloads, null, new[] { "2024" }));
+                Assert.Equal("", res.Version);
+                Assert.Equal("unversioned", Updater.CurrentFolder());
+
+                sb.Register("2024");
+                Assert.True(Updater.IsRegistered("2024"));
+                Assert.False(Updater.IsRegistered("2026"));
             }
         }
 
@@ -345,22 +360,33 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                string v1 = sb.Install("v1.0.0", "2024");
-                string v2 = sb.Install("v1.1.0", "2024", "2026");
-                string v3 = sb.Install("v1.2.0", "2024", "2026");
+                string v1 = sb.Install("v1.0", "2024");
+                string v2 = sb.Install("v1.1", "2024", "2026");
+                string v3 = sb.Install("v1.2", "2024", "2026");
+                string v4 = sb.Install("v1.3", "2024");
                 string stray = Directory.CreateDirectory(Path.Combine(sb.Versions, ".__extract_20260101_000000")).FullName;
-                sb.Register("2024", v3);        // this Revit runs v1.2.0 ...
-                sb.Register("2026", v2);        // ... and another year still points at v1.1.0
+                Updater.SetCurrent("v1.3");     // what Revit starts next ...
 
-                Assert.Equal(2, Updater.CleanOldVersions(v3));
+                // ... while this session still runs v1.2 and another Revit has v1.1 loaded
+                using (new FileStream(Path.Combine(v2, "bin", "R2026", "DCForge.1.1.dll"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    Assert.True(Updater.InUse(v2));
+                    Assert.False(Updater.InUse(v1));
+                    Assert.Equal(2, Updater.CleanOldVersions(v3));
+                }
                 Assert.False(Directory.Exists(v1));
                 Assert.False(Directory.Exists(stray));
                 Assert.True(Directory.Exists(v2));
                 Assert.True(Directory.Exists(v3));
-                Assert.Equal(new[] { "2024", "2026" }, Updater.InstalledYears());
+                Assert.True(Directory.Exists(v4));
+                Assert.Equal("v1.3", Updater.CurrentFolder());
+
+                // once the other Revit has closed, its version goes too
+                Assert.Equal(1, Updater.CleanOldVersions(v3 + Path.DirectorySeparatorChar));
+                Assert.False(Directory.Exists(v2));
 
                 // a copy that does not live in the versions folder (a developer build) cleans nothing
-                string v0 = sb.Install("v0.9.0", "2024");
+                string v0 = sb.Install("v0.9", "2024");
                 Assert.Equal(0, Updater.CleanOldVersions(Path.Combine(sb.Config.AppData, "elsewhere", "DCForge")));
                 Assert.Equal(0, Updater.CleanOldVersions(null));
                 Assert.True(Directory.Exists(v0));
@@ -372,8 +398,8 @@ namespace DCForge.Tests
         {
             using (var sb = new Sandbox())
             {
-                string root = sb.Install("v1.4.0", "2024", "2026");
-                Assert.Equal(Path.Combine(root, "bin", "R2026", "DCForge.1.4.0.dll"), Updater.FindAssembly(root, "2026"));
+                string root = sb.Install("v1.4", "2024", "2026");
+                Assert.Equal(Path.Combine(root, "bin", "R2026", "DCForge.1.4.dll"), Updater.FindAssembly(root, "2026"));
                 Assert.Null(Updater.FindAssembly(root, "2022"));
             }
         }
