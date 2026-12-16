@@ -144,7 +144,9 @@ namespace DCForge.Lib
                 {
                     try
                     {
-                        if (Equals(el.Name, name)) return el.Id;
+                        // el.Name raised AttributeError under IronPython on types, rooms, spaces and areas
+                        // (a setter-only Name), so the types pass never matched - kept as pyMEP behaved.
+                        if (Equals(RevitUtil.IpyName(el), name)) return el.Id;
                     }
                     catch (Exception)
                     {

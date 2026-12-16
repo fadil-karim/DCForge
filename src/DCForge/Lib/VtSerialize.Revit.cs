@@ -68,7 +68,9 @@ namespace DCForge.Lib
             string name;
             try
             {
-                name = el.Name;
+                // el.Name raised AttributeError under IronPython on a type, room, space or area (a setter-only
+                // Name), so a rule pointing at one ends in "has no name" - kept as pyMEP behaved.
+                name = RevitUtil.IpyName(el);
             }
             catch (Exception)
             {
