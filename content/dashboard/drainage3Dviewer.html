@@ -242,7 +242,7 @@ input:focus,select:focus{ border-color:var(--ink); outline:none; }
    ============================================================ */
 (function(){
 
-/* ---------- shared geometry (ports of the DCForge Python) ---------- */
+/* ---------- shared geometry (ports of the DCForge geometry code) ---------- */
 function planDistToSeg(p, a, b){
   var dx=b[0]-a[0], dy=b[1]-a[1], dd=dx*dx+dy*dy, t=0;
   if (dd>1e-12){ t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/dd; t=Math.max(0,Math.min(1,t)); }
