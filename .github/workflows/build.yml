@@ -68,7 +68,7 @@ jobs:
         shell: pwsh
         run: installer\trial.ps1
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: DCForge-${{ github.sha }}
           path: |
