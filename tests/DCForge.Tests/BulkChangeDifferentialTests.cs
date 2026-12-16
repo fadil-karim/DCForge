@@ -10,11 +10,8 @@ namespace DCForge.Tests
     /// Bulk Change against the Python original: expected values produced by
     /// running pymep_bulk_change.py under IronPython 2.7 (sort keys, filter
     /// labels, filter matches, schedule fields that are skipped).
-    ///
-    /// Sort keys of numbers that are not whole are left out: IronPython
-    /// prints u"{0:032.9f}".format(n + 1e15) to 15 significant digits
-    /// (0.5 and 0 give the same key) while the shared Py.Fmt prints the
-    /// exact digits.
+    /// IronPython prints u"{0:032.9f}".format(n + 1e15) to 15 significant
+    /// digits, so 0.5 and 0 give the same key - kept.
     /// </summary>
     public class BulkChangeDifferentialTests
     {
@@ -37,7 +34,17 @@ namespace DCForge.Tests
             { "20 kN", "10000001000000000000020.000000000" },
             { "100 kN", "10000001000000000000100.000000000" },
             { "2000", "10000001000000000002000.000000000" },
-
+            { "-250.5", "10000000999999999999750.000000000" },
+            { "0.5", "10000001000000000000000.000000000" },
+            { "12.345", "10000001000000000000010.000000000" },
+            { "3.25", "10000001000000000000000.000000000" },
+            { "-0.5", "10000001000000000000000.000000000" },
+            { "999999999999999.9", "10000002000000000000000.000000000" },
+            { "1.25e3", "10000001000000000001250.000000000" },
+            { "0.125", "10000001000000000000000.000000000" },
+            { "1e-3", "10000001000000000000000.000000000" },
+            { "2.5 kN", "10000001000000000000000.000000000" },
+            { "-1.5", "10000000999999999999998.000000000" },
         };
 
         [Theory]

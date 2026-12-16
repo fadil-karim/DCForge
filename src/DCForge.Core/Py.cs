@@ -343,11 +343,19 @@ namespace DCForge.Core
             throw new OverflowError("long int too large to convert to int");
         }
 
-        /// <summary>Python int("12"): surrounding whitespace allowed, digits only. Raises ValueError otherwise.</summary>
+        /// <summary>
+        /// Python int("12") as IronPython 2.7 parses it (LiteralParser.ParseIntegerSign,
+        /// base 10): whitespace (char.IsWhiteSpace) around the number and after the sign,
+        /// ASCII and Arabic-Indic digits. Raises ValueError with IronPython's text:
+        /// "invalid literal for int() with base 10: 'x1'" when no digit starts the number
+        /// or a letter follows the digits, "invalid integer number literal" when anything
+        /// else is left over ("1.5", "1 2").
+        /// </summary>
         public static int Int(string s)
         {
             long v;
-            if (!TryInt(s, out v)) throw new ValueError("invalid literal for int() with base 10: " + ReprString(s ?? ""));
+            string error = ParseIntIron(s ?? "", out v);
+            if (error != null) throw new ValueError(error);
             return checked((int)v);
         }
 
@@ -355,12 +363,51 @@ namespace DCForge.Core
         {
             value = 0;
             if (s == null) return false;
-            string t = Strip(s);
-            if (t.Length == 0) return false;
-            int i = (t[0] == '+' || t[0] == '-') ? 1 : 0;
-            if (i == t.Length) return false;
-            for (int k = i; k < t.Length; k++) if (t[k] < '0' || t[k] > '9') return false;
-            return long.TryParse(t, NumberStyles.AllowLeadingSign, Inv, out value);
+            return ParseIntIron(s, out value) == null;
+        }
+
+        // IronPython 2.7.12 LiteralParser.ParseIntegerSign / ParseIntegerStart /
+        // ParseIntegerEnd for base 10; null when it parses, else the ValueError text.
+        // Past 64 bits IronPython returns a long; here that is a failure.
+        private static string ParseIntIron(string text, out long value)
+        {
+            value = 0;
+            int len = text.Length, i = 0;
+            int sign = 1;
+            while (i < len && char.IsWhiteSpace(text, i)) i++;
+            if (i < len && (text[i] == '+' || text[i] == '-'))
+            {
+                if (text[i] == '-') sign = -1;
+                i++;
+            }
+            while (i < len && char.IsWhiteSpace(text, i)) i++;
+            int first = i;
+            long num = 0;
+            while (true)
+            {
+                if (i >= len)
+                {
+                    if (first == i) return "invalid literal for int() with base 10: " + ReprString(text);
+                    break;
+                }
+                char c = text[i];
+                int d;
+                if (c >= '0' && c <= '9') d = c - '0';
+                else if (c >= (char)0x0660 && c <= (char)0x0669) d = c - 0x0660;
+                else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+                {
+                    if (c != 'l' && c != 'L') return "invalid literal for int() with base 10: " + ReprString(text);
+                    break;
+                }
+                else break;
+                try { num = checked(num * 10 + sign * d); }
+                catch (OverflowException) { return "invalid literal for int() with base 10: " + ReprString(text); }
+                i++;
+            }
+            while (i < len && char.IsWhiteSpace(text, i)) i++;
+            if (i < len) return "invalid integer number literal";
+            value = num;
+            return null;
         }
 
         public static bool TryInt(string s, out int value)
