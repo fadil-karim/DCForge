@@ -44,6 +44,8 @@ namespace DCForge.Tests
             var s = new JObj();
             s["k"] = 0.1 + 0.2;
             Assert.Equal("0.3", GullyToManholeLogic.AskDefaultText(s, "k", 0));
+            // str() of a float keeps 12 significant digits in IronPython 2.7.12
+            Assert.Equal("1234567.89100", GullyToManholeLogic.AskDefaultText(Json.ParseObj("{\"k\": 1234567.891}"), "k", 0));
         }
 
         [Theory]

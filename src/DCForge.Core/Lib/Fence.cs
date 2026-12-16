@@ -187,9 +187,7 @@ namespace DCForge.Lib
             var s = v as string;
             if (s != null)
             {
-                long r;
-                if (Py.TryInt(s, out r)) return r;
-                throw new ValueError("invalid literal for int() with base 10: " + Py.ReprString(s));
+                return Py.Long(s);
             }
             if (v != null && v.GetType().IsPrimitive) return Convert.ToInt64(v, Py.Inv);
             throw new ValueError("int() argument must be a string or a number");

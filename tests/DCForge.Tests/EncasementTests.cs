@@ -317,32 +317,33 @@ namespace DCForge.Tests
         [Fact]
         public void Cover_not_a_number()
         {
-            // IronPython's message is "invalid literal for float(): abc" - the
-            // shared Py.Float words it differently, so only the type is pinned
-            Assert.Throws<ValueError>(() => EncasementLogic.ParseCover("abc"));
+            // the alert text as IronPython 2.7.12 printed it
+            var ex = Assert.Throws<ValueError>(() => EncasementLogic.ParseCover("abc"));
+            Assert.Equal("Invalid cover value: 'abc'\n\ninvalid literal for float(): abc",
+                         Py.Fmt("Invalid cover value: '{}'\n\n{}", "abc", ex.Message));
         }
 
         [Fact]
         public void Cover_log_line()
         {
             Assert.Equal("Cover: **62.1 mm**", Py.Fmt("Cover: **{:.1f} mm**", 62.123456789012345));
+            // an exact tie rounds away from zero in IronPython 2.7.12
+            Assert.Equal("Cover: **12.3 mm**", Py.Fmt("Cover: **{:.1f} mm**", 12.25));
         }
 
         [Theory]
         // the cover goes through "{}".format(cover_mm) on the command line and
         // back through argparse's float(); bits from IronPython
-        [InlineData("100", "100.0", true)]
-        // IronPython writes "62.1234567890"; the shared Py.Fmt today writes
-        // "62.123456789" - the text differs, the value parsed back does not
-        [InlineData("62.123456789012345", "62.1234567890", false)]
-        [InlineData("0", "0.0", true)]
-        [InlineData("12.5", "12.5", true)]
-        [InlineData("0.30000000000000004", "0.3", true)]
-        [InlineData("123456.789012345", "123456.789012", true)]
-        public void Analysis_options_carry_the_command_line_cover(string typed, string onCommandLine, bool sameText)
+        [InlineData("100", "100.0")]
+        [InlineData("62.123456789012345", "62.1234567890")]
+        [InlineData("0", "0.0")]
+        [InlineData("12.5", "12.5")]
+        [InlineData("0.30000000000000004", "0.3")]
+        [InlineData("123456.789012345", "123456.789012")]
+        public void Analysis_options_carry_the_command_line_cover(string typed, string onCommandLine)
         {
             double cover = EncasementLogic.ParseCover(typed);
-            if (sameText) Assert.Equal(onCommandLine, Py.Fmt("{}", cover));
+            Assert.Equal(onCommandLine, Py.Fmt("{}", cover));
             ConduitAnalysis.Options o = EncasementLogic.AnalysisOptions(Path.Combine("x", "y"), cover, "20260417_095106");
             Assert.Equal(Py.Float(onCommandLine), o.Cover);
             Assert.Equal(Path.Combine("x", "y"), o.Folder);

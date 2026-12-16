@@ -359,6 +359,15 @@ namespace DCForge.Core
             return checked((int)v);
         }
 
+        /// <summary>Python int(text) as a 64-bit whole number: Py.Int's parsing and ValueError texts.</summary>
+        public static long Long(string s)
+        {
+            long v;
+            string error = ParseIntIron(s ?? "", out v);
+            if (error != null) throw new ValueError(error);
+            return v;
+        }
+
         public static bool TryInt(string s, out long value)
         {
             value = 0;

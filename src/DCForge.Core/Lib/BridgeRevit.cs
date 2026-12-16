@@ -751,9 +751,7 @@ namespace DCForge.Lib
             var s = v as string;
             if (s != null)
             {
-                long l;
-                if (Py.TryInt(s, out l)) return l;
-                throw new ValueError("invalid literal for int() with base 10: " + Py.Repr(s));
+                return Py.Long(s);
             }
             throw new InvalidCastException("int() argument must be a string or a number, not '" + TypeNameOf(v) + "'");
         }

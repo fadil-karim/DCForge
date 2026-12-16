@@ -590,9 +590,9 @@ namespace DCForge.Tests
             var kex = Assert.Throws<KeyError>(() => Dashboard.ParseExport(
                 "{\"kind\": \"ol-utilities-structures\", \"structures\": [{\"northing\": 1}]}"));
             Assert.Equal("easting", kex.Message);
-            // the ValueError text differs from IronPython's ("invalid literal for float(): x1") - the shared Py.Float's
-            Assert.Throws<ValueError>(() => Dashboard.ParseExport(
+            var vex = Assert.Throws<ValueError>(() => Dashboard.ParseExport(
                 "{\"kind\": \"ol-utilities-structures\", \"structures\": [{\"easting\": \"x1\", \"northing\": 1}]}"));
+            Assert.Equal("invalid literal for float(): x1", vex.Message);
             Assert.Empty(Dashboard.ParseExport("{\"kind\": \"ol-utilities-structures\"}").rows);
         }
 

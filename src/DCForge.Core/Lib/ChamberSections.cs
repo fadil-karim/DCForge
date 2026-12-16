@@ -160,7 +160,10 @@ namespace DCForge.Lib
         {
             long v;
             if (!TryPyInt(value, out v))
+            {
+                if (value is string) return Py.Long((string)value);     // raises IronPython's ValueError
                 throw new ValueError("invalid literal for int() with base 10: " + Py.Repr(value));
+            }
             return v;
         }
 

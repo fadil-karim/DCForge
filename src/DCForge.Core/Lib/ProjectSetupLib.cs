@@ -500,10 +500,7 @@ namespace DCForge.Lib
                     if (double.IsInfinity(d)) throw new OverflowException("cannot convert float infinity to integer");
                     return checked((long)Math.Truncate(d));
                 case string s:
-                    long v;
-                    if (!Py.TryInt(s, out v))
-                        throw new ValueError("invalid literal for int() with base 10: " + Py.ReprString(s));
-                    return v;
+                    return Py.Long(s);
             }
             throw new TypeError(Py.Fmt("int() argument must be a string or a number, not '{}'", TypeName(value)));
         }

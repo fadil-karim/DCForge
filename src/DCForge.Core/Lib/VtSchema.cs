@@ -357,7 +357,7 @@ namespace DCForge.Lib
         {
             long l;
             if (TryPyInt(v, out l)) return l;
-            if (v is string) throw new ValueError("invalid literal for int() with base 10: " + Py.Repr(v));
+            if (v is string) return Py.Long((string)v);     // raises IronPython's ValueError
             if (v is double && double.IsNaN((double)v)) throw new ValueError("cannot convert float NaN to integer");
             throw new InvalidOperationException(Py.Fmt("int() argument must be a string or a number, not '{}'", PyTypeName(v)));
         }

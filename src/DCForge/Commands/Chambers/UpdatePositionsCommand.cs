@@ -105,6 +105,7 @@ namespace DCForge.Commands
             }
             long n;
             if (value is string && TryWhole((string)value, out n)) return MakeId(n);
+            if (value is string) Py.Long((string)value);     // raises IronPython's ValueError
             throw new ValueError("invalid literal for int() with base 10: " + Py.Repr(value));
         }
 
