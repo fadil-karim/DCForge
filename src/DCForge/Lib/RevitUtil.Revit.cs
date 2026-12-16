@@ -189,13 +189,10 @@ namespace DCForge.Lib
             if (Truthy(v)) return v;
             v = GetBipMm(elem, BuiltInParameter.RBS_PIPE_OUTER_DIAMETER);
             if (Truthy(v)) return v;
-            try
-            {
-                if (conns != null)
-                    foreach (Connector c in conns)
-                        if (c.Shape == ConnectorProfileType.Round) return Ft2Mm(c.Radius * 2.0);
-            }
-            catch (Exception) { }
+            // pyMEP's last resort, `if c.Shape == 0: return ft2mm(c.Radius * 2.0)`, never
+            // fired: IronPython compares a ConnectorProfileType with the int 0 as unequal,
+            // so get_od returned None for every element without a diameter parameter.
+            // Kept as pyMEP behaved (conns is read for nothing, as there).
             return null;
         }
 
