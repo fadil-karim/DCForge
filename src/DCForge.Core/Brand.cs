@@ -41,8 +41,13 @@ namespace DCForge.Core
         // "pyMEP" as a product name - but never as part of a data name or a
         // path: pyMEP_settings.json, pyMEP_Network, pyMEP.extension,
         // fadil-karim/pyMEP and C:\x\pyMEP\y all stay exactly as they are.
+        // It also stays where the text speaks of the product that really
+        // wrote something: "an older pyMEP" (records and layouts from before
+        // this add-in existed) and pyMEP followed by one of its own version
+        // numbers ("pyMEP v1.321.0" - three parts; this add-in's have two).
         private static readonly System.Text.RegularExpressions.Regex LegacyNameRe =
-            new System.Text.RegularExpressions.Regex(@"(?<![\\/\w.\-])pyMEP(?![\\/\w]|\.\w)",
+            new System.Text.RegularExpressions.Regex(
+                @"(?<![\\/\w.\-])(?<!\bolder )pyMEP(?![\\/\w]|\.\w)(?! v\d+\.\d+\.\d+)",
                 System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
         /// <summary>
@@ -51,7 +56,9 @@ namespace DCForge.Core
         /// text that reaches the screen passes through here on its way
         /// (dialogs, the output window, the log, window captions). Names of
         /// files, parameters, folders and repositories are left alone - they
-        /// are data shared with existing projects.
+        /// are data shared with existing projects - and so is the name where
+        /// a text means the older product itself ("from an older pyMEP",
+        /// "pyMEP v1.321.0").
         /// </summary>
         public static string Text(string text)
         {

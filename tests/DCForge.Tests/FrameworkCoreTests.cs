@@ -47,6 +47,29 @@ namespace DCForge.Tests
             Assert.Equal(text, Brand.Text(text));
         }
 
+        [Theory]
+        [InlineData("Nothing updatable is recorded for this model (or the record is from an older pyMEP) - run Lines to Pipes first")]
+        [InlineData("! where this file was stored FROM is unknown (stored by an older pyMEP, or the original moved)")]
+        [InlineData("File: **x.json** (exported from Revit 2024 on 2026-01-05 10:00, pyMEP v1.321.0)")]
+        [InlineData("re-export with pyMEP v1.145.0 or newer")]
+        public void The_older_product_keeps_its_name(string text)
+        {
+            Assert.Equal(text, Brand.Text(text));
+        }
+
+        [Theory]
+        [InlineData("File: **x.json** (exported from Revit 2026 on 2026-12-01 10:00, pyMEP v1.0)",
+                    "File: **x.json** (exported from Revit 2026 on 2026-12-01 10:00, DCForge v1.0)")]
+        [InlineData("exported from Revit ? on ?, pyMEP ?)", "exported from Revit ? on ?, DCForge ?)")]
+        [InlineData("pyMEP v1.12 is installed.", "DCForge v1.12 is installed.")]
+        [InlineData("the folder pyMEP writes to", "the folder DCForge writes to")]
+        [InlineData("'layout updated in pyMEP': built by an older pyMEP layout - updating redraws it",
+                    "'layout updated in DCForge': built by an older pyMEP layout - updating redraws it")]
+        public void Only_the_older_product_keeps_it(string text, string expected)
+        {
+            Assert.Equal(expected, Brand.Text(text));
+        }
+
         [Fact]
         public void Null_text_stays_null()
         {
