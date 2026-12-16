@@ -1152,6 +1152,22 @@ namespace DCForge.Tests
             }
         }
 
+        // A request exactly half-way between two routing sizes: pyMEP's min() over the set of
+        // sizes takes whichever the set yields first. Expected picks from IronPython 2.7.12
+        // (the set filled in this order, each neighbouring pair's midpoint asked for).
+        [Fact]
+        public void Diameter_snapping_breaks_a_tie_in_ironpython_set_order()
+        {
+            double[] mm = { 15, 20, 25, 32, 40, 50, 65, 75, 80, 90, 100, 110, 125, 150, 160, 200, 225, 250, 300, 315, 350, 375, 400, 450, 500, 525, 600 };
+            int[] want = { 15, 20, 25, 32, 40, 50, 75, 75, 80, 90, 100, 110, 125, 150, 160, 200, 225, 250, 315, 350, 350, 400, 400, 450, 525, 600 };
+            List<double> sizes = LandXmlPlace2.SetOrder(mm.Select(v => v / 304.8));
+            for (int i = 0; i + 1 < mm.Length; i++)
+            {
+                double asked = (mm[i] + mm[i + 1]) / 2.0 / 304.8;
+                Assert.Equal(want[i], (int)Math.Round(GullyConnect.SnapDiaFt(sizes, asked) * 304.8));
+            }
+        }
+
         // input { facing x, y, hand x, y (null = no such axis), drop pipe },
         // output { n, node_directions..., n, node_aim_directions..., node_direction x, y, node_pose... }
         private static readonly double?[,][] NodeCases =

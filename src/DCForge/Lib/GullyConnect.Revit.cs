@@ -31,18 +31,19 @@ namespace DCForge.Lib
         /// The nominal diameters (ft) the pipe type can be routed in: the
         /// sizes of its routing-preference segments, else of every pipe
         /// segment in the model. Empty when the type has no routing
-        /// preferences to read. In first-seen order, no duplicates.
+        /// preferences to read. The Python collected the segment ids and the
+        /// sizes in sets; both are walked in the order IronPython iterated
+        /// those sets (LandXmlPlace2.SetOrder), which decides a tie in
+        /// SnapDiaFt.
         /// </summary>
         public static List<double> RoutingSizesFt(Document doc, Element pipeType)
         {
-            var sizes = new List<double>();
-            var seenSizes = new HashSet<double>();
+            var sizes = new List<double>();   // set.add order; SetOrder makes the set of it
             try
             {
                 // any MEP curve type carries the routing preferences (the Python read the attribute off whatever it was given)
                 RoutingPreferenceManager rpm = ((MEPCurveType)pipeType).RoutingPreferenceManager;
-                var segIds = new List<long>();
-                var seenIds = new HashSet<long>();
+                var segIds = new List<long>();   // set.add order
                 int nrules;
                 try
                 {
@@ -56,15 +57,12 @@ namespace DCForge.Lib
                         RoutingPreferenceRule rule = rpm.GetRule(RoutingPreferenceRuleGroupType.Segments, i);
                         ElementId mid = rule.MEPPartId;
                         if (mid != null && mid != ElementId.InvalidElementId)
-                        {
-                            long v = RevitUtil.IdValue(mid);
-                            if (seenIds.Add(v)) segIds.Add(v);
-                        }
+                            segIds.Add(RevitUtil.IdValue(mid));
                     }
                     catch (Exception) { }
                 }
                 var segs = new List<Element>();
-                foreach (long sid in segIds)
+                foreach (long sid in LandXmlPlace2.SetOrder(segIds))
                 {
                     Element el = doc.GetElement(RevitUtil.MakeId(sid));
                     if (el != null) segs.Add(el);
@@ -76,13 +74,13 @@ namespace DCForge.Lib
                     try
                     {
                         foreach (MEPSize s in ((Segment)seg).GetSizes())
-                            if (seenSizes.Add(s.NominalDiameter)) sizes.Add(s.NominalDiameter);
+                            sizes.Add(s.NominalDiameter);
                     }
                     catch (Exception) { }
                 }
             }
             catch (Exception) { }
-            return sizes;
+            return LandXmlPlace2.SetOrder(sizes);
         }
 
         /// <summary>dia_ft snapped to the nearest routing size of the pipe type (unchanged when it has none).</summary>
