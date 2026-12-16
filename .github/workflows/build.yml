@@ -4,7 +4,9 @@ name: build
 #   check    builds the add-in and its loader for every supported Revit year
 #            and runs the unit tests (Linux - the Revit API comes from NuGet
 #            reference packages, Revit itself is not needed);
-#   package  runs the tests again on Windows, builds what a release carries
+#   package  runs the tests again on Windows, compares the number and text
+#            helpers with IronPython 2.7.12 hosted on .NET Framework 4.8 and
+#            .NET 8 (tools\pyparity.ps1), builds what a release carries
 #            (installer\build.ps1: DCForge.zip and DCForge-Setup.exe), loads
 #            every dialog of each year's build on the runtime that Revit year
 #            uses (tools\uismoke.ps1) and tries the installer out for real
@@ -56,6 +58,14 @@ jobs:
       - name: Run the tests on Windows
         shell: pwsh
         run: tools\test.ps1
+
+      - name: Compare number text with IronPython on .NET Framework
+        shell: pwsh
+        run: tools\pyparity.ps1 -Framework net48
+
+      - name: Compare number text with IronPython on .NET 8
+        shell: pwsh
+        run: tools\pyparity.ps1 -Framework net8.0
 
       - name: Inno Setup
         shell: pwsh

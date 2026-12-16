@@ -469,4 +469,4 @@ else:
 out = open(sys.argv[1], "w")
 out.write("\n".join(o).encode("ascii") + "\n")
 out.close()
-print total
+print "%d cases, written to %s" % (total, sys.argv[1])
