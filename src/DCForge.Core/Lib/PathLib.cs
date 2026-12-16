@@ -135,8 +135,7 @@ namespace DCForge.Lib
                 if (dz < 0) return -90.0;
                 return 0.0;
             }
-            // IronPython's math.degrees is r / (pi / 180) - not quite Py.Degrees' r * 180 / pi
-            double a = Math.Atan2(dz, run.Value) / (Math.PI / 180.0);
+            double a = Py.Degrees(Math.Atan2(dz, run.Value));
             return Math.Max(-90.0, Math.Min(90.0, a));
         }
     }
