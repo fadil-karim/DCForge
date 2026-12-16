@@ -348,7 +348,9 @@ namespace DCForge.Core
             }
             catch (Exception) { cands = new List<string>(); }
             if (cands.Count == 0) return "";
-            return cands.OrderBy(p => File.GetLastWriteTimeUtc(p)).Last();
+            // sorted by os.path.getmtime - whole seconds in IronPython, so two pages saved
+            // within one second keep their listing order (the sort is stable)
+            return cands.OrderBy(p => PyFile.GetMtime(p)).Last();
         }
 
         /// <summary>The utilities 3D dashboard HTML: the 'dashboard_html_path' override when it exists, else the newest bundled one.</summary>

@@ -627,6 +627,21 @@ namespace DCForge.Core
     /// </summary>
     public static class PyFile
     {
+        /// <summary>
+        /// os.path.getmtime(path) as IronPython 2.7.12 gives it on Windows: an int of
+        /// WHOLE seconds since the epoch. Its stat computes
+        /// (long)(ticks / 10000000.0 - 62135596800.0) from the UTC write time, and so does
+        /// this, in the same double arithmetic. Raises when the path does not exist.
+        /// </summary>
+        public static long GetMtime(string path)
+        {
+            DateTime t;
+            if (File.Exists(path)) t = File.GetLastWriteTimeUtc(path);
+            else if (Directory.Exists(path)) t = Directory.GetLastWriteTimeUtc(path);
+            else throw new IOException(Py.Fmt("[Errno 2] No such file or directory: '{0}'", path));
+            return (long)((double)t.Ticks / 10000000.0 - 62135596800.0);
+        }
+
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>

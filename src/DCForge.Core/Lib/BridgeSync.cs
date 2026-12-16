@@ -365,14 +365,7 @@ namespace DCForge.Lib
         /// </summary>
         public static double GetMtime(string path)
         {
-            DateTime t;
-            if (File.Exists(path))
-                t = File.GetLastWriteTimeUtc(path);
-            else if (Directory.Exists(path))
-                t = Directory.GetLastWriteTimeUtc(path);
-            else
-                throw new IOException(Py.Fmt("[Errno 2] No such file or directory: '{0}'", path));
-            return Math.Truncate((t - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
+            return PyFile.GetMtime(path);
         }
 
         /// <summary>time.time(): seconds since the epoch, now.</summary>

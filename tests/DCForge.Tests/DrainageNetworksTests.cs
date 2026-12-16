@@ -292,22 +292,37 @@ namespace DCForge.Tests
                 string p = Touch("pymep_network_edits.json");
                 Assert.Equal("2026-07-29T10:00:00Z",
                              DrainageNetworks.EditsStamp(Obj(("saved", "2026-07-29T10:00:00Z")), p));
-                // no saved key -> the file's mtime identifies the save
+                // no saved key: pyMEP's own test expects "mtime:..." here and gets it under
+                // CPython. Inside Revit the fallback raised ("{:.0f}" of IronPython's int
+                // getmtime) and the function returned "" - which is what DCForge keeps.
                 string s = DrainageNetworks.EditsStamp(new JObj(), p);
-                Assert.StartsWith("mtime:", s);
+                Assert.Equal("", s);
                 Assert.Equal(s, DrainageNetworks.EditsStamp(Obj(("saved", "")), p));
                 // missing file AND no stamp -> empty (never blocks the apply)
                 Assert.Equal("", DrainageNetworks.EditsStamp(new JObj(), Path.Combine(_base, "gone.json")));
             }
 
             [Fact]
-            public void edits_stamp_is_the_mtime_in_whole_seconds()
+            public void edits_stamp_without_saved_is_empty_as_in_revit()
             {
                 string p = Touch("pymep_network_edits.json");
                 var when = new DateTime(2026, 7, 29, 10, 0, 0, DateTimeKind.Utc);
                 File.SetLastWriteTimeUtc(p, when);
-                Assert.Equal("mtime:1785319200", DrainageNetworks.EditsStamp(null, p));
+                Assert.Equal("", DrainageNetworks.EditsStamp(null, p));
                 Assert.Equal("  x ".Trim(), DrainageNetworks.EditsStamp(Obj(("saved", "  x ")), p));
+            }
+
+            [Fact]
+            public void find_edits_file_orders_by_whole_seconds_then_path()
+            {
+                // os.path.getmtime is an int of whole seconds in IronPython: two files saved
+                // within one second tie, and the tuple sort falls through to the path
+                string a = Touch("pymep_network_edits (2).json");
+                string b = Touch("pymep_network_edits (1).json");
+                var when = new DateTime(2026, 7, 29, 10, 0, 0, DateTimeKind.Utc);
+                File.SetLastWriteTimeUtc(a, when.AddMilliseconds(100));
+                File.SetLastWriteTimeUtc(b, when.AddMilliseconds(900));
+                Assert.Equal(a, DrainageNetworks.FindEditsFile(_base));
             }
         }
 

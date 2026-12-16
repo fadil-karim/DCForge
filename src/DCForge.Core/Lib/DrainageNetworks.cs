@@ -302,17 +302,11 @@ namespace DCForge.Lib
             return obj;
         }
 
-        // os.path.getmtime(path): seconds since the epoch; raises when the path does not exist
-        private static double GetMTime(string path)
+        // os.path.getmtime(path): whole seconds since the epoch, as IronPython gives it;
+        // raises when the path does not exist
+        private static long GetMTime(string path)
         {
-            DateTime t;
-            if (File.Exists(path))
-                t = File.GetLastWriteTimeUtc(path);
-            else if (Directory.Exists(path))
-                t = Directory.GetLastWriteTimeUtc(path);
-            else
-                throw new IOException(Py.Fmt("[Errno 2] No such file or directory: '{}'", path));
-            return (t - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+            return PyFile.GetMtime(path);
         }
 
         // os.path.exists
@@ -334,7 +328,7 @@ namespace DCForge.Lib
                 names = Directory.GetFileSystemEntries(folder);
             }
             catch (Exception) { return null; }
-            var cands = new List<(double mtime, string path)>();
+            var cands = new List<(long mtime, string path)>();
             foreach (string entry in names)
             {
                 string n = Path.GetFileName(entry);
@@ -358,8 +352,8 @@ namespace DCForge.Lib
 
         /// <summary>
         /// The identity of one dashboard save: the payload's own "saved"
-        /// timestamp (written by the dashboard on every save), else the
-        /// file's mtime. Apply Edits remembers the last stamp it applied, so
+        /// timestamp (written by the dashboard on every save), else "" (the
+        /// file-time fallback never worked in pyMEP, see below). Apply Edits remembers the last stamp it applied, so
         /// the SAME save never applies twice while the edits file itself
         /// stays in place for the dashboard to keep writing to. Pure.
         /// </summary>
@@ -369,11 +363,12 @@ namespace DCForge.Lib
             string stamp = Py.Strip(Py.Truthy(saved) ? Py.Str(saved) : "");
             if (stamp.Length > 0)
                 return stamp;
-            try
-            {
-                return Py.Fmt("mtime:{:.0f}", GetMTime(path));
-            }
-            catch (Exception) { return ""; }
+            // pyMEP's fallback, "mtime:{:.0f}".format(os.path.getmtime(path)), never gave
+            // a stamp inside Revit: IronPython's getmtime is an int, "{:.0f}" refuses an int
+            // ("Precision not allowed in integer format specifier") and the except around it
+            // returned "". Kept as pyMEP behaved: a save without "saved" has no stamp, so
+            // Apply Edits never takes it for one it applied before (docs/PORTING.md 13.3).
+            return "";
         }
 
         /// <summary>
