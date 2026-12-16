@@ -434,7 +434,12 @@ namespace DCForge.Core
                     if (long.TryParse(t, NumberStyles.AllowLeadingSign, Py.Inv, out l)) return l;
                 }
                 double d;
-                if (double.TryParse(t, NumberStyles.Float, Py.Inv, out d)) return d;
+                if (double.TryParse(t, NumberStyles.Float, Py.Inv, out d))
+                {
+                    // float(text) keeps the sign of "-0.0"; .NET Framework's parser drops it.
+                    if (d == 0.0 && t.Length > 0 && t[0] == '-') return -0.0;
+                    return d;
+                }
                 throw Err("Invalid number '" + t + "'");
             }
         }

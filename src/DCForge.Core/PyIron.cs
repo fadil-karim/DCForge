@@ -1194,6 +1194,19 @@ namespace DCForge.Core
                 else _buf.Append(value);
             }
 
+            private static readonly bool BigIntegerConvertsToChar = HasExplicitOperator(typeof(BigInteger), typeof(char));
+
+            private static bool HasExplicitOperator(Type from, Type to)
+            {
+                foreach (var m in from.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+                {
+                    if (m.Name != "op_Explicit" || m.ReturnType != to) continue;
+                    var ps = m.GetParameters();
+                    if (ps.Length == 1 && ps[0].ParameterType == from) return true;
+                }
+                return false;
+            }
+
             private static char ToChar(object v)
             {
                 var s = v as string;
@@ -1205,6 +1218,9 @@ namespace DCForge.Core
                 if (v is bool) throw new TypeError("expected Char, got bool");
                 if (v is BigInteger)
                 {
+                    // IronPython converts through the runtime's own BigInteger -> char operator:
+                    // .NET 7 and later have one, .NET Framework has none and a long is refused.
+                    if (!BigIntegerConvertsToChar) throw new TypeError("expected Char, got long");
                     var b = (BigInteger)v;
                     if (b < int.MinValue || b > int.MaxValue) throw new OverflowError("Value was either too large or too small for an Int32.");
                     v = (int)b;
