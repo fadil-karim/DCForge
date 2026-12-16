@@ -429,6 +429,17 @@ names** so an existing project carries on without migration.
   `[Collection("config")]` and use `ConfigSandbox`.
 * `tools/check.sh` must end with all six years building and every test
   passing.
+* **Dialogs** have a check of their own on Windows, `tools\uismoke.ps1`
+  (the build server runs it): `tests/DCForge.UiSmoke` loads each year's
+  built add-in the way the loader does and brings up the layout of every
+  dialog on that year's runtime - base class constructed, the dialog's own
+  constructor skipped, `InitializeComponent()`, measure and arrange. It
+  fails on a layout that does not load (a missing resource, a value WPF
+  refuses, a layout the runtime cannot find). It cannot judge a dialog whose
+  handlers fire while the layout loads and need what the constructor sets
+  up; it says so instead of passing it. Keep handlers that can fire during
+  loading (`Checked`, `SelectionChanged`, `TextChanged` on a control with a
+  value in the XAML) safe to run before the constructor's own lines.
 
 ## 10. Revit API differences between 2022 and 2027
 

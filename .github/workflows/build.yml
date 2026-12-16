@@ -5,9 +5,10 @@ name: build
 #            and runs the unit tests (Linux - the Revit API comes from NuGet
 #            reference packages, Revit itself is not needed);
 #   package  runs the tests again on Windows, builds what a release carries
-#            (installer\build.ps1: DCForge.zip and DCForge-Setup.exe) and tries
-#            the installer out for real (installer\trial.ps1: install,
-#            reinstall, uninstall).
+#            (installer\build.ps1: DCForge.zip and DCForge-Setup.exe), loads
+#            every dialog of each year's build on the runtime that Revit year
+#            uses (tools\uismoke.ps1) and tries the installer out for real
+#            (installer\trial.ps1: install, reinstall, uninstall).
 # The package and the installer are kept as a workflow artifact, so a branch
 # build can be tried in Revit before it is released.
 #
@@ -63,6 +64,10 @@ jobs:
       - name: Build the package and the installer
         shell: pwsh
         run: installer\build.ps1
+
+      - name: Load every dialog without Revit
+        shell: pwsh
+        run: tools\uismoke.ps1
 
       - name: Try the installer
         shell: pwsh

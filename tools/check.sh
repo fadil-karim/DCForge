@@ -40,5 +40,13 @@ if [ -z "${NO_TESTS:-}" ]; then
     fail=1
     flag "The unit tests do not pass - $(echo "$out" | grep -E "\[FAIL\]|^Failed!|error" | sort -u | head -5 | tr '\n' ' ')"
   fi
+  # the dialog check runs on Windows only (tools/uismoke.ps1); here it just has to compile
+  out=$(dotnet build tests/DCForge.UiSmoke -v q -nologo 2>&1)
+  if ! echo "$out" | grep -q "Build succeeded"; then
+    echo "Dialog check program: BUILD FAILED"
+    echo "$out" | grep -E "error" | sort -u | head -20
+    flag "tests/DCForge.UiSmoke does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
+    fail=1
+  fi
 fi
 exit $fail
