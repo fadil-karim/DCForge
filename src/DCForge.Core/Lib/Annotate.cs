@@ -119,16 +119,6 @@ namespace DCForge.Lib
             public double Slope { get; set; }
         }
 
-        /// <summary>
-        /// Python's TypeError for the one place this module can raise it:
-        /// list() of a stored value that is not a sequence. (DCForge.Core
-        /// has ValueError / KeyError / RuntimeError but no TypeError.)
-        /// </summary>
-        public sealed class TypeError : Exception
-        {
-            public TypeError(string message) : base(message) { }
-        }
-
         // ------------------------------------------------------- Python built-ins
 
         /// <summary>list(o) for a value read from the settings: a list's items, a string's characters, a dict's keys.</summary>

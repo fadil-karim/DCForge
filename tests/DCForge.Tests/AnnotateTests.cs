@@ -516,7 +516,7 @@ namespace DCForge.Tests
             Assert.Equal("", sufs[A.ITEM_DIA]);
             Assert.Equal(A.DEFAULT_SUFFIXES, A.AnnotateSettings(S((A.SETTINGS_SUFFIXES, "nope"))).Suffixes);
             // an order stored as a non-sequence raises TypeError, as list(5) does
-            Assert.Throws<A.TypeError>(() => A.AnnotateSettings(S((A.SETTINGS_ORDER, 5L))));
+            Assert.Throws<TypeError>(() => A.AnnotateSettings(S((A.SETTINGS_ORDER, 5L))));
         }
 
         [Fact]

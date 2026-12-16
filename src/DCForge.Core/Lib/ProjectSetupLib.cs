@@ -49,24 +49,6 @@ namespace DCForge.Lib
             public string Detail { get; }
         }
 
-        /// <summary>Python's AttributeError (a config value used as a dict that is something else).</summary>
-        public sealed class AttributeError : Exception
-        {
-            public AttributeError(string message) : base(message) { }
-        }
-
-        /// <summary>Python's TypeError (a config value of the wrong kind).</summary>
-        public sealed class TypeError : Exception
-        {
-            public TypeError(string message) : base(message) { }
-        }
-
-        /// <summary>Python's IndexError.</summary>
-        public sealed class IndexError : Exception
-        {
-            public IndexError(string message) : base(message) { }
-        }
-
         // ---------------------------------------------------------------------------
         // shared helpers
         // ---------------------------------------------------------------------------
@@ -87,10 +69,11 @@ namespace DCForge.Lib
         /// </summary>
         public static JObj LoadConfig(string path)
         {
-            byte[] raw;
+            string text;
             try
             {
-                raw = File.ReadAllBytes(path);
+                // raw.decode("utf-8-sig", "replace") cannot fail, so reading and decoding together is the same
+                text = PyFile.ReadUtf8Sig(path);
             }
             catch (Exception ex)
             {
@@ -99,7 +82,7 @@ namespace DCForge.Lib
             object cfg;
             try
             {
-                cfg = Json.Parse(DecodeUtf8Sig(raw));
+                cfg = Json.Parse(text);
             }
             catch (Exception ex)
             {
@@ -113,13 +96,6 @@ namespace DCForge.Lib
                 throw new ValueError(Py.Fmt("The config is missing the top-level key(s): {}.",
                                             string.Join(", ", missing)));
             return obj;
-        }
-
-        /// <summary>raw.decode("utf-8-sig", "replace").</summary>
-        private static string DecodeUtf8Sig(byte[] raw)
-        {
-            int skip = (raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF) ? 3 : 0;
-            return new UTF8Encoding(false, false).GetString(raw, skip, raw.Length - skip);
         }
 
         // ---------------------------------------------------------------------------
@@ -255,8 +231,7 @@ namespace DCForge.Lib
             object data;
             try
             {
-                byte[] raw = File.ReadAllBytes(path);
-                data = Json.Parse(DecodeUtf8Sig(raw));
+                data = Json.Parse(PyFile.ReadUtf8Sig(path));
             }
             catch (Exception ex)
             {

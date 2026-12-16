@@ -82,12 +82,6 @@ namespace DCForge.Lib
             return false;
         }
 
-        /// <summary>What IronPython raised when the 3-argument MEPSize fallback was tried.</summary>
-        private sealed class TypeError : Exception
-        {
-            public TypeError(string message) : base(message) { }
-        }
-
         /// <summary>
         /// Construct an MEPSize. Revit's documented ctor is
         /// MEPSize(nominalDiameter, innerDiameter, outerDiameter,

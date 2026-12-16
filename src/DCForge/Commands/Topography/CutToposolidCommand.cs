@@ -33,14 +33,6 @@ namespace DCForge.Commands
     [Transaction(TransactionMode.Manual)]
     public sealed class CutToposolidCommand : DcfCommand
     {
-#if !REVIT2023_OR_GREATER
-        /// <summary>Python's AttributeError, for the one line of the script that ran into it (see AllToposolids).</summary>
-        private sealed class AttributeError : Exception
-        {
-            public AttributeError(string message) : base(message) { }
-        }
-#endif
-
         // -------------------------------------------------------------------
         // Helpers
         // -------------------------------------------------------------------

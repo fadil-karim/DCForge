@@ -21,20 +21,12 @@ namespace DCForge.Lib
     /// </summary>
     public static class DashboardLaunch
     {
-        private static string ReadText(string path)
-        {
-            byte[] raw = File.ReadAllBytes(path);
-            int skip = (raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF) ? 3 : 0;
-            // decode("utf-8-sig", "replace")
-            return new UTF8Encoding(false, false).GetString(raw, skip, raw.Length - skip);
-        }
-
         /// <summary>Write the launch copy and return its path.</summary>
         public static string WritePreloadHtml(string viewerPath, string dataPath, string outDir,
                                               string outName = "dashboard_project.html")
         {
-            string html = ReadText(viewerPath);
-            string text = ReadText(dataPath);
+            string html = PyFile.ReadUtf8Sig(viewerPath);
+            string text = PyFile.ReadUtf8Sig(dataPath);
             string tag = "<script>window.__OL_PRELOAD__ = {\"name\": " + Json.Dumps(Path.GetFileName(dataPath))
                        + ", \"text\": " + Json.Dumps(text) + "};</script>";
             int at = html.IndexOf("</head>", System.StringComparison.Ordinal);

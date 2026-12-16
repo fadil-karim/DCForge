@@ -41,18 +41,6 @@ namespace DCForge.Lib
             ("dashboard_data", "Dashboard data (Civil 3D LandXML)"),
         };
 
-        /// <summary>Python's AttributeError: a registry value that should be an object is something else.</summary>
-        public sealed class AttributeError : Exception
-        {
-            public AttributeError(string message) : base(message) { }
-        }
-
-        /// <summary>Python's TypeError: a registry value that should be a file name / path is not text.</summary>
-        public sealed class TypeError : Exception
-        {
-            public TypeError(string message) : base(message) { }
-        }
-
         public static string SlotLabel(string slot)
         {
             foreach (var (k, lbl) in SLOTS)

@@ -273,21 +273,21 @@ namespace DCForge.Tests
         {
             // reg["slots"].get(slot, {}).get("file") on a str / a list / None
             WriteRegistry("{\"slots\": {\"dashboard_data\": \"HEL18 utilities.xml\"}}");
-            var ex = Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            var ex = Assert.Throws<AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             Assert.Equal("'str' object has no attribute 'get'", ex.Message);
-            Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.ListEntries(@base));
-            Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
-            Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.StoreFile(@base, "dashboard_data", src));
+            Assert.Throws<AttributeError>(() => ProjectFiles.ListEntries(@base));
+            Assert.Throws<AttributeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
+            Assert.Throws<AttributeError>(() => ProjectFiles.StoreFile(@base, "dashboard_data", src));
 
             WriteRegistry("{\"slots\": {\"dashboard_data\": [1]}}");
-            ex = Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            ex = Assert.Throws<AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             Assert.Equal("'list' object has no attribute 'get'", ex.Message);
             // remove_slot pops and saves BEFORE it trips over the entry
-            Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.RemoveSlot(@base, "dashboard_data"));
+            Assert.Throws<AttributeError>(() => ProjectFiles.RemoveSlot(@base, "dashboard_data"));
             Assert.Equal("{\"slots\": {}}", Json.Dumps(ProjectFiles.LoadRegistry(@base)));
 
             WriteRegistry("{\"slots\": {\"dashboard_data\": null}}");
-            ex = Assert.Throws<ProjectFiles.AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            ex = Assert.Throws<AttributeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             Assert.Equal("'NoneType' object has no attribute 'get'", ex.Message);
             // ...but "or {}" makes refresh_slot treat it as empty, and remove_slot reports nothing removed
             Assert.Equal(((string)null, "empty"), ProjectFiles.RefreshSlot(@base, "dashboard_data"));
@@ -318,15 +318,15 @@ namespace DCForge.Tests
             }
             // truthy but not text: ntpath.join raises
             WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": [1]}}}");
-            var lex = Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            var lex = Assert.Throws<TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             Assert.Equal("unsupported operand type(s) for +: 'str' and 'list'", lex.Message);
             WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": {\"a\": 1}}}}");
             Assert.Throws<KeyError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": 5}}}");
-            var ex = Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
+            var ex = Assert.Throws<TypeError>(() => ProjectFiles.SlotFile(@base, "dashboard_data"));
             Assert.Equal("object of type 'int' has no len()", ex.Message);
-            Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.ListEntries(@base));
-            Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
+            Assert.Throws<TypeError>(() => ProjectFiles.ListEntries(@base));
+            Assert.Throws<TypeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
             // remove_slot swallows it (the delete sits in a try) and still removes the slot
             Assert.True(ProjectFiles.RemoveSlot(@base, "dashboard_data"));
             Assert.Equal("{\"slots\": {}}", Json.Dumps(ProjectFiles.LoadRegistry(@base)));
@@ -338,9 +338,9 @@ namespace DCForge.Tests
             string dest = ProjectFiles.StoreFile(@base, "dashboard_data", src);
             // os.path.isfile(5) raises TypeError under IronPython
             WriteRegistry("{\"slots\": {\"dashboard_data\": {\"file\": \"HEL18 utilities.xml\", \"source\": 5}}}");
-            var ex = Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
+            var ex = Assert.Throws<TypeError>(() => ProjectFiles.RefreshSlot(@base, "dashboard_data"));
             Assert.Equal("expected str, got int", ex.Message);
-            Assert.Throws<ProjectFiles.TypeError>(() => ProjectFiles.ListEntries(@base));
+            Assert.Throws<TypeError>(() => ProjectFiles.ListEntries(@base));
             // an empty one is simply "no source"
             foreach (string empty in new[] { "null", "\"\"", "0", "[]" })
             {

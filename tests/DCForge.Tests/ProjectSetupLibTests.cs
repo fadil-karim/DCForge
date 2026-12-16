@@ -243,8 +243,8 @@ namespace DCForge.Tests
         private static string ExcName(Exception ex)
         {
             if (ex is ValueError) return "ValueError";
-            if (ex is ProjectSetupLib.TypeError) return "TypeError";
-            if (ex is ProjectSetupLib.AttributeError) return "AttributeError";
+            if (ex is TypeError) return "TypeError";
+            if (ex is AttributeError) return "AttributeError";
             if (ex is KeyError) return "KeyError";
             return ex.GetType().Name;
         }
