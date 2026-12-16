@@ -661,7 +661,9 @@ namespace DCForge.Lib
             // NOT reproduced: IronPython's json.dumps died on a Latin-1 letter (an accented
             // e in a rule name) and left an empty file behind; here the letter is written as
             // its \u00XX escape, as characters above U+00FF always were.
-            return Json.Dumps(doc, 2, sortKeys: true).Replace(",\n", ", \n");
+            // The stdlib's ensure_ascii path also escapes DEL (U+007F), which Json.Dumps
+            // (pymep_json's writer) leaves as it is.
+            return Json.Dumps(doc, 2, sortKeys: true).Replace(((char)0x7f).ToString(), "\\u007f");
         }
 
         /// <summary>

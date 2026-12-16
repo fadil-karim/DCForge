@@ -91,7 +91,14 @@ namespace DCForge.Lib
             };
             if (extra != null)
                 data.Update(extra);
-            return Json.Dumps(data, 2, true);
+            return StdJson(data, 2);
+        }
+
+        // json.dumps(x, sort_keys=True[, indent]) of the stdlib: like Json.Dumps, but its
+        // ensure_ascii path also escapes DEL (U+007F), which pymep_json leaves as it is
+        private static string StdJson(object data, int? indent)
+        {
+            return Json.Dumps(data, indent, true).Replace(((char)0x7f).ToString(), "\\u007f");
         }
 
         /// <summary>
@@ -127,7 +134,7 @@ namespace DCForge.Lib
             string folder = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(folder) && !Directory.Exists(folder))
                 Directory.CreateDirectory(folder);
-            PyFile.Write(path, Json.Dumps(registry, 2, true));
+            PyFile.Write(path, StdJson(registry, 2));
         }
 
         /// <summary>a or b or c or d: the first truthy value, else the last.</summary>
@@ -533,7 +540,7 @@ namespace DCForge.Lib
             int at = template.IndexOf(PLACEHOLDER, StringComparison.Ordinal);
             if (at < 0)
                 throw new ValueError("the page template has no data placeholder");
-            string text = Json.Dumps(data, null, true).Replace("</", "<\\/");
+            string text = StdJson(data, null).Replace("</", "<\\/");
             // replace(PLACEHOLDER, text, 1): the first placeholder only
             return template.Substring(0, at) + text + template.Substring(at + PLACEHOLDER.Length);
         }
