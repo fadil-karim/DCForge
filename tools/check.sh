@@ -9,6 +9,8 @@
 # NuGet reference packages, Revit itself is not needed.
 set -u
 cd "$(dirname "$0")/.."
+# on the build server a failure also becomes an annotation on the run
+flag() { [ "${GITHUB_ACTIONS:-}" = "true" ] && echo "::error::$1"; return 0; }
 years=("$@")
 [ ${#years[@]} -eq 0 ] && years=(2022 2023 2024 2025 2026 2027)
 config="${CONFIG:-Debug}"
@@ -24,6 +26,7 @@ for y in "${years[@]}"; do
     else
       echo "Revit $y: BUILD FAILED ($project)"
       echo "$out" | grep -E "error|Error" | sort -u | head -60
+      flag "Revit $y: $project does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
       ok=0
       fail=1
     fi
@@ -33,6 +36,9 @@ done
 if [ -z "${NO_TESTS:-}" ]; then
   out=$(dotnet test tests/DCForge.Tests -v q -nologo 2>&1)
   echo "$out" | grep -E "^(Passed!|Failed!)|error|\[FAIL\]" | sort -u | head -80
-  echo "$out" | grep -q "^Passed!" || fail=1
+  if ! echo "$out" | grep -q "^Passed!"; then
+    fail=1
+    flag "The unit tests do not pass - $(echo "$out" | grep -E "\[FAIL\]|^Failed!|error" | sort -u | head -5 | tr '\n' ' ')"
+  fi
 fi
 exit $fail

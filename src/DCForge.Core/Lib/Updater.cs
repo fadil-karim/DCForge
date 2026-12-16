@@ -514,17 +514,25 @@ namespace DCForge.Lib
             string path = PointerPath;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string staged = path + ".new";
-            File.WriteAllText(staged, folderName + "\r\n", new UTF8Encoding(false));
             try
             {
-                if (File.Exists(path)) File.Replace(staged, path, null);
-                else File.Move(staged, path);
+                File.WriteAllText(staged, folderName + "\r\n", new UTF8Encoding(false));
+                try
+                {
+                    if (File.Exists(path)) File.Replace(staged, path, null);
+                    else File.Move(staged, path);
+                }
+                catch (Exception)
+                {
+                    // some redirected profile folders refuse the swap: plain replace
+                    if (File.Exists(path)) File.Delete(path);
+                    File.Move(staged, path);
+                }
             }
-            catch (Exception)
+            finally
             {
-                // some redirected profile folders refuse the swap: plain replace
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(staged, path);
+                // never leave the staged copy behind when the swap failed
+                try { if (File.Exists(staged)) File.Delete(staged); } catch (Exception) { }
             }
         }
 

@@ -1,0 +1,79 @@
+name: release
+
+# Attaches the builds to a GitHub release.
+#
+# Releases are created by hand: tag v<major>.<minor> on the default branch,
+# with the title and description that came with the push. Publishing one
+# starts this workflow. It checks out the tagged commit, makes sure
+# version.txt there agrees with the tag, builds DCForge.zip and
+# DCForge-Setup.exe on a Windows runner, tries the installer out and uploads
+# both files to that release.
+#
+# DCForge > Install Update only offers releases that carry DCForge.zip, so a
+# release stays invisible to it for the few minutes this takes - nobody can
+# update to a version whose build is not there yet.
+#
+# Also manually dispatchable, to build the files of an existing release again:
+#   Actions > release > Run workflow  (tag input).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release to build and attach the files to, e.g. v1.4"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || github.event.inputs.tag }}
+
+      - name: The tag and version.txt must agree
+        shell: pwsh
+        run: |
+          $version = (Get-Content version.txt -Raw).Trim()
+          if ($version -ne $env:TAG) {
+            Write-Host "::error title=Wrong tag::The release is tagged $($env:TAG) but version.txt at that commit says $version. Tag the commit that carries the version, then run this workflow again."
+            exit 1
+          }
+          Write-Host "Building $version"
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Inno Setup
+        shell: pwsh
+        run: tools\get-innosetup.ps1
+
+      - name: Build the package and the installer
+        shell: pwsh
+        run: installer\build.ps1
+
+      - name: Try the installer
+        shell: pwsh
+        run: installer\trial.ps1
+
+      - name: Attach the builds to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload $env:TAG dist/DCForge.zip dist/DCForge-Setup.exe --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

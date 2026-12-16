@@ -1,0 +1,77 @@
+name: build
+
+# Every push and pull request:
+#   check    builds the add-in and its loader for every supported Revit year
+#            and runs the unit tests (Linux - the Revit API comes from NuGet
+#            reference packages, Revit itself is not needed);
+#   package  runs the tests again on Windows, builds what a release carries
+#            (installer\build.ps1: DCForge.zip and DCForge-Setup.exe) and tries
+#            the installer out for real (installer\trial.ps1: install,
+#            reinstall, uninstall).
+# The package and the installer are kept as a workflow artifact, so a branch
+# build can be tried in Revit before it is released.
+#
+# Nothing here tags or publishes. Releases are created by hand; the release
+# workflow then attaches the builds to them (see release.yml).
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build every Revit year and run the tests
+        run: tools/check.sh
+
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Run the tests on Windows
+        shell: pwsh
+        run: tools\test.ps1
+
+      - name: Inno Setup
+        shell: pwsh
+        run: tools\get-innosetup.ps1
+
+      - name: Build the package and the installer
+        shell: pwsh
+        run: installer\build.ps1
+
+      - name: Try the installer
+        shell: pwsh
+        run: installer\trial.ps1
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: DCForge-${{ github.sha }}
+          path: |
+            dist/DCForge.zip
+            dist/DCForge-Setup.exe
+          if-no-files-found: error

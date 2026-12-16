@@ -61,6 +61,11 @@ Type: filesandordirs; Name: "{app}"
 FinishedLabelNoIcons=DCForge v{#AppVersion} is installed.%n%nStart (or restart) Revit: DCForge appears as its own ribbon tab. If Revit asks whether to load the add-in, choose Always Load.%n%nLater updates can come from DCForge > Install Update inside Revit, or from a newer DCForge setup.
 
 [Code]
+const
+  { TFileStream modes: open for reading and writing, share with nobody }
+  OpenReadWrite = $0002;
+  ShareExclusive = $0010;
+
 var
   { the folder under versions\ this run installs into: "v1.2", or
     "v1.2_20261216_101500" when a running Revit holds on to v1.2 }
@@ -82,7 +87,7 @@ var
 begin
   Result := False;
   try
-    Stream := TFileStream.Create(FileName, fmOpenReadWrite or fmShareExclusive);
+    Stream := TFileStream.Create(FileName, OpenReadWrite or ShareExclusive);
     Stream.Free;
   except
     Result := True;
@@ -117,18 +122,27 @@ begin
 end;
 
 { Decide where this version goes. One that is on the machine already is
-  simply replaced - unless a running Revit has it loaded: then it stays as it
-  is and this install lands beside it, exactly as DCForge > Install Update
-  does it. }
+  replaced - unless a running Revit has it loaded: then it stays as it is and
+  this install lands beside it, exactly as DCForge > Install Update does it.
+  The old copy is moved out of the way in one step before it is deleted, so
+  a version is never left half-deleted under its own name (the loader skips
+  the ".__" names, and DCForge clears them at its next start). }
 procedure ChooseVersionFolder();
 var
-  Base: String;
+  Versions, Base, Stamp, Aside: String;
 begin
   VersionFolder := 'v{#AppVersion}';
-  Base := ExpandConstant('{app}\versions\') + VersionFolder;
+  Versions := ExpandConstant('{app}\versions\');
+  Base := Versions + VersionFolder;
   if DirExists(Base) then
-    if VersionInUse(Base) or not DelTree(Base, True, True, True) then
-      VersionFolder := VersionFolder + '_' + GetDateTimeString('yyyymmdd_hhnnss', '-', ':');
+  begin
+    Stamp := GetDateTimeString('yyyymmdd"_"hhnnss', '-', ':');
+    Aside := Versions + '.__old_' + VersionFolder + '_' + Stamp;
+    if (not VersionInUse(Base)) and RenameFile(Base, Aside) then
+      DelTree(Aside, True, True, True)
+    else
+      VersionFolder := VersionFolder + '_' + Stamp;
+  end;
 end;
 
 function VersionDir(Param: String): String;
@@ -143,7 +157,7 @@ function InitializeSetup(): Boolean;
 begin
   Result := True;
   if RevitIsRunning() then
-    MsgBox('Revit seems to be running. The install will still work, but DCForge only shows up after Revit is restarted.', mbInformation, MB_OK);
+    SuppressibleMsgBox('Revit seems to be running. The install will still work, but DCForge only shows up after Revit is restarted.', mbInformation, MB_OK, IDOK);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -154,9 +168,9 @@ begin
   begin
     { the pointer Revit's loader follows: this version starts from now on }
     if not SaveStringToFile(ExpandConstant('{app}\current.txt'), VersionFolder + #13#10, False) then
-      MsgBox('The file that tells Revit which DCForge version to start could not be written:' + #13#10 +
-             ExpandConstant('{app}\current.txt') + #13#10#13#10 +
-             'Revit will start the newest installed version.', mbError, MB_OK);
+      SuppressibleMsgBox('The file that tells Revit which DCForge version to start could not be written:' + #13#10 +
+                         ExpandConstant('{app}\current.txt') + #13#10#13#10 +
+                         'Revit will start the newest installed version.', mbError, MB_OK, IDOK);
   end;
 end;
 
@@ -191,8 +205,8 @@ function InitializeUninstall(): Boolean;
 begin
   Result := True;
   if RevitIsRunning() then
-    Result := MsgBox('Revit seems to be running, and it holds on to the DCForge files it has loaded.' + #13#10#13#10 +
-                     'Close Revit first so everything can be removed, then click OK.', mbInformation, MB_OKCANCEL) = IDOK;
+    Result := SuppressibleMsgBox('Revit seems to be running, and it holds on to the DCForge files it has loaded.' + #13#10#13#10 +
+                                 'Close Revit first so everything can be removed, then click OK.', mbInformation, MB_OKCANCEL, IDOK) = IDOK;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
