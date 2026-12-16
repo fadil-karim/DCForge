@@ -48,22 +48,14 @@ namespace DCForge.Tests
         [Fact]
         public void Dumps_matches_ironpython_byte_for_byte()
         {
-            // IronPython 2.7.12 prints floats with 17 significant digits
-            // (0.10000000000000001); DCForge's Json writes the shortest text
-            // that reads back as the same double (0.1). Same values, different
-            // spelling: the golden's floats are respelled before comparing.
+            // the golden text is what IronPython 2.7.12 wrote, floats in 17
+            // significant digits (0.10000000000000001) included
             for (int i = 0; i < DumpsInputs.Length; i++)
             {
                 string mine = VtSchema.Dumps(VtSchema.Loads(DumpsInputs[i]));
-                Assert.Equal(ShortFloats(DumpsGolden[i]), mine);
+                Assert.Equal(DumpsGolden[i], mine);
                 Assert.True(ViewTemplatesTests.DeepEq(VtSchema.Loads(DumpsGolden[i]), VtSchema.Loads(mine)));
             }
-        }
-
-        private static string ShortFloats(string json)
-        {
-            return Regex.Replace(json, @"-?\d+\.\d+(?:e[+-]\d+)?|-?\d+e[+-]\d+",
-                                 m => Py.ReprFloat(double.Parse(m.Value, CultureInfo.InvariantCulture)));
         }
 
         [Fact]

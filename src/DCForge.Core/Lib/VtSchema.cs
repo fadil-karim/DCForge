@@ -110,7 +110,7 @@ namespace DCForge.Lib
         /// </summary>
         public static string Dumps(object data)
         {
-            return Json.Dumps(CoerceTree(data), indent: 2, sortKeys: true);
+            return Json.Dumps(CoerceTree(data), indent: 2, sortKeys: true, itemSeparator: ",", keySeparator: ": ");
         }
 
         /// <summary>json.loads(text).</summary>

@@ -12,8 +12,8 @@ namespace DCForge.Tests
     /// The pure parts of the Export Manholes button (plane name filter,
     /// records, sorting, file naming). Ports tests/test_manhole_export.py one
     /// to one, then adds checks whose expected values were produced by
-    /// running the Python originals (CPython, with round() made to follow
-    /// IronPython - no value differed).
+    /// running the Python originals under IronPython 2.7.12 (floats in JSON
+    /// are 17 significant digits there).
     /// </summary>
     public class ManholeExportTests
     {
@@ -32,6 +32,13 @@ namespace DCForge.Tests
         private static string D(object v)
         {
             return Json.Dumps(v);
+        }
+
+        // keys sorted: IronPython's dict order is its hash order, DCForge keeps
+        // insertion order (docs/PORTING.md 7.1), so records compare sorted
+        private static string DS(object v)
+        {
+            return Json.Dumps(v, sortKeys: true);
         }
 
         private static readonly string AllNull =
@@ -285,27 +292,30 @@ namespace DCForge.Tests
         {
             Assert.Equal("[0.123456, -1.0, 0.0]", D(ManholeExport.RoundVec(0.1234564, -0.9999996, 1e-7)));
             Assert.Equal("[1.0, 0.0, 0.0]", D(ManholeExport.RoundVec(1, 0, 0, 2)));
-            Assert.Equal("[0.707107, -0.707107, 0.666667]",
+            Assert.Equal("[0.70710700000000004, -0.70710700000000004, 0.66666700000000001]",
                          D(ManholeExport.RoundVec(0.70710678118654757, -0.70710678118654746, 2.0 / 3.0)));
-            Assert.Equal("[304.8, 152.4, 1000.0, -647.229, 0.0, 3763.0]", D(new JArr
+            Assert.Equal("[304.80000000000001, 152.40000000000001, 1000.0, -647.22900000000004, 0.0, 3763.0]", D(new JArr
             {
                 ManholeExport.FeetToMm(1.0), ManholeExport.FeetToMm(0.5), ManholeExport.FeetToMm(3.28084),
                 ManholeExport.FeetToMm(-2.123456, 3), ManholeExport.FeetToMm(0.0), ManholeExport.FeetToMm(12.3456789, 0),
             }));
-            Assert.Equal("2.0", Py.Repr(ManholeExport.PlaneOffset((2.0, 0.0, 0.0), (1.0, 0.0, 0.0))));
-            Assert.Equal(-0.9000000000000001, ManholeExport.PlaneOffset((1.5, -2.25, 3.0), (0.6, 0.8, 0.0)));
-            Assert.Equal("6.0", Py.Repr(ManholeExport.PlaneOffset((1.0, 2.0, 3.0), (-0.5, 0.25, 2.0))));
+            Assert.Equal("[2.0, -0.90000000000000013, 6.0]", Py.Repr(new List<object>
+            {
+                ManholeExport.PlaneOffset((2.0, 0.0, 0.0), (1.0, 0.0, 0.0)),
+                ManholeExport.PlaneOffset((1.5, -2.25, 3.0), (0.6, 0.8, 0.0)),
+                ManholeExport.PlaneOffset((1.0, 2.0, 3.0), (-0.5, 0.25, 2.0)),
+            }));
         }
 
         [Fact]
         public void Plane_records_match_python()
         {
-            Assert.Equal("{\"name\": \"b7\", \"axis\": \"b\", \"normal\": [0.0, -1.0, 0.0], \"offset_mm\": -914.4, \"origin_mm\": [0.0, 914.4, 0.0]}",
-                         D(ManholeExport.PlaneRecord("b7", (0.0, 3.0, 0.0), (0.0, -1.0, 0.0), ToMm)));
-            Assert.Equal("{\"name\": \"Z_Conduit_Boundary_2\", \"axis\": \"z\", \"normal\": [0.0, 0.0, 1.0], \"offset_mm\": 3200.4, \"origin_mm\": [376.29, -2333.04, 3200.4]}",
-                         D(ManholeExport.PlaneRecord(" Z_Conduit_Boundary_2 ", (1.23456, -7.654321, 10.5), (0.0, 0.0, 1.0), ToMm)));
-            Assert.Equal("{\"name\": \"A3\", \"axis\": \"a\", \"normal\": [0.707107, 0.707107, 0.0], \"offset_mm\": 1023.75, \"origin_mm\": [1066.8, 381.0, -228.6]}",
-                         D(ManholeExport.PlaneRecord("A3", (3.5, 1.25, -0.75), (0.70710678118654757, 0.70710678118654746, 0.0), ToMm)));
+            Assert.Equal("{\"axis\": \"b\", \"name\": \"b7\", \"normal\": [0.0, -1.0, 0.0], \"offset_mm\": -914.39999999999998, \"origin_mm\": [0.0, 914.39999999999998, 0.0]}",
+                         DS(ManholeExport.PlaneRecord("b7", (0.0, 3.0, 0.0), (0.0, -1.0, 0.0), ToMm)));
+            Assert.Equal("{\"axis\": \"z\", \"name\": \"Z_Conduit_Boundary_2\", \"normal\": [0.0, 0.0, 1.0], \"offset_mm\": 3200.4000000000001, \"origin_mm\": [376.29000000000002, -2333.0400000000000, 3200.4000000000001]}",
+                         DS(ManholeExport.PlaneRecord(" Z_Conduit_Boundary_2 ", (1.23456, -7.654321, 10.5), (0.0, 0.0, 1.0), ToMm)));
+            Assert.Equal("{\"axis\": \"a\", \"name\": \"A3\", \"normal\": [0.70710700000000004, 0.70710700000000004, 0.0], \"offset_mm\": 1023.75, \"origin_mm\": [1066.8000000000000, 381.0, -228.59999999999999]}",
+                         DS(ManholeExport.PlaneRecord("A3", (3.5, 1.25, -0.75), (0.70710678118654757, 0.70710678118654746, 0.0), ToMm)));
         }
 
         [Fact]
@@ -342,13 +352,13 @@ namespace DCForge.Tests
         public void Instance_records_match_python()
         {
             double c = Math.Cos(Py.Radians(30)), s = Math.Sin(Py.Radians(30));
-            Assert.Equal("{\"id\": 1234, \"mark\": \"MH01\", \"type\": \"1200x1200\", \"origin_mm\": [304.8, 609.6, 152.4], \"family_x_axis\": [0.866025, 0.5, 0.0], \"family_y_axis\": [-0.5, 0.866025, 0.0], \"rotation_deg\": 30.0, \"mirrored\": false, \"params\": " + AllNull + "}",
-                         D(ManholeExport.InstanceRecord(1234, "MH01", "1200x1200", (1.0, 2.0, 0.5), (c, s, 0.0), (-s, c, 0.0), false, ToMm)));
-            Assert.Equal("{\"id\": 7, \"mark\": \"MH02\", \"type\": \"T\", \"origin_mm\": [0.0, 0.0, 0.0], \"family_x_axis\": [1.0, 0.0, 0.0], \"family_y_axis\": [0.0, 1.0, 0.0], \"rotation_deg\": 0.0, \"mirrored\": false, \"params\": {\"obstacle_around\": null, \"obstacle_under\": null, \"obstacle_over\": true}}",
-                         D(ManholeExport.InstanceRecord(7, "MH02", "T", (0, 0, 0), (1, 0, 0), (0, 1, 0), false, ToMm, Obj("obstacle_over", 1))));
-            Assert.Equal("{\"id\": 9876543210, \"mark\": \"M\\u00fc\", \"type\": \"None\", \"origin_mm\": [3085.63, -6295.44, 1016.0], \"family_x_axis\": [0.6, -0.8, 0.0], \"family_y_axis\": [0.8, 0.6, 0.0], \"rotation_deg\": -53.13, \"mirrored\": true, \"params\": {\"obstacle_around\": false, \"obstacle_under\": true, \"obstacle_over\": null}}",
-                         D(ManholeExport.InstanceRecord(9876543210L, "M\u00fc", null, (10.123456, -20.654321, 3.3333333), (0.6, -0.8, 0.0), (0.8, 0.6, 0.0), true, ToMm,
-                                                        Obj("Obstable_Around", 0, "OBSTACLE_UNDER", 1, "x", 5))));
+            Assert.Equal("{\"family_x_axis\": [0.86602500000000004, 0.5, 0.0], \"family_y_axis\": [-0.5, 0.86602500000000004, 0.0], \"id\": 1234, \"mark\": \"MH01\", \"mirrored\": false, \"origin_mm\": [304.80000000000001, 609.60000000000002, 152.40000000000001], \"params\": {\"obstacle_around\": null, \"obstacle_over\": null, \"obstacle_under\": null}, \"rotation_deg\": 30.0, \"type\": \"1200x1200\"}",
+                         DS(ManholeExport.InstanceRecord(1234, "MH01", "1200x1200", (1.0, 2.0, 0.5), (c, s, 0.0), (-s, c, 0.0), false, ToMm)));
+            Assert.Equal("{\"family_x_axis\": [1.0, 0.0, 0.0], \"family_y_axis\": [0.0, 1.0, 0.0], \"id\": 7, \"mark\": \"MH02\", \"mirrored\": false, \"origin_mm\": [0.0, 0.0, 0.0], \"params\": {\"obstacle_around\": null, \"obstacle_over\": true, \"obstacle_under\": null}, \"rotation_deg\": 0.0, \"type\": \"T\"}",
+                         DS(ManholeExport.InstanceRecord(7, "MH02", "T", (0, 0, 0), (1, 0, 0), (0, 1, 0), false, ToMm, Obj("obstacle_over", 1))));
+            Assert.Equal("{\"family_x_axis\": [0.59999999999999998, -0.80000000000000004, 0.0], \"family_y_axis\": [0.80000000000000004, 0.59999999999999998, 0.0], \"id\": 9876543210, \"mark\": \"M\\u00fc\", \"mirrored\": true, \"origin_mm\": [3085.6300000000001, -6295.4399999999996, 1016.0], \"params\": {\"obstacle_around\": false, \"obstacle_over\": null, \"obstacle_under\": true}, \"rotation_deg\": -53.130000000000003, \"type\": \"None\"}",
+                         DS(ManholeExport.InstanceRecord(9876543210L, "M\u00fc", null, (10.123456, -20.654321, 3.3333333), (0.6, -0.8, 0.0), (0.8, 0.6, 0.0), true, ToMm,
+                                                         Obj("Obstable_Around", 0, "OBSTACLE_UNDER", 1, "x", 5))));
         }
 
         [Fact]
@@ -364,11 +374,14 @@ namespace DCForge.Tests
                 new JObj(),
             };
             JObj d = ManholeExport.ExportDocument("C:\\proj\\model.rvt", fams);
-            Assert.Equal("{\"units\": \"mm\", \"source\": \"C:\\\\proj\\\\model.rvt\", \"families\": [{\"family\": \"Manhole\", \"planes\": [{\"name\": \"a1\", \"axis\": \"a\", \"normal\": [1.0, 0.0, 0.0], \"offset_mm\": 0.0, \"origin_mm\": [0.0, 0.0, 0.0]}, {\"name\": \"Z2\", \"axis\": \"z\", \"normal\": [0.0, 0.0, 1.0], \"offset_mm\": 457.2, \"origin_mm\": [0.0, 0.0, 457.2]}], \"instances\": [{\"id\": 1}], \"param_defaults\": " + AllNull + "}]}",
-                         D(d));
-            Assert.Equal("{\"units\": \"mm\", \"source\": \"\", \"families\": []}", D(ManholeExport.ExportDocument(null, new JObj[0])));
-            Assert.Equal("{\"units\": \"mm\", \"source\": \"\", \"families\": [{\"family\": \"Sch\\u00e4cht\", \"planes\": [{\"name\": \"a1\", \"axis\": \"a\", \"normal\": [1.0, 0.0, 0.0], \"offset_mm\": 0.0, \"origin_mm\": [0.0, 0.0, 0.0]}], \"instances\": [], \"param_defaults\": " + AllNull + "}]}",
-                         D(ManholeExport.ExportDocument("", new[] { ManholeExport.FamilyRecord("Sch\u00e4cht", new[] { p }, null, null) })));
+            Assert.Equal("{\"families\": [{\"family\": \"Manhole\", \"instances\": [{\"id\": 1}], \"param_defaults\": {\"obstacle_around\": null, \"obstacle_over\": null, \"obstacle_under\": null}, \"planes\": [{\"axis\": \"a\", \"name\": \"a1\", \"normal\": [1.0, 0.0, 0.0], \"offset_mm\": 0.0, \"origin_mm\": [0.0, 0.0, 0.0]}, {\"axis\": \"z\", \"name\": \"Z2\", \"normal\": [0.0, 0.0, 1.0], \"offset_mm\": 457.19999999999999, \"origin_mm\": [0.0, 0.0, 457.19999999999999]}]}], \"source\": \"C:\\\\proj\\\\model.rvt\", \"units\": \"mm\"}",
+                         DS(d));
+            // the file Export Manholes writes: pymep_json.dumps(data, indent=2) - lines end in ", "
+            Assert.Equal("{\n  \"families\": [\n    {\n      \"family\": \"Manhole\", \n      \"instances\": [\n        {\n          \"id\": 1\n        }\n      ], \n      \"param_defaults\": {\n        \"obstacle_around\": null, \n        \"obstacle_over\": null, \n        \"obstacle_under\": null\n      }, \n      \"planes\": [\n        {\n          \"axis\": \"a\", \n          \"name\": \"a1\", \n          \"normal\": [\n            1.0, \n            0.0, \n            0.0\n          ], \n          \"offset_mm\": 0.0, \n          \"origin_mm\": [\n            0.0, \n            0.0, \n            0.0\n          ]\n        }, \n        {\n          \"axis\": \"z\", \n          \"name\": \"Z2\", \n          \"normal\": [\n            0.0, \n            0.0, \n            1.0\n          ], \n          \"offset_mm\": 457.19999999999999, \n          \"origin_mm\": [\n            0.0, \n            0.0, \n            457.19999999999999\n          ]\n        }\n      ]\n    }\n  ], \n  \"source\": \"C:\\\\proj\\\\model.rvt\", \n  \"units\": \"mm\"\n}",
+                         Json.Dumps(d, indent: 2, sortKeys: true));
+            Assert.Equal("{\"families\": [], \"source\": \"\", \"units\": \"mm\"}", DS(ManholeExport.ExportDocument(null, new JObj[0])));
+            Assert.Equal("{\"families\": [{\"family\": \"Sch\\u00e4cht\", \"instances\": [], \"param_defaults\": {\"obstacle_around\": null, \"obstacle_over\": null, \"obstacle_under\": null}, \"planes\": [{\"axis\": \"a\", \"name\": \"a1\", \"normal\": [1.0, 0.0, 0.0], \"offset_mm\": 0.0, \"origin_mm\": [0.0, 0.0, 0.0]}]}], \"source\": \"\", \"units\": \"mm\"}",
+                         DS(ManholeExport.ExportDocument("", new[] { ManholeExport.FamilyRecord("Sch\u00e4cht", new[] { p }, null, null) })));
         }
 
         [Theory]

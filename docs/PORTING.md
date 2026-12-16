@@ -311,11 +311,11 @@ pyMEP ran on **IronPython 2.7**. `DCForge.Core.Py` reproduces it:
 | `"{} of {:.2f}".format(a, b)` | `Py.Fmt("{} of {:.2f}", a, b)` | keep the ORIGINAL format string; `{:,}` `{:>8}` `{!r}` `{0[key]}` all work |
 | `"%s %d %.1f" % (a, b, c)` | `Py.Pct("%s %d %.1f", a, b, c)` | |
 | `"{name}".format(name=x)` | `Py.FmtKw("{name}", new Dictionary<string, object> { { "name", x } })` | |
-| `str(x)` | `Py.Str(x)` | floats: 12 significant digits, `1.0` stays `1.0`, bools `True`/`False`, `None` |
-| `repr(x)` | `Py.Repr(x)` | |
+| `str(x)` | `Py.Str(x)` | floats: `"%.12g"` as IronPython does it (`str(3498151.6589)` is `3498151.65890`), `1.0` stays `1.0`, bools `True`/`False`, `None`, ints past 32 bits are longs |
+| `repr(x)` | `Py.Repr(x)` | floats: `"%.17g"` (`repr(0.1)` is `0.10000000000000001`), longs end in `L` |
 | `round(x)`, `round(x, n)` | `Py.Round(x)`, `Py.Round(x, n)` | half AWAY from zero, returns a float. Never `Math.Round` |
 | `int(round(x))` | `Py.RoundInt(x)` | |
-| `int(x)` (float) / `int("12")` | `Py.Int(x)` / `Py.Int(s)` | truncates / raises `ValueError` |
+| `int(x)` (float) / `int("12")` | `Py.Int(x)` / `Py.Int(s)` | truncates / raises `ValueError`; nan -> `ValueError`, inf -> `OverflowError`; `Py.Long(x)` past 32 bits |
 | `float(s)` | `Py.Float(s)`, `Py.TryFloat(s, out d)` | never culture-sensitive |
 | `a // b`, `a % b` | `Py.FloorDiv(a, b)`, `Py.Mod(a, b)` | floor, sign of the divisor |
 | `a / b` on two ints | `Py.FloorDiv(a, b)` **unless** the module has `from __future__ import division` | check the top of every module |
@@ -328,9 +328,9 @@ pyMEP ran on **IronPython 2.7**. `DCForge.Core.Py` reproduces it:
 | `sorted(xs, key=f)`, `xs.sort(key=f, reverse=True)` | `Py.Sorted(xs, f)`, `Py.Sort(xs, f, reverse: true)` | STABLE; strings ordinal; a key may be a value tuple. Never `List.Sort` (unstable) |
 | `min(xs, key=f)`, `max(xs, key=f)` | `Py.MinBy(xs, f)`, `Py.MaxBy(xs, f)` | first winner on ties |
 | `if x:` | `Py.Truthy(x)` or the explicit test | `None`, `0`, `0.0`, `""`, empty containers are false |
-| `raise ValueError(..)`, `KeyError`, `RuntimeError` | `throw new ValueError(..)` ... | classes in `DCForge.Core` |
+| `raise ValueError(..)`, `KeyError`, `RuntimeError`, `TypeError`, `AttributeError`, `IndexError`, `OverflowError`, `ZeroDivisionError` | `throw new ValueError(..)` ... | classes in `DCForge.Core` - do not nest private copies |
 | `except Exception:` | `catch (Exception)` - **but** see below | |
-| `math.degrees`, `radians`, `hypot`, `copysign` | `Py.Degrees`, `Py.Radians`, `Py.Hypot`, `Py.CopySign` | |
+| `math.degrees`, `radians`, `hypot`, `copysign` | `Py.Degrees`, `Py.Radians`, `Py.Hypot`, `Py.CopySign` | IronPython's arithmetic: `r / (pi / 180)`, `d * (pi / 180)` |
 
 More rules:
 
@@ -373,6 +373,63 @@ More rules:
   `elem.BoundingBox[view]` -> `elem.get_BoundingBox(view)`), `ConnectorSet`
   and friends are non-generic (`foreach (Connector c in set)`), and
   `isinstance(x, Pipe)` is `x is Pipe`.
+
+### 7.1 IronPython 2.7.12 is the reference - quirks included
+
+`Py.Str`, `Py.Repr`, `Py.Fmt`, `Py.Pct`, `Py.Round`, `Py.Int`, `Py.Float`,
+the math helpers, `Py.Strip` / `Split` / `SplitLines`, `Json.Dumps` and
+`PyCsv.FormatRow` are ports of IronPython 2.7.12's own code
+(`src/DCForge.Core/PyIron.cs`: `DoubleOps`, `Int32Ops`, `BigIntegerOps`,
+`StringFormatter`, `NewStringFormatter`, `StringFormatSpec`, `MathUtils`,
+the `csv` writer; Apache 2.0) calling the same .NET methods, so they print
+what pyRevit printed on the same runtime (.NET Framework 4.8 for Revit
+2022-2024, .NET 8 for 2025+). `tests/DCForge.Tests/PyIronGeneratedTests.cs`
+holds about 40,000 cases whose expected text IronPython 2.7.12 computed.
+
+**Never "correct" these towards CPython.** What looks like a bug is what
+the user saw in pyMEP. Surprising cases (IronPython 2.7.12 on .NET 8, CPython 3 for comparison):
+
+| expression | IronPython | CPython 3 |
+| --- | --- | --- |
+| `repr(0.1)`, `repr(304.8)` | `0.10000000000000001`, `304.80000000000001` | `0.1`, `304.8` |
+| `str(3498151.6589)` | `3498151.65890` | `3498151.6589` |
+| `"{:.2f}".format(325.125)`, `"{:.3f}".format(-4.9365)` | `325.13`, `-4.937` (ties away from zero, 15 digits) | `325.12`, `-4.936` |
+| `"{:.2f}".format(123456789012345.678)` | `123456789012346.00` (15 significant digits) | `123456789012345.67` |
+| `u"1{0:032.9f}".format(1e15 + 0.5)` (Bulk Change sort key) | `10000001000000000000000.000000000` | `10000001000000000000000.500000000` |
+| `"%.2f" % (1e15 + 0.5)` | `1000000000000000.50` (`%` is exact) | same |
+| `"{:.3g}".format(1234.5)` | `1.24e+03` | `1.23e+03` |
+| `"{:g}".format(1e-05)`, `"{:G}".format(1e-10)` | `0.00001`, `0` | `1e-05`, `1E-10` |
+| `"{:#g}".format(1.5)` | `1.5` | `1.50000` |
+| `"{:.3}".format(0.123456)` | `0.12` | `0.123` |
+| `"{:.2f}".format(True)`, `"{:5}".format(True)` | `1`, `    1` | `1.00`, `    1` |
+| `"{:d}".format(1.5)` | `ValueError: Unknown format code 'd' for object of type 'float'` | same |
+| `"%x" % -2147483648` | `-(0000000` | `-80000000` |
+| `"%c" % 65536`, `"%c" % True` | `OverflowError`, `TypeError` | U+10000, `\x01` |
+| `repr(99999999999999984.0)` | `ValueError: Valid values are between 0 and 99, inclusive.` | `9.999999999999998e+16` |
+| `round(1e17, 6)` then `repr` | the same `ValueError` | `1e+17` |
+| `int(float("inf"))`, `int(float("nan"))` | `OverflowError`, `ValueError` | same |
+| `float("inf ")`, `float(" inf")` | `ValueError`, `inf` | `inf`, `inf` |
+| `u"\x1c x\u3000".strip()` | `u"\x1c x"` (whitespace is .NET's `char.IsWhiteSpace` minus U+001C-U+001F) | `"x"` |
+| `u"a\x0bb\x0cc\x1cd\x85e".splitlines()` | splits only on `\n`, `\r`, `\r\n`, U+2028 | splits on all of them |
+| `json.dumps(x, indent=2)` | every `,` before a line break is `", "` (lines end in a space) | `","` |
+| `json.dumps(u"caf\xe9")` (ensure_ascii) | crashes (`UnicodeEncodeError`) | `"caf\u00e9"` |
+| `math.degrees(1e308)` | `OverflowError: math range error` | `inf` |
+
+Deliberate differences - the only places DCForge does not follow
+IronPython:
+
+| case | IronPython | DCForge | why |
+| --- | --- | --- | --- |
+| an int or long with a float presentation and a precision: `"{:.3f}".format(5)` | `ValueError: Precision not allowed in integer format specifier` | `5.000` (formats `float(n)`; `{:.2d}` still raises) | a C# argument typed `int` may have been a float in pyMEP; the one pyMEP case that hit it (Place Pipes rescue dialog, whole-number origin) is a bug nobody wants kept |
+| JSON with `ensure_ascii=True` and non-ASCII text | crashes | escapes `\uXXXX` as CPython / `pymep_json` do | pyMEP's own writer (`pymep_json`) already works around the crash |
+| JSON object key order | dict hash order | insertion order (`JObj`), or sorted with `sort_keys` | files are equal in content, not in key order; everything pyMEP reads back is order-free |
+| `System.Int64` values (`ElementId.Value` on Revit 2024+) | repr `5L` | an `int` when it fits 32 bits, a long (`L`) past it | the C# type does not say whether the Python value was an int or a long |
+| `float32` / `decimal` arguments | `SingleOps` / `Decimal` formatting | converted to the double with the same shortest text | pyMEP never formats them |
+| number formatting culture | the thread culture in a few `ToString()` calls | invariant | a German Windows must print `1.5` |
+
+`Py3` (`Py3.Repr`, `Py3.Str`, `Py3.Round`) is the CPython 3 behaviour
+(shortest round-trip repr, half-even rounding) - only for code ported from
+CPython 3 scripts (`conduit_analysis/`), never for IronPython code.
 
 ## 8. Names on screen: pyMEP -> DCForge
 

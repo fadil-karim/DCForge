@@ -21,6 +21,7 @@
     <Compile Include="..\..\src\DCForge.Core\Lib\ConduitAnalysis.Num.cs" Link="Core\ConduitAnalysis.Num.cs" />
     <Compile Include="..\..\src\DCForge.Core\Json.cs" Link="Core\Json.cs" />
     <Compile Include="..\..\src\DCForge.Core\Py.cs" Link="Core\Py.cs" />
+    <Compile Include="..\..\src\DCForge.Core\PyIron.cs" Link="Core\PyIron.cs" />
     <Compile Include="..\..\src\DCForge.Core\PyExc.cs" Link="Core\PyExc.cs" />
   </ItemGroup>
 </Project>

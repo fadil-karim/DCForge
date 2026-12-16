@@ -134,5 +134,17 @@ namespace DCForge.Tests
             Assert.Equal("[]", Json.Dumps(new List<string>()));
             Assert.Equal("{}", Json.Dumps(new JObj(), 2));
         }
+
+        [Fact]
+        public void ReadUtf8Sig_drops_the_bom_and_replaces_bad_bytes()
+        {
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(path, new byte[] { 0xEF, 0xBB, 0xBF, (byte)'a', 0xC3, 0xA9, 0xFF, (byte)'\r', (byte)'\n' });
+                Assert.Equal("a\u00e9\ufffd\r\n", PyFile.ReadUtf8Sig(path));
+            }
+            finally { File.Delete(path); }
+        }
     }
 }

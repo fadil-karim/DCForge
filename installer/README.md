@@ -62,7 +62,8 @@ That makes an update one new folder and one changed line:
 %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge\DCForge.Loader.dll   never changes
 %APPDATA%\DCForge\current.txt                                   "v1.7"
 %APPDATA%\DCForge\versions\v1.7\                                version.txt, LICENSE.txt,
-                                                                content\, bin\R<year>\DCForge.1.7.dll
+                                                                THIRD-PARTY-NOTICES.txt, content\,
+                                                                bin\R<year>\DCForge.1.7.dll
 ```
 
 If the version `current.txt` names cannot start, the loader starts the

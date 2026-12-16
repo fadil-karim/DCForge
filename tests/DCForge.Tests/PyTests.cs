@@ -24,10 +24,31 @@ namespace DCForge.Tests
             Assert.Equal("0.0001", Py.Str(0.0001));
             Assert.Equal("-0.0", Py.Str(-0.0));
             Assert.Equal("2.5e-07", Py.Str(2.5e-7));
-            Assert.Equal("3498151.6589", Py.Str(3498151.6589));
+            Assert.Equal("3498151.65890", Py.Str(3498151.6589));   // IronPython 2.7.12 on .NET 8 ("%.12g" keeps the trailing zero)
             Assert.Equal("nan", Py.Str(double.NaN));
             Assert.Equal("inf", Py.Str(double.PositiveInfinity));
             Assert.Equal("-inf", Py.Str(double.NegativeInfinity));
+        }
+
+        [Fact]
+        public void Integer_with_a_precision_formats_as_a_float_deliberately()
+        {
+            // IronPython 2.7.12 raises ValueError("Precision not allowed in integer
+            // format specifier") here; DCForge formats float(n) instead
+            // (docs/PORTING.md section 7).
+            Assert.Equal("5.000", Py.Fmt("{:.3f}", 5));
+            Assert.Equal("5.0", Py.Fmt("{:.1f}", 5L));
+            Assert.Equal("  -12.00", Py.Fmt("{:8.2f}", -12));
+            Assert.Equal("1,234,567.00", Py.Fmt("{:,.2f}", 1234567));
+            Assert.Equal("500.0%", Py.Fmt("{:.1%}", 5));
+            // the rest stays IronPython's: bools, 'd' with a precision, floats with 'd'
+            Assert.Equal("1", Py.Fmt("{:.2f}", true));
+            Assert.Equal("Precision not allowed in integer format specifier",
+                Assert.Throws<ValueError>(() => Py.Fmt("{:.2d}", 5)).Message);
+            Assert.Equal("Unknown format code 'd' for object of type 'float'",
+                Assert.Throws<ValueError>(() => Py.Fmt("{:d}", 5.0)).Message);
+            Assert.Equal("5", Py.Pct("%d", 5.7));
+            Assert.Equal("1,234,567", Py.Fmt("{:,}", 1234567));
         }
 
         [Fact]

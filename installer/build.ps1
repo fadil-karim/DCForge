@@ -5,7 +5,8 @@
 .DESCRIPTION
   1. Builds the add-in and its loader for every supported Revit year (Release).
   2. Stages them under installer\stage:
-       stage\DCForge\   version.txt, LICENSE.txt, content\, bin\R<year>\DCForge.<version>.dll
+       stage\DCForge\   version.txt, LICENSE.txt, THIRD-PARTY-NOTICES.txt, content\,
+                        bin\R<year>\DCForge.<version>.dll
        stage\Addins\    <year>\DCForge.addin and <year>\DCForge\DCForge.Loader.dll
   3. Zips stage\DCForge to dist\DCForge.zip - the package DCForge > Install
      Update downloads.
@@ -78,6 +79,7 @@ foreach ($year in $Years) {
 Copy-Item (Join-Path $root "content") (Join-Path $package "content") -Recurse
 Copy-Item (Join-Path $root "version.txt") $package
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $package "LICENSE.txt")
+Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.txt") $package
 if (-not (Test-Path (Join-Path $package (Join-Path "content" "ribbon.json")))) { throw "content\ribbon.json did not make it into the package" }
 Write-Host "Staged $package"
 

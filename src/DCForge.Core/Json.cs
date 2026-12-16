@@ -444,14 +444,20 @@ namespace DCForge.Core
         // =================================================================
 
         /// <summary>
-        /// json.dumps(value, indent=..., sort_keys=...): pure-ASCII text.
-        /// indent null = one line (", " and ": " separators, like Python);
-        /// indent n = pretty-printed with n spaces per level.
+        /// json.dumps(value, indent=..., sort_keys=..., separators=...) exactly as
+        /// IronPython 2.7's json module writes it: floats with repr() (17
+        /// significant digits), whole numbers with str() (no L), ", " between
+        /// items - also when indent is given, so every line that ends in a comma
+        /// ends in ", " - and ": " after keys, unless separators say otherwise.
+        /// ensureAscii true writes non-ASCII as \uXXXX (pyMEP's ASCII-safe writer).
         /// </summary>
-        public static string Dumps(object value, int? indent = null, bool sortKeys = false, bool ensureAscii = true)
+        public static string Dumps(object value, int? indent = null, bool sortKeys = false, bool ensureAscii = true,
+                                   string itemSeparator = ", ", string keySeparator = ": ")
         {
             var sb = new StringBuilder();
-            Write(sb, value, indent, sortKeys, ensureAscii, 0);
+            var w = new Writer { Indent = indent, SortKeys = sortKeys, Ascii = ensureAscii,
+                                 ItemSep = itemSeparator ?? ", ", KeySep = keySeparator ?? ": " };
+            w.Write(sb, value, 0);
             return sb.ToString();
         }
 
@@ -478,88 +484,103 @@ namespace DCForge.Core
             return sb == null ? text : sb.ToString();
         }
 
-        private static void Write(StringBuilder sb, object v, int? indent, bool sortKeys, bool ascii, int level)
+        private sealed class Writer
         {
-            if (v == null) { sb.Append("null"); return; }
-            var s = v as string;
-            if (s != null) { WriteString(sb, s, ascii); return; }
-            if (v is bool) { sb.Append((bool)v ? "true" : "false"); return; }
-            if (v is double) { WriteFloat(sb, (double)v); return; }
-            if (v is float) { WriteFloat(sb, double.Parse(((float)v).ToString("R", Py.Inv), Py.Inv)); return; }
-            if (v is decimal) { WriteFloat(sb, (double)(decimal)v); return; }
-            if (v is int || v is long || v is short || v is byte || v is sbyte || v is ushort || v is uint || v is ulong)
-            {
-                sb.Append(((IFormattable)v).ToString(null, Py.Inv));
-                return;
-            }
-            if (v is char) { WriteString(sb, ((char)v).ToString(), ascii); return; }
-            if (v is Enum) { WriteString(sb, v.ToString(), ascii); return; }
+            public int? Indent;
+            public bool SortKeys, Ascii;
+            public string ItemSep, KeySep;
 
-            var sd = v as IEnumerable<KeyValuePair<string, object>>;
-            if (sd != null)
+            public void Write(StringBuilder sb, object v, int level)
             {
-                WriteObject(sb, sd, indent, sortKeys, ascii, level);
-                return;
-            }
-            var d = v as IDictionary;
-            if (d != null)
-            {
-                var pairs = new List<KeyValuePair<string, object>>();
-                foreach (DictionaryEntry e in d) pairs.Add(new KeyValuePair<string, object>(KeyText(e.Key), e.Value));
-                WriteObject(sb, pairs, indent, sortKeys, ascii, level);
-                return;
-            }
-            var en = v as IEnumerable;
-            if (en != null)
-            {
-                var items = new List<object>();
-                foreach (var x in en) items.Add(x);
-                if (items.Count == 0) { sb.Append("[]"); return; }
-                sb.Append('[');
-                for (int i = 0; i < items.Count; i++)
+                if (v == null) { sb.Append("null"); return; }
+                var s = v as string;
+                if (s != null) { WriteString(sb, s, Ascii); return; }
+                if (v is bool) { sb.Append((bool)v ? "true" : "false"); return; }
+                if (v is double || v is float || v is decimal) { WriteFloat(sb, Py.Float(v)); return; }
+                if (v is int || v is long || v is short || v is byte || v is sbyte || v is ushort || v is uint || v is ulong
+                    || v is System.Numerics.BigInteger)
                 {
-                    if (i > 0) sb.Append(indent == null ? ", " : ",");
-                    NewLine(sb, indent, level + 1);
-                    Write(sb, items[i], indent, sortKeys, ascii, level + 1);
+                    sb.Append(Py.Str(v));
+                    return;
                 }
-                NewLine(sb, indent, level);
-                sb.Append(']');
-                return;
+                if (v is char) { WriteString(sb, ((char)v).ToString(), Ascii); return; }
+                if (v is Enum) { WriteString(sb, v.ToString(), Ascii); return; }
+
+                var sd = v as IEnumerable<KeyValuePair<string, object>>;
+                if (sd != null)
+                {
+                    var pairs = new List<KeyValuePair<object, object>>();
+                    foreach (var kv in sd) pairs.Add(new KeyValuePair<object, object>(kv.Key, kv.Value));
+                    WriteObject(sb, pairs, level);
+                    return;
+                }
+                var d = v as IDictionary;
+                if (d != null)
+                {
+                    var pairs = new List<KeyValuePair<object, object>>();
+                    foreach (DictionaryEntry e in d) pairs.Add(new KeyValuePair<object, object>(e.Key, e.Value));
+                    WriteObject(sb, pairs, level);
+                    return;
+                }
+                var en = v as IEnumerable;
+                if (en != null)
+                {
+                    var items = new List<object>();
+                    foreach (var x in en) items.Add(x);
+                    if (items.Count == 0) { sb.Append("[]"); return; }
+                    sb.Append('[');
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        if (i > 0) sb.Append(ItemSep);
+                        NewLine(sb, level + 1);
+                        Write(sb, items[i], level + 1);
+                    }
+                    NewLine(sb, level);
+                    sb.Append(']');
+                    return;
+                }
+                throw new TypeError(Py.Repr(v) + " is not JSON serializable");
             }
-            throw new ValueError(v.GetType().Name + " is not JSON serializable");
+
+            private void WriteObject(StringBuilder sb, List<KeyValuePair<object, object>> list, int level)
+            {
+                if (list.Count == 0) { sb.Append("{}"); return; }
+                // sorted(dct.items(), key=lambda kv: kv[0]) - on the keys as they are, before they become text
+                if (SortKeys) list = Py.Sorted(list, p => p.Key);
+                sb.Append('{');
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (i > 0) sb.Append(ItemSep);
+                    NewLine(sb, level + 1);
+                    WriteString(sb, KeyText(list[i].Key), Ascii);
+                    sb.Append(KeySep);
+                    Write(sb, list[i].Value, level + 1);
+                }
+                NewLine(sb, level);
+                sb.Append('}');
+            }
+
+            private void NewLine(StringBuilder sb, int level)
+            {
+                if (Indent == null) return;
+                sb.Append('\n').Append(' ', Indent.Value * level);
+            }
         }
 
         private static string KeyText(object key)
         {
+            var s = key as string;
+            if (s != null) return s;
             if (key == null) return "null";
             if (key is bool) return (bool)key ? "true" : "false";
-            if (key is double) return Py.ReprFloat((double)key);
-            return Py.Str(key);
-        }
-
-        private static void WriteObject(StringBuilder sb, IEnumerable<KeyValuePair<string, object>> pairs,
-                                        int? indent, bool sortKeys, bool ascii, int level)
-        {
-            var list = pairs.ToList();
-            if (list.Count == 0) { sb.Append("{}"); return; }
-            if (sortKeys) list = list.OrderBy(p => p.Key, StringComparer.Ordinal).ToList();
-            sb.Append('{');
-            for (int i = 0; i < list.Count; i++)
+            if (key is double || key is float || key is decimal)
             {
-                if (i > 0) sb.Append(indent == null ? ", " : ",");
-                NewLine(sb, indent, level + 1);
-                WriteString(sb, list[i].Key, ascii);
-                sb.Append(": ");
-                Write(sb, list[i].Value, indent, sortKeys, ascii, level + 1);
+                double d = Py.Float(key);
+                var sb = new StringBuilder();
+                WriteFloat(sb, d);
+                return sb.ToString();
             }
-            NewLine(sb, indent, level);
-            sb.Append('}');
-        }
-
-        private static void NewLine(StringBuilder sb, int? indent, int level)
-        {
-            if (indent == null) return;
-            sb.Append('\n').Append(' ', indent.Value * level);
+            return Py.Str(key);
         }
 
         private static void WriteFloat(StringBuilder sb, double d)
@@ -617,6 +638,18 @@ namespace DCForge.Core
         public static string ReadRaw(string path)
         {
             return Decode(File.ReadAllBytes(path));
+        }
+
+        /// <summary>
+        /// open(path, "rb").read().decode("utf-8-sig", "replace"): a leading BOM
+        /// dropped, bytes that are not valid UTF-8 become U+FFFD (IronPython's
+        /// decode uses the same .NET replacement fallback), line endings kept.
+        /// </summary>
+        public static string ReadUtf8Sig(string path)
+        {
+            byte[] raw = File.ReadAllBytes(path);
+            int skip = (raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF) ? 3 : 0;
+            return new UTF8Encoding(false, false).GetString(raw, skip, raw.Length - skip);
         }
 
         private static string Decode(byte[] bytes)

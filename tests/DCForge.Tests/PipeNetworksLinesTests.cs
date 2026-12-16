@@ -421,12 +421,6 @@ namespace DCForge.Tests
             return Json.Dumps(rec, indent: 2, sortKeys: true);
         }
 
-        // IronPython 2.7's json writes ", " before each newline when indenting; Json.Dumps writes ","
-        private static string NoTrailingSpaces(string s)
-        {
-            return string.Join("\n", s.Replace("\r\n", "\n").Split('\n').Select(x => x.TrimEnd(' ')));
-        }
-
         [Theory]
         [MemberData(nameof(RecordCases))]
         public void LinesToPipes_record_matches_the_ironpython_run(int index)
@@ -445,7 +439,7 @@ namespace DCForge.Tests
                        L.RecordUids(linePipes).Count),
             };
             Assert.Equal(gold.GetArr("log").Cast<string>().ToList(), log);
-            Assert.Equal(NoTrailingSpaces(gold.GetStr("record")), RecordText(sc, linePipes, fittingLines, lineUids));
+            Assert.Equal(gold.GetStr("record"), RecordText(sc, linePipes, fittingLines, lineUids));
         }
 
         [Theory]
@@ -530,7 +524,7 @@ namespace DCForge.Tests
                 Assert.Equal(((JArr)wantReuse[Py.Str(kv.Key)]).Cast<string>().ToList(), kv.Value);
             object wantText = gold.Get("record");
             if (wantText == null) Assert.Null(text);
-            else Assert.Equal(NoTrailingSpaces((string)wantText), text);
+            else Assert.Equal((string)wantText, text);
         }
     }
 }

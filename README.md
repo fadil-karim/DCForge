@@ -89,3 +89,8 @@ them; **Install Update** offers a release as soon as those files are there.
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+The code that makes numbers read exactly as they do in pyMEP is derived from
+IronPython 2.7.12 (Apache License 2.0); see
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). Both files are installed
+with every version.

@@ -102,6 +102,7 @@ function Test-VersionFolder([string]$folder) {
     Check (Test-Path (Join-Path $dir "content\ribbon.json")) "$folder carries content\ribbon.json"
     Check (Test-Path (Join-Path $dir "content\icons")) "$folder carries the icons"
     Check (Test-Path (Join-Path $dir "LICENSE.txt")) "$folder carries LICENSE.txt"
+    Check (Test-Path (Join-Path $dir "THIRD-PARTY-NOTICES.txt")) "$folder carries THIRD-PARTY-NOTICES.txt"
     $versionFile = Join-Path $dir "version.txt"
     $said = ""
     if (Test-Path $versionFile) { $said = (Get-Content $versionFile -Raw).Trim() }

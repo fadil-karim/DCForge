@@ -1,3 +1,8 @@
+// The csv writer's quoting rules in this file are derived from IronPython
+// 2.7.12 (_csv.cs), Copyright (c) .NET Foundation and Contributors, licensed
+// under the Apache License, Version 2.0, and modified for DCForge. See
+// THIRD-PARTY-NOTICES.txt.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -138,33 +143,51 @@ namespace DCForge.Core
             return new List<string>();
         }
 
-        /// <summary>One CSV record as text (no line terminator): fields quoted only when they need it.</summary>
-        public static string FormatRow(IEnumerable<object> fields, char delimiter = ',')
+        /// <summary>
+        /// One CSV record as text (no line terminator), as IronPython 2.7's
+        /// csv.writer builds it (excel dialect, QUOTE_MINIMAL): a str as is, a
+        /// float with repr() (17 significant digits), None as an empty field,
+        /// anything else with .NET's ToString() (True / False, digits); a field
+        /// is quoted when it holds the delimiter or a character of the line
+        /// terminator, and a quote inside it is doubled (and quoted). A record
+        /// of one empty field is written as "".
+        /// </summary>
+        public static string FormatRow(IEnumerable<object> fields, char delimiter = ',', string lineterminator = "\r\n")
         {
+            var items = new List<object>(fields);
             var sb = new StringBuilder();
-            bool first = true;
-            int count = 0;
-            string only = null;
-            foreach (var f in fields)
+            bool quoteEmpty = items.Count == 1;
+            char[] special = (lineterminator + delimiter).ToCharArray();
+            for (int i = 0; i < items.Count; i++)
             {
-                if (!first) sb.Append(delimiter);
-                first = false;
-                string s = f == null ? "" : (f is double ? Py.ReprFloat((double)f) : Py.Str(f));
-                only = s; count++;
-                bool quote = s.IndexOf(delimiter) >= 0 || s.IndexOf('"') >= 0 || s.IndexOf('\n') >= 0 || s.IndexOf('\r') >= 0;
-                if (quote) sb.Append('"').Append(s.Replace("\"", "\"\"")).Append('"');
-                else sb.Append(s);
+                if (i > 0) sb.Append(delimiter);
+                object f = items[i];
+                string field;
+                if (f is string) field = (string)f;
+                else if (f is double) field = Py.ReprFloat((double)f);
+                else if (f is float) field = Py.ReprFloat(Py.Float(f));
+                else if (f == null) field = string.Empty;
+                else if (f is bool) field = (bool)f ? "True" : "False";
+                else if (f is IFormattable) field = ((IFormattable)f).ToString(null, Py.Inv);
+                else field = f.ToString();
+                bool quoted = field.IndexOfAny(special) >= 0;
+                if (field.IndexOf('"') >= 0)
+                {
+                    field = field.Replace("\"", "\"\"");
+                    quoted = true;
+                }
+                if (field.Length == 0 && quoteEmpty) quoted = true;
+                if (quoted) field = "\"" + field + "\"";
+                sb.Append(field);
             }
-            // a record holding one empty field is written as "" so it is not read back as a blank line
-            if (count == 1 && only.Length == 0) return "\"\"";
             return sb.ToString();
         }
 
-        /// <summary>csv.writer(...).writerows(rows) as one string, "\r\n" after every record.</summary>
-        public static string FormatRows(IEnumerable<IEnumerable<object>> rows, char delimiter = ',')
+        /// <summary>csv.writer(...).writerows(rows) as one string, the line terminator ("\r\n") after every record.</summary>
+        public static string FormatRows(IEnumerable<IEnumerable<object>> rows, char delimiter = ',', string lineterminator = "\r\n")
         {
             var sb = new StringBuilder();
-            foreach (var r in rows) sb.Append(FormatRow(r, delimiter)).Append("\r\n");
+            foreach (var r in rows) sb.Append(FormatRow(r, delimiter, lineterminator)).Append(lineterminator);
             return sb.ToString();
         }
     }

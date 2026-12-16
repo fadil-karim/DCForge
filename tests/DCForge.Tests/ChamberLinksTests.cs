@@ -116,8 +116,9 @@ namespace DCForge.Tests
                 string path = ChamberLinks.SaveLinks(new Doc(), data);
                 Assert.Equal(ChamberLinks.LinksPath(new Doc()), path);
                 Assert.False(File.Exists(path + ".tmp"));
-                // pymep_json.dump(data, f, indent=2, sort_keys=True)
-                Assert.Equal("{\n  \"a\": 1,\n  \"b\": {\n    \"m\": \"LV1/Z1\",\n    \"x\": [\n      1.5,\n      2,\n      -0.25\n    ]\n  }\n}",
+                // pymep_json.dump(data, f, indent=2, sort_keys=True) under IronPython 2.7.12:
+                // the item separator stays ", " with an indent, so lines end in a space
+                Assert.Equal("{\n  \"a\": 1, \n  \"b\": {\n    \"m\": \"LV1/Z1\", \n    \"x\": [\n      1.5, \n      2, \n      -0.25\n    ]\n  }\n}",
                              PyFile.Read(path));
                 JObj back = ChamberLinks.LoadLinks(new Doc());
                 Assert.Equal(1L, back["a"]);
