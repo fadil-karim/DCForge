@@ -402,10 +402,11 @@ looked at, both found by the parity check:
 - `float("-0.0")` keeps its sign in IronPython although .NET Framework's
   parser drops it, so `PyIron.LiteralParseFloat` and `Json.Parse` put it
   back.
-- `"%c" % 65L` goes through the runtime's own `BigInteger` to `char`
+- `"%c"` of a long goes through the runtime's own `BigInteger` to `char`
   operator. .NET 7 and later have one; .NET Framework has none, and there
-  IronPython refuses every long with a `TypeError`. `PyIron` asks the
-  runtime which it is.
+  IronPython refuses a long with a `TypeError`. `PyIron` asks the runtime
+  which it is. (A long that fits 32 bits is an int to DCForge - see the
+  table of deliberate differences - so only larger values show it.)
 
 **Never "correct" these towards CPython.** What looks like a bug is what
 the user saw in pyMEP. Surprising cases (IronPython 2.7.12 on .NET 8, CPython 3

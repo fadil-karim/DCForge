@@ -11,14 +11,14 @@
 //   PctFloat (13104): the % operator on floats with flags, widths and precisions
 //   PctInt (744): the % operator on ints, longs and bools
 //   PctStr (162): the % operator on strings, None and containers
-//   PctMisc (30): % with several arguments, '*' widths, mappings and error cases
+//   PctMisc (24): % with several arguments, '*' widths, mappings and error cases
 //   Round (2945): round(x), round(x, n), int(x), int(round(x))
 //   Math (3650): math.degrees, math.radians, math.hypot, math.copysign, % and // on floats and ints
 //   Parse (58): float(text) and int(text)
 //   Strings (138): strip, lstrip, rstrip, split, splitlines and isspace over Unicode whitespace
 //   Json (230): json.dumps with indent, sort_keys, separators, empty containers, nesting and float repr (ensure_ascii=False)
 //   Csv (20): csv.writer rows with each lineterminator
-// 39741 cases in all. Do not edit by hand: regenerate.
+// 39735 cases in all. Do not edit by hand: regenerate.
 // </auto-generated>
 using System;
 using System.Collections.Generic;
@@ -33330,12 +33330,6 @@ namespace DCForge.Tests
             E<ValueError>(f, "Py.Pct(\"%y\", 1)", () => Py.Pct("%y", 1));
             E<ValueError>(f, "Py.Pct(\"%5\", 1)", () => Py.Pct("%5", 1));
             E<TypeError>(f, "Py.Pct(\"%c\", \"ab\")", () => Py.Pct("%c", "ab"));
-            C(f, "Py.Pct(\"%c\", 65L)", "A", () => Py.Pct("%c", 65L));
-            C(f, "Py.Pct(\"%c\", 0L)", "\u0000", () => Py.Pct("%c", 0L));
-            C(f, "Py.Pct(\"%c\", 65535L)", "\uffff", () => Py.Pct("%c", 65535L));
-            E<OverflowError>(f, "Py.Pct(\"%c\", 65536L)", () => Py.Pct("%c", 65536L));
-            E<OverflowError>(f, "Py.Pct(\"%c\", -1L)", () => Py.Pct("%c", -1L));
-            C(f, "Py.Pct(\"%3c|\", 97L)", "  a|", () => Py.Pct("%3c|", 97L));
             C(f, "Py.Pct(\"x=%.1f y=%.1f\", -0.040000000000000001, -0.040000000000000001)", "x=-0.0 y=-0.0", () => Py.Pct("x=%.1f y=%.1f", -0.040000000000000001, -0.040000000000000001));
             C(f, "Py.Pct(\"%.1f\", -0.040000000000000001)", "-0.0", () => Py.Pct("%.1f", -0.040000000000000001));
             C(f, "Py.Pct(\"%5.1f\", -0.040000000000000001)", " -0.0", () => Py.Pct("%5.1f", -0.040000000000000001));
