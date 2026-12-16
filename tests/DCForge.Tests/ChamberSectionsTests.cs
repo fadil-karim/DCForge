@@ -799,6 +799,12 @@ namespace DCForge.Tests
             Assert.Equal("1500", CS.MmText(1500.0));
             Assert.Equal("1234.5", CS.MmText(1234.5));
             Assert.Equal("", CS.MmText("x"));
+            // IronPython 2.7.12's {:g}
+            Assert.Equal("0.00001", CS.MmText(0.00001));
+            Assert.Equal("1.23457e+06", CS.MmText(1234567.0));
+            Assert.Equal("0", CS.MmText(2.5e-7));
+            Assert.Equal("100000", CS.MmText(100000.0));
+            Assert.Equal("1e+06", CS.MmText(1000000.0));
         }
 
         // ------------------------------------------------------------------

@@ -35,6 +35,29 @@ namespace DCForge.Tests
 
         private static Row row(long rid, P3 p0, P3 p1, double dia = 0.5) { return MakeRow(rid, p0, p1, dia); }
 
+        // the slope and mm texts of the Merge Pipes / Quick Merge reports ("**1:{:g}**",
+        // "{:.0f}"), as IronPython 2.7.12 printed them: ties away from zero, its own {:g}
+        [Theory]
+        [InlineData(150.0, "**1:150**")]
+        [InlineData(66.66666666666667, "**1:66.6667**")]
+        [InlineData(1e-05, "**1:0.00001**")]
+        [InlineData(1234567.0, "**1:1.23457e+06**")]
+        [InlineData(0.5, "**1:0.5**")]
+        public void Slope_text_as_ironpython(double slope, string want)
+        {
+            Assert.Equal(want, DCForge.Core.Py.Fmt("**1:{:g}**", slope));
+        }
+
+        [Theory]
+        [InlineData(812.5, "813")]
+        [InlineData(1500.5, "1501")]
+        [InlineData(2.5, "3")]
+        [InlineData(99.5, "100")]
+        public void Mm_text_as_ironpython(double mm, string want)
+        {
+            Assert.Equal(want, DCForge.Core.Py.Fmt("{:.0f}", mm));
+        }
+
         // ------------------------------------------------------------------
         // Grouping
         // ------------------------------------------------------------------

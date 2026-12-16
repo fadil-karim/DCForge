@@ -343,5 +343,18 @@ namespace DCForge.Tests
             };
             Assert.Equal(expected, RunReport(data));
         }
-    }
+    
+        [Fact]
+        public void Box_and_size_lines_round_ties_as_ironpython()
+        {
+            // expected text from the script's format strings under IronPython 2.7.12
+            Assert.Equal("**Box:** from parameters 'W' x 'L' x 'H' + 13 mm clearance each side",
+                         Logic.BoxDescParams("W", "L", "H", 12.5));
+            Assert.Equal("**Offset:** 813 mm  |  **Height:** 1501 mm  |  **Depth:** 3 mm",
+                         Logic.BoxDescFixed(812.5, 1500.5, 2.5));
+            Assert.Equal("- MH1: 0.30 x 0.61 x 0.91 m", Logic.DimsLine("MH1", 1.0, 2.0, 3.0, ""));
+            Assert.Equal("- MH1: 0.25 x 1.26 x 0.01 m",
+                         Logic.DimsLine("MH1", 0.8202099737532808, 4.117454068241469, 0.016404199475065617, ""));
+        }
+}
 }

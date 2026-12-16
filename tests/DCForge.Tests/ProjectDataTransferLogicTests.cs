@@ -27,6 +27,10 @@ namespace DCForge.Tests
         [InlineData("Level 2", 13.123359580052492, "Level 2  (4.000 m)")]
         [InlineData("B", -9.84251968503937, "B  (-3.000 m)")]
         [InlineData("Roof", 41.5, "Roof  (12.649 m)")]
+        // IronPython 2.7.12 rounds {:.3f} at 15 significant digits, ties away from zero
+        [InlineData("L1", 0.0049212598425196855, "L1  (0.002 m)")]
+        [InlineData("L1", 1.6404199475065617, "L1  (0.500 m)")]
+        [InlineData("L1", -0.0016404199475065617, "L1  (-0.001 m)")]
         public void LevelLabel(string name, double ft, string expected)
         {
             Assert.Equal(expected, ExportProjectDataLogic.LevelLabel(name, ft));
