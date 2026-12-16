@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 369, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 221, in main
+    structs, pipes = parse_landxml(args.xml)
+                     ~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 68, in parse_landxml
+    for _, el in ET.iterparse(path, events=("end",)):
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/xml/etree/ElementTree.py", line 1252, in iterator
+    yield from pullparser.read_events()
+  File "/usr/local/lib/python3.13/xml/etree/ElementTree.py", line 1335, in read_events
+    raise event
+  File "/usr/local/lib/python3.13/xml/etree/ElementTree.py", line 1307, in feed
+    self._parser.feed(data)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+xml.etree.ElementTree.ParseError: mismatched tag: line 1, column 28

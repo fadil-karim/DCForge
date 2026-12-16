@@ -1,0 +1,50 @@
+{
+ "kind": "ol-utilities-structures",
+ "structures": [
+  {
+   "name": "ELV-001 (ELV-P1)",
+   "layer": "ELV-P1",
+   "rim_m": 10.73,
+   "sump_m": 9.83,
+   "depth_m": 0.9,
+   "z_m": 9.83,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "S2 (SW)",
+   "layer": "SW",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "S3 (SW)",
+   "layer": "SW",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "S4 (SW)",
+   "layer": "SW",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "S5 (SW)",
+   "layer": "SW",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  }
+ ]
+}

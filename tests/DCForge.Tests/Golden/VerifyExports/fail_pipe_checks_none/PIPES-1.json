@@ -1,0 +1,35 @@
+{
+ "kind": "ol-utilities-pipes",
+ "pipes": [
+  {
+   "name": "XP1 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 9.9
+   },
+   "end": {
+    "z_m": 9.6
+   }
+  },
+  {
+   "name": "XP2 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 9.55
+   },
+   "end": {
+    "z_m": 9.1
+   }
+  },
+  {
+   "name": "XP3 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 9.2
+   },
+   "end": {
+    "z_m": 0.0
+   }
+  }
+ ]
+}

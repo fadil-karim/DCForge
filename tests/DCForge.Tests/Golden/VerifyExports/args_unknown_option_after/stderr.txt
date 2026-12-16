@@ -1,0 +1,2 @@
+usage: verify_exports.py [-h] --xml XML --structs STRUCTS [--pipes PIPES]
+verify_exports.py: error: unrecognized arguments: -x y

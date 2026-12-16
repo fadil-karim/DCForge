@@ -1,0 +1,41 @@
+{
+ "kind": "ol-utilities-structures",
+ "structures": [
+  {
+   "name": "ELV-001 (ELV-P1)",
+   "layer": "ELV-P1",
+   "rim_m": 10.73,
+   "sump_m": 9.83,
+   "depth_m": 0.9,
+   "z_m": 9.83,
+   "rotation_deg": 90.0
+  },
+  {
+   "name": "DUP (SW)",
+   "layer": "SW",
+   "rim_m": 6.0,
+   "sump_m": 4.5,
+   "depth_m": 1.5,
+   "z_m": 4.5,
+   "rotation_deg": 90.0
+  },
+  {
+   "name": "(unnamed) (SW)",
+   "layer": "SW",
+   "rim_m": 7.0,
+   "sump_m": 6.0,
+   "depth_m": 1.0,
+   "z_m": 6.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "INNER (SW)",
+   "layer": "SW",
+   "rim_m": 1.2,
+   "sump_m": 0.0,
+   "depth_m": 1.0,
+   "z_m": 0.0,
+   "rotation_deg": 0.0
+  }
+ ]
+}

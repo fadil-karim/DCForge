@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 369, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 244, in main
+    xn = xml_name(r["name"], r.get("layer", ""), structs)
+  File "/home/user/pyMEP/scripts/verify_exports.py", line 180, in xml_name
+    if row_name in structs:
+       ^^^^^^^^^^^^^^^^^^^
+TypeError: unhashable type: 'list'

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the add-in for every supported Revit year and run the unit tests.
+# Build the add-in for every supported Revit year and the export checker,
+# and run the unit tests.
 #
 #   tools/check.sh                 all years (2022-2027) + tests
 #   tools/check.sh 2024 2026       just these years + tests
@@ -33,6 +34,16 @@ for y in "${years[@]}"; do
   done
   [ $ok -eq 1 ] && echo "Revit $y: build ok ($warn compiler warnings)"
 done
+# the export checker: a console program beside the add-in, no Revit in it
+out=$(dotnet build tools/VerifyExports -c "$config" -v q -nologo 2>&1)
+if echo "$out" | grep -q "Build succeeded"; then
+  echo "Export checker: build ok"
+else
+  echo "Export checker: BUILD FAILED"
+  echo "$out" | grep -E "error" | sort -u | head -20
+  flag "tools/VerifyExports does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
+  fail=1
+fi
 if [ -z "${NO_TESTS:-}" ]; then
   out=$(dotnet test tests/DCForge.Tests -v q -nologo 2>&1)
   echo "$out" | grep -E "^(Passed!|Failed!)|error|\[FAIL\]" | sort -u | head -80

@@ -1,0 +1,7 @@
+usage: verify_exports.py [-h] --xml XML --structs STRUCTS [--pipes PIPES]
+
+options:
+  -h, --help         show this help message and exit
+  --xml XML
+  --structs STRUCTS
+  --pipes PIPES

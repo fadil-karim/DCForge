@@ -1,0 +1,55 @@
+{
+ "kind": "ol-utilities-pipes",
+ "pipes": [
+  {
+   "name": "P1 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 9.9
+   },
+   "end": {
+    "z_m": 8.7
+   }
+  },
+  {
+   "name": "P2 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 8.7
+   },
+   "end": {
+    "z_m": 8.3
+   }
+  },
+  {
+   "name": "P3 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 8.3
+   },
+   "end": {
+    "z_m": 8.1
+   }
+  },
+  {
+   "name": "P4 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 8.1
+   },
+   "end": {
+    "z_m": 0.0
+   }
+  },
+  {
+   "name": "P5 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 0.0
+   },
+   "end": {
+    "z_m": 0.0
+   }
+  }
+ ]
+}

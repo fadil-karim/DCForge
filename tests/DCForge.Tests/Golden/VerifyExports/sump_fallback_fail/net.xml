@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
+ <PipeNetworks><PipeNetwork name="Net">
+  <Structs>
+   <Struct name="ELV-001" elevRim="10.73"><Center>1000.0 2000.0</Center><Invert elev="9.9" flowDir="out" refPipe="P1"/></Struct>
+   <Struct name="MH-A" elevRim="9.0" elevSump="9.5"><Center>1000.0 2010.0</Center><Invert elev="9.6" flowDir="in" refPipe="P1"/></Struct>
+   <Struct name="MH-B"><Center>1010.0 2010.0</Center></Struct>
+   <Struct name="MH-C" elevRim="x" elevSump="8.0"><Center>1020.0 2010.0</Center></Struct>
+  </Structs>
+  <Pipes>
+   <Pipe name="P1" refStart="ELV-001" refEnd="MH-A"><CircPipe diameter="300"/></Pipe>
+  </Pipes>
+ </PipeNetwork></PipeNetworks>
+</LandXML>

@@ -66,6 +66,19 @@ powershell -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Year 2025
 One build per Revit year: .NET Framework 4.8 for Revit 2022 - 2024, .NET 8
 for 2025 and 2026, .NET 10 for 2027.
 
+**Checking dashboard exports.** `tools/VerifyExports` checks the 3D utilities
+viewer's dashboard exports (`STRUCTS-*.json`, `PIPES-*.json`) against the
+LandXML they came from. It is pyMEP's `scripts/verify_exports.py` rebuilt as
+a console program and needs only the .NET 8 SDK:
+
+```
+dotnet build tools/VerifyExports -c Release
+dotnet tools/VerifyExports/bin/Release/net8.0/VerifyExports.dll --xml network.xml --structs STRUCTS-x.json [--pipes PIPES-x.json]
+```
+
+Every check prints a PASS or FAIL line. The exit code is 0 when all pass,
+1 otherwise, and 2 for a bad command line.
+
 ## Releases
 
 Every push to `main` is a release, numbered `v1.0`, `v1.1`, `v1.2` ...

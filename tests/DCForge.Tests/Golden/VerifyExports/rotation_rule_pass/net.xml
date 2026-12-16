@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
+ <PipeNetworks><PipeNetwork name="Net">
+  <Structs>
+   <Struct name="A" elevRim="10" elevSump="8"><Center>100.0 100.0</Center></Struct>
+   <Struct name="B" elevRim="10" elevSump="8"><Center>100.0 110.0</Center></Struct>
+   <Struct name="C" elevRim="10" elevSump="8"><Center>120.0 100.0</Center></Struct>
+   <Struct name="D" elevRim="10" elevSump="8"><Center>95.0 95.0</Center></Struct>
+   <Struct name="E" elevRim="10" elevSump="8"><Center>150.0 150.0</Center></Struct>
+   <Struct name="NullStruct X" elevRim="10" elevSump="8"><Center>150.5 150.5</Center></Struct>
+   <Struct name="F" elevRim="10" elevSump="8"><Center>180.0 190.0</Center></Struct>
+   <Struct name="G" elevRim="10" elevSump="8"><Center>180.0 180.0</Center></Struct>
+   <Struct name="H" elevRim="10" elevSump="8" desc="Dummy NULL thing"><Center>150.6 150.3</Center></Struct>
+   <Struct name="I" elevRim="10" elevSump="8"><Center>160.0 170.0</Center></Struct>
+  </Structs>
+  <Pipes>
+   <Pipe name="AB" refStart="A" refEnd="B"><CircPipe diameter="300"/></Pipe>
+   <Pipe name="AC" refStart="A" refEnd="C"><CircPipe diameter="300"/></Pipe>
+   <Pipe name="AD" refStart="D" refEnd="A"><CircPipe diameter="200"/></Pipe>
+   <Pipe name="XF" refStart="NullStruct X" refEnd="F"><CircPipe diameter="900"/></Pipe>
+   <Pipe name="EI" refStart="E" refEnd="I"><CircPipe diameter="100"/></Pipe>
+   <Pipe name="FG" refStart="F" refEnd="G"><RectPipe width="1200" height="1"/></Pipe>
+   <Pipe name="HI" refStart="H" refEnd="I"><EggPipe width="0.3" height="1"/></Pipe>
+   <Pipe name="DEAD" refStart="B" refEnd="C"><CircPipe diameter="0"/></Pipe>
+   <Pipe name="NOREF" refStart="A" refEnd="ZZ"><CircPipe diameter="300"/></Pipe>
+   <Pipe name="SHORT" refStart="B" refEnd="B"><CircPipe diameter="1000"/></Pipe>
+  </Pipes>
+ </PipeNetwork></PipeNetworks>
+</LandXML>

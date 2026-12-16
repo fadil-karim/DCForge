@@ -1,0 +1,77 @@
+{
+ "kind": "ol-utilities-structures",
+ "structures": [
+  {
+   "name": "A (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "B (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": null
+  },
+  {
+   "name": "C (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": true
+  },
+  {
+   "name": "D (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 45.0
+  },
+  {
+   "name": "E (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": "12.5"
+  },
+  {
+   "name": "F (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 0.0
+  },
+  {
+   "name": "G (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 179.97
+  },
+  {
+   "name": "I (ROT)",
+   "layer": "ROT",
+   "rim_m": 10.0,
+   "sump_m": 8.0,
+   "depth_m": 2.0,
+   "z_m": 8.0,
+   "rotation_deg": 25.51
+  }
+ ]
+}

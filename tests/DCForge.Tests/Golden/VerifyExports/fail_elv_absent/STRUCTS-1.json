@@ -1,0 +1,32 @@
+{
+ "kind": "ol-utilities-structures",
+ "structures": [
+  {
+   "name": "MH-2 (SW)",
+   "layer": "SW",
+   "rim_m": 11.5,
+   "sump_m": 9.5,
+   "depth_m": 2.0,
+   "z_m": 9.5,
+   "rotation_deg": 90.0
+  },
+  {
+   "name": "MH-3 (SW)",
+   "layer": "SW",
+   "rim_m": 12.0,
+   "sump_m": 9.0,
+   "depth_m": 3.0,
+   "z_m": 9.0,
+   "rotation_deg": 90.0
+  },
+  {
+   "name": "MH-4 (SW)",
+   "layer": "SW",
+   "rim_m": 10.2,
+   "sump_m": 8.9,
+   "depth_m": 1.3,
+   "z_m": 8.9,
+   "rotation_deg": 49.04
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+PASS  structs kind is ol-utilities-structures (or a MODEL export)
+FAIL  row count 1 == 4 non-dummy XML structs
+PASS  every row matches an XML struct (unmatched: [])
+PASS  rim_m == elevRim +-0.005 for all rows (bad: [])
+PASS  sump_m == elevSump +-0.005 (elevRim-1.2 where missing) (bad: [])
+PASS  0 rows with depth_m == 0 (got 0: [])
+PASS  depth_m == rim_m - sump_m on every row
+PASS  z_m == sump_m on every row
+FAIL  every non-dummy XML struct exported (missing: ['ELV-001', 'MH-3', 'MH-4'])
+FAIL  ELV-001 (ELV-P1) present

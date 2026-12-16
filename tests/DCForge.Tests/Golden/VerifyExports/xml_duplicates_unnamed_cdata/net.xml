@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" xmlns:o="urn:other">
+ <!-- a comment -->
+ <PipeNetworks><PipeNetwork>
+  <Structs>
+   <Struct name="ELV-001" elevRim="10.73" elevSump="9.83"><Center>1000<!-- c --> 2000</Center><Invert elev="9.9" flowDir="out" refPipe="P1"/></Struct>
+   <Struct name="DUP" elevRim="5" elevSump="4"><Center><![CDATA[10 20]]></Center></Struct>
+   <Struct name="" elevRim="7" elevSump="6"><o:Center>1 2</o:Center></Struct>
+   <Struct name="DUP" elevRim="6" elevSump="4.5"><Center>
+      1010   2000  </Center><Center>bad</Center><Invert elev="4.6" flowDir="in" refPipe="P1"/></Struct>
+  </Structs>
+  <Pipes>
+   <Pipe name="P1" refStart="ELV-001" refEnd="DUP"><CircPipe diameter="375"/><Struct name="INNER" elevRim="1" elevSump="0"/></Pipe>
+   <o:Pipe name="P9" refStart="DUP" refEnd="ELV-001"/>
+  </Pipes>
+ </PipeNetwork></PipeNetworks>
+</LandXML>

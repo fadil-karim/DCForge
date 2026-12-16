@@ -1,0 +1,14 @@
+PASS  structs kind is ol-utilities-structures (or a MODEL export)
+PASS  row count 8 == 8 non-dummy XML structs
+PASS  every row matches an XML struct (unmatched: [])
+PASS  rim_m == elevRim +-0.005 for all rows (bad: [])
+PASS  sump_m == elevSump +-0.005 (elevRim-1.2 where missing) (bad: [])
+PASS  0 rows with depth_m == 0 (got 0: [])
+PASS  depth_m == rim_m - sump_m on every row
+PASS  z_m == sump_m on every row
+PASS  every non-dummy XML struct exported (missing: [])
+FAIL  ELV-001 (ELV-P1) present
+PASS  rotation_deg matches the dominant-pipe-run rule on every row (5 rows carry a non-zero rotation) (bad: [])
+PASS  all 8 invert-less structures have depth_m > 0 (flat: [])
+
+1 FAILURE(S)

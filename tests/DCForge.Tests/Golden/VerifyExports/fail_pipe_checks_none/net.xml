@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
+ <PipeNetworks><PipeNetwork name="Net">
+  <Structs>
+   <Struct name="ELV-001" elevRim="10.73" elevSump="9.83"><Center>1000.0 2000.0</Center><Invert elev="9.9" flowDir="out" refPipe="P1"/><Invert elev="9.95" flowDir="in" refPipe="P3"/></Struct>
+   <Struct name="MH-2" elevRim="11.5" elevSump="9.5"><Center>1000.0 2010.0</Center><Invert elev="9.6" flowDir="in" refPipe="P1"/><Invert elev="9.55" flowDir="out" refPipe="P2"/></Struct>
+   <Struct name="MH-3" elevRim="12.0" elevSump="9.0"><Center>1008.0 2010.0</Center><Invert elev="9.1" flowDir="in" refPipe="P2"/></Struct>
+   <Struct name="NullStruct 1" elevRim="10.0" elevSump="9.0" desc="null"><Center>1000.3 1999.6</Center></Struct>
+   <Struct name="MH-4" elevRim="10.2" elevSump="8.9"><Center>995.0 1995.0</Center><Invert elev="9.2" flowDir="OUT"/></Struct>
+  </Structs>
+  <Pipes>
+   <Pipe name="P1" refStart="ELV-001" refEnd="MH-2"><CircPipe diameter="300"/></Pipe>
+   <Pipe name="P2" refStart="MH-2" refEnd="MH-3"><CircPipe diameter="450"/></Pipe>
+   <Pipe name="P3" refStart="MH-4" refEnd="NullStruct 1"><CircPipe diameter="600"/></Pipe>
+  </Pipes>
+ </PipeNetwork></PipeNetworks>
+</LandXML>

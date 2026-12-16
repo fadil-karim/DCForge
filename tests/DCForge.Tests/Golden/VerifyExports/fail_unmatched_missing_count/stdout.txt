@@ -1,0 +1,2 @@
+PASS  structs kind is ol-utilities-structures (or a MODEL export)
+FAIL  row count 5 == 4 non-dummy XML structs

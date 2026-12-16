@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2">
+ <PipeNetworks><PipeNetwork name="Net">
+  <Structs>
+   <Struct name="ELV-001" elevRim="10.73" elevSump="9.83"><Invert elev="9.9" flowDir="out" refPipe="P1"/></Struct>
+   <Struct name="M1" elevRim="10" elevSump="9"><Center>abc 12</Center></Struct>
+   <Struct name="M2" elevRim="10" elevSump="9"><Center>0 0</Center></Struct>
+   <Struct name="M3" elevRim="10" elevSump="9"><Center>5</Center></Struct>
+   <Struct name="M4" elevRim="10" elevSump="9"><Center>1e-07 2e-07</Center></Struct>
+   <Struct elevRim="10" elevSump="9"><Center>3 4</Center></Struct>
+  </Structs>
+  <Pipes>
+   <Pipe name="P1" refStart="ELV-001" refEnd="M1"><CircPipe diameter="300"/></Pipe>
+   <Pipe name="P2" refStart="M2" refEnd="M3"><CircPipe diameter="300"/></Pipe>
+  </Pipes>
+ </PipeNetwork></PipeNetworks>
+</LandXML>

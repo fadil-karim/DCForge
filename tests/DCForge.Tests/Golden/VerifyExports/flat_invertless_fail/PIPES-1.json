@@ -1,0 +1,25 @@
+{
+ "kind": "ol-utilities-pipes",
+ "pipes": [
+  {
+   "name": "P1 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 9.9
+   },
+   "end": {
+    "z_m": 0.0
+   }
+  },
+  {
+   "name": "P2 (PIPES)",
+   "layer": "PIPES",
+   "start": {
+    "z_m": 0.0
+   },
+   "end": {
+    "z_m": 0.0
+   }
+  }
+ ]
+}
