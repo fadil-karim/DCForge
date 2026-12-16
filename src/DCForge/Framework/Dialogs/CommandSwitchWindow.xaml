@@ -1,0 +1,29 @@
+<Window x:Class="DCForge.Framework.Dialogs.CommandSwitchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="600" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DialogStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border Margin="12" CornerRadius="6" Background="White" BorderBrush="{StaticResource DcfBorderBrush}" BorderThickness="1"
+            MouseLeftButtonDown="drag_window">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.35"/>
+        </Border.Effect>
+        <StackPanel Margin="12">
+            <Border Height="28" CornerRadius="3" BorderThickness="1" BorderBrush="{StaticResource DcfBorderBrush}">
+                <TextBox x:Name="search_tb" BorderThickness="0" Background="Transparent" Margin="6,0"
+                         VerticalContentAlignment="Center" TextChanged="search_txt_changed"/>
+            </Border>
+            <WrapPanel x:Name="button_list" Margin="0,8,0,0"/>
+            <TextBlock x:Name="message_label" Margin="2,8,2,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource DcfMutedBrush}"/>
+        </StackPanel>
+    </Border>
+</Window>

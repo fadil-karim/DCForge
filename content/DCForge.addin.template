@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>DCForge</Name>
+    <Assembly>{assembly}</Assembly>
+    <AddInId>7d650c4d-420d-40e7-89b8-7016bc38f231</AddInId>
+    <FullClassName>DCForge.Framework.App</FullClassName>
+    <VendorId>GLNT</VendorId>
+    <VendorDescription>Glent Group</VendorDescription>
+  </AddIn>
+</RevitAddIns>

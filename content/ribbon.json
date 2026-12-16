@@ -1,0 +1,906 @@
+{
+  "tab": "{brand}",
+  "panels": [
+    {
+      "key": "Setup",
+      "source": "00_Setup.panel",
+      "title": "{brand} {version}",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "ProjectFiles",
+          "title": "Project\nFiles",
+          "tooltip": "The file-management window for THIS project: the files its workflows depend on live together in one managed folder (exports/<model>/project_files), copied in and addressed by role. First resident: the Civil 3D LandXML that the Civil 3D LandXML Dashboard opens by default. Set/replace, open, or remove each file; the other {brand} buttons pick them up automatically.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ProjectFilesCommand",
+          "source": "pyMEP.tab/00_Setup.panel/ProjectFiles.pushbutton",
+          "icon": "icons/Setup/ProjectFiles.png",
+          "icon_dark": "icons/Setup/ProjectFiles.dark.png",
+          "bundle": "ProjectFiles"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ProjectSetup",
+          "title": "Project\nSetup",
+          "tooltip": "Set up an MEP model from a JSON config in one run - four stages in order: 1) Worksets, 2) Piping system types (donor-duplicated per classification, grouped like the Revit browser tree), 3) View filters, 4) View templates with filter overrides and workset visibility. Every name/colour/abbreviation lives in the config (bundled default.json, or browse to a per-project file); run it twice and everything reports Skipped. Results print as a Stage/Item/Status/Detail table.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ProjectSetupCommand",
+          "source": "pyMEP.tab/00_Setup.panel/ProjectSetup.pushbutton",
+          "icon": "icons/Setup/ProjectSetup.png",
+          "icon_dark": "icons/Setup/ProjectSetup.dark.png",
+          "bundle": "ProjectSetup"
+        },
+        {
+          "type": "stack",
+          "name": "SetupTools",
+          "items": [
+            {
+              "type": "pushbutton",
+              "name": "Settings",
+              "title": "Settings",
+              "tooltip": "{brand} Settings - one WPF window for every setting.\n\nLayout (SettingsWindow.xaml): category sidebar on the left, the picked\ncategory's controls on the right, OK / Cancel / Apply at the bottom -\nnothing is written to pyMEP_settings.json until OK or Apply.\n\nCategories:\n  General      - folders, output window auto-close\n  Ducts        - Build Ducts type / system names\n  Pipes        - placement names + the LandXML survey origin\n  Annotate     - label offset\n  Updates      - GitHub repo/token + install any tagged version",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.SettingsCommand",
+              "source": "pyMEP.tab/00_Setup.panel/SetupTools.stack/Settings.pushbutton",
+              "icon": "icons/Setup/Settings.png",
+              "icon_dark": "icons/Setup/Settings.dark.png",
+              "bundle": "Settings"
+            },
+            {
+              "type": "pushbutton",
+              "name": "InstallUpdate",
+              "title": "Install Update",
+              "tooltip": "Downloads the newest published {brand} build from GitHub (latest release, else the newest tagged release) and installs it in one go. The previous version's folder is removed after a successful install (any version can be reinstalled from Settings > Updates > Downgrade / reinstall); a failed install leaves the running version untouched. The ribbon SWITCHES OVER AUTOMATICALLY once the install succeeds, so the new version is live straight away - when Revit will not allow that in the running session, it is live from the next Revit start. Configure 'github_repo' / 'github_token' in pyMEP_settings.json if needed.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.InstallUpdateCommand",
+              "source": "pyMEP.tab/00_Setup.panel/SetupTools.stack/InstallUpdate.pushbutton",
+              "icon": "icons/Setup/InstallUpdate.png",
+              "icon_dark": "icons/Setup/InstallUpdate.dark.png",
+              "bundle": "InstallUpdate"
+            }
+          ]
+        }
+      ],
+      "setup": true
+    },
+    {
+      "key": "Civil3DConversion",
+      "source": "01_Civil3DConversion.panel",
+      "title": "Civil 3D Conversion",
+      "items": [
+        {
+          "type": "splitpushbutton",
+          "name": "ExportDashboard",
+          "items": [
+            {
+              "type": "pushbutton",
+              "name": "ProjectData",
+              "title": "Open\nProject Data",
+              "tooltip": "Open the Civil 3D LandXML Dashboard preloaded with this project's stored data file (Setup > Project Files) - straight into the 3D view, no browsing. Opens empty with a pointer when nothing is stored yet.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.ProjectDataCommand",
+              "source": "pyMEP.tab/01_Civil3DConversion.panel/ExportDashboard.splitpushbutton/01_ProjectData.pushbutton",
+              "icon": "icons/Civil3DConversion/ProjectData.png",
+              "icon_dark": "icons/Civil3DConversion/ProjectData.dark.png",
+              "bundle": "01_ProjectData"
+            },
+            {
+              "type": "pushbutton",
+              "name": "NewData",
+              "title": "New\nData",
+              "tooltip": "Open the Civil 3D LandXML Dashboard empty: browse or drag & drop a fresh Civil 3D LandXML export in the browser. Store that file in Setup > Project Files and the main button opens it automatically next time.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.NewDataCommand",
+              "source": "pyMEP.tab/01_Civil3DConversion.panel/ExportDashboard.splitpushbutton/02_NewData.pushbutton",
+              "icon": "icons/Civil3DConversion/NewData.png",
+              "icon_dark": "icons/Civil3DConversion/NewData.dark.png",
+              "bundle": "02_NewData"
+            }
+          ],
+          "title": "Civil 3D LandXML\nDashboard",
+          "tooltip": "Opens the utilities 3D dashboard in your default browser. The main click opens it WITH this project's stored data file (set it in Setup > Project Files) - straight into the 3D view, no browsing; the dropdown's \"New Data\" opens it empty for a fresh LandXML. The dashboard's Export model button writes the MODEL-*.json the Place Structures / Place Pipes buttons consume.",
+          "author": "",
+          "icon": "icons/Civil3DConversion/ExportDashboard.png",
+          "icon_dark": "icons/Civil3DConversion/ExportDashboard.dark.png"
+        },
+        {
+          "type": "pushbutton",
+          "name": "PlaceStructures",
+          "title": "Place\nStructures",
+          "tooltip": "Place Structures - place every BOX and CYLINDRICAL chamber from an\nOttomanLabs utilities-dashboard export in one run.\n\nFlow:\n  1. Pick the dashboard export (.json) - a combined MODEL-*.json or a\n     STRUCTS-*.json both work; the EXPORT buttons in the 3D viewer\n     export whatever is currently in view, so isolate a layer/group\n     first to place just that subset.\n  2. Pick the layers to place, then map each layer to a workset - the\n     same saved layer->workset map as Place Pipes pre-fills it (one\n     confirm when it already covers every layer).\n  3. Pick one FAMILY per shape present (boxes, cylinders) and map its\n     L/W/H/DIA instance parameters; the family's vertical origin is\n     auto-detected (base / top / mid-height) so the chamber lands with\n     its sump, rim or centre at the right level.\n  4. One TYPE per layer is duplicated from each picked type and named\n     exactly after the layer. Every dimension and level is written to\n     INSTANCE parameters; the structure name goes to Mark, the\n     description to Comments, and each instance lands on its layer's\n     workset.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PlaceStructuresCommand",
+          "source": "pyMEP.tab/01_Civil3DConversion.panel/01_PlaceStructures.pushbutton",
+          "icon": "icons/Civil3DConversion/PlaceStructures.png",
+          "icon_dark": "icons/Civil3DConversion/PlaceStructures.dark.png",
+          "bundle": "01_PlaceStructures"
+        },
+        {
+          "type": "pushbutton",
+          "name": "PlacePipes",
+          "title": "Place\nPipes",
+          "tooltip": "Places Revit pipes from a utilities-dashboard pipes export (.json), exactly like Drainage > Model Pipes but fed from the dashboard: pick layers, map worksets (remembered), pipe type / system / level from Settings, sizes ensured on the configured segment, Marks from the pipe names, diameters snapped. Rectangular duct-bank rows are skipped - only circular runs become pipes.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PlacePipesCommand",
+          "source": "pyMEP.tab/01_Civil3DConversion.panel/02_PlacePipes.pushbutton",
+          "icon": "icons/Civil3DConversion/PlacePipes.png",
+          "icon_dark": "icons/Civil3DConversion/PlacePipes.dark.png",
+          "bundle": "02_PlacePipes"
+        },
+        {
+          "type": "stack",
+          "name": "PipeTools",
+          "items": [
+            {
+              "type": "pushbutton",
+              "name": "CreatePipeSizes",
+              "title": "Create Pipe Sizes",
+              "tooltip": "Reads a dashboard pipes export (.json), lists every distinct circular diameter in it, and adds the missing ones as selectable sizes on a Revit pipe Segment (the one configured in Settings, else a picker). Place Pipes already does this automatically - keep this for adding sizes without placing pipes.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.CreatePipeSizesCommand",
+              "source": "pyMEP.tab/01_Civil3DConversion.panel/04_PipeTools.stack/01_CreatePipeSizes.pushbutton",
+              "icon": "icons/Civil3DConversion/CreatePipeSizes.png",
+              "icon_dark": "icons/Civil3DConversion/CreatePipeSizes.dark.png",
+              "icon_only": true,
+              "bundle": "01_CreatePipeSizes"
+            },
+            {
+              "type": "pushbutton",
+              "name": "StructureToPipe",
+              "title": "Structure to Pipe",
+              "tooltip": "Replace a cylinder structure (a Generic Cylinder Plumbing Fixture carrying DIA + H) with a real vertical Revit pipe of the same diameter and length, standing on the cylinder's base at its exact XY, taking its System Type, Mark and Comments - then delete the original. Select one or more such cylinders and run it. A one-off conversion for models where vertical risers were placed as placeholder cylinders.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.StructureToPipeCommand",
+              "source": "pyMEP.tab/01_Civil3DConversion.panel/04_PipeTools.stack/02_StructureToPipe.pushbutton",
+              "icon": "icons/Civil3DConversion/StructureToPipe.png",
+              "icon_dark": "icons/Civil3DConversion/StructureToPipe.dark.png",
+              "icon_only": true,
+              "bundle": "02_StructureToPipe"
+            }
+          ]
+        },
+        {
+          "type": "pushbutton",
+          "name": "PipeToFamily",
+          "title": "Family at Pipe Top",
+          "tooltip": "Place a family on TOP of everything selected - the higher end of a pipe, conduit or duct (the head of a riser, the upstream end of a graded run), or the top of a placed family. Select them, pick the family type (category > family > type, with a search box), and tick the box to delete each original once its family is placed. The inverse of Structure to Pipe: it turns converted pipework back into real chambers, gullies or covers.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PipeToFamilyCommand",
+          "source": "pyMEP.tab/01_Civil3DConversion.panel/05_PipeToFamily.pushbutton",
+          "icon": "icons/Civil3DConversion/PipeToFamily.png",
+          "icon_dark": "icons/Civil3DConversion/PipeToFamily.dark.png",
+          "icon_only": true,
+          "bundle": "05_PipeToFamily"
+        }
+      ]
+    },
+    {
+      "key": "Electrical",
+      "source": "08_Electrical.panel",
+      "title": "Electrical",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "Encasement",
+          "title": "Encasement",
+          "tooltip": "Encasement - full pipework encasement pipeline in one button.\n\nReplaces the old three-button panel (Initialize / Build Ducts /\nBuild Connections). Behaviour depends on the current Revit selection:\n\nWITH a selection (pipes/conduits + fittings):\n  1. Export  - reads the selection and writes\n       pipes_<TS>.csv\n       fittings_<TS>.csv\n     into the active export folder.\n  2. Compute - runs the encasement analysis on that folder, which writes\n       duct_centrelines_<TS>.csv\n       plan_bend_outlines_<TS>.csv\n       (plus straight_outlines / sloped_straights / chain_order CSVs)\n     and opens the runs_3d.html / runs_plan.html visualizations.\n  3. Confirm - after a successful compute you are asked whether to build\n     now. Choose 'Build' to place the ducts and elbows immediately, or\n     'Not now' to stop and review the 3D/plan views first. Re-clicking\n     this button later with NOTHING selected rebuilds from the latest\n     analysis CSVs.\n\nWith NO selection:\n  Offers to rebuild from the newest analysis CSVs already on disk:\n  the newest duct_centrelines_<TS>.csv drives Build Ducts and the newest\n  plan_bend_outlines_<TS>.csv drives Build Connections.\n\nBuild stage (both modes):\n  - Places one rectangular duct per centreline row (duct type and MEP\n    system type come from Settings), Mark = C{col}-O{order}.\n  - Inserts elbow fittings between consecutive ducts per collection and\n    sets each elbow radius from the matching plan bend,\n    Mark = C{col}-O{n}@{n+1}.\n  - Ends with one combined summary: ducts created/failed and elbows\n    created/failed. The output window closes itself only when everything\n    succeeded with zero failures; on any failure it stays open so the\n    report can be read.\n\nConfigure the export folder, duct type and system type in Settings.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.EncasementCommand",
+          "source": "pyMEP.tab/08_Electrical.panel/00_Encasement.pushbutton",
+          "icon": "icons/Electrical/Encasement.png",
+          "icon_dark": "icons/Electrical/Encasement.dark.png",
+          "bundle": "00_Encasement"
+        }
+      ]
+    },
+    {
+      "key": "Modelling",
+      "source": "02_Modelling.panel",
+      "title": "Drainage",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "GullyToManhole",
+          "title": "Gully\nto MH",
+          "tooltip": "Select a gully and a manhole (in any order), then run. Draws a downpipe from the gully's outlet, a 90 degree bend, and a horizontal pipe into the centre of the manhole. Pipe size is taken from the gully outlet and snapped to the pipe type's available sizes.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.GullyToManholeCommand",
+          "source": "pyMEP.tab/02_Modelling.panel/01_GullyToManhole.pushbutton",
+          "icon": "icons/Modelling/GullyToManhole.png",
+          "icon_dark": "icons/Modelling/GullyToManhole.dark.png",
+          "bundle": "01_GullyToManhole"
+        },
+        {
+          "type": "pushbutton",
+          "name": "MergePipes",
+          "title": "Merge\nPipes",
+          "tooltip": "Collapse selected straight runs of pipe into single pipes. Select the pipes of a run (couplings between them can be left unselected) and click: every collinear set is replaced by one pipe spanning the run's two extreme endpoints at their EXACT XYZ, the originals and their internal couplings are deleted, and the fittings where the run meets the rest of the model are reconnected to the new pipe. The new pipe takes the longest segment's type, system, pipe segment (material/schedule), level, workset and Mark; diameter is the run's largest when sizes are mixed (reported). Pipes that line up with nothing are left alone.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.MergePipesCommand",
+          "source": "pyMEP.tab/02_Modelling.panel/02_MergePipes.pushbutton",
+          "icon": "icons/Modelling/MergePipes.png",
+          "icon_dark": "icons/Modelling/MergePipes.dark.png",
+          "bundle": "02_MergePipes"
+        },
+        {
+          "type": "pushbutton",
+          "name": "QuickMerge",
+          "title": "Quick\nMerge",
+          "tooltip": "Merge the selected pipes into single runs using the settings remembered from the Merge Pipes dialog (slope on/off and ratio, which end's level to keep, workset) - no dialog, no popups. Select the pipes of one or more runs and click; every collinear set is collapsed into one pipe exactly as Merge Pipes would, and the outcome is written to the output report only. With nothing selected it drops into pick mode: pick the pipes, then Finish on the options bar.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.QuickMergeCommand",
+          "source": "pyMEP.tab/02_Modelling.panel/02b_QuickMerge.pushbutton",
+          "icon": "icons/Modelling/QuickMerge.png",
+          "icon_dark": "icons/Modelling/QuickMerge.dark.png",
+          "bundle": "02b_QuickMerge"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ConnectFixtures",
+          "title": "Connect\nFixtures",
+          "tooltip": "Select ONE main pipe and any number of plumbing fixtures: each fixture gets a vertical downpipe from its outlet connector, an elbow, a sloped branch falling at the chosen 1:n ratio toward the main, and a TEE JUNCTION where it meets it (the main is split at the branch point and the halves + branch joined with a tee; a takeoff is only the reported fallback). One dialog drives it - branch diameter (default: the fixture outlet size, snapped to the main type's routing sizes), the branch slope ratio, optionally re-grading the MAIN at its own 1:n first (low end stays put; prefilled with its current gradient), and the upstream invert, which by default stays where the model currently puts it; type an absolute level to fix it instead. Branches take the main's pipe type, system type and level. Diameter and slope are remembered between runs.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ConnectFixturesCommand",
+          "source": "pyMEP.tab/02_Modelling.panel/03_ConnectFixtures.pushbutton",
+          "icon": "icons/Modelling/ConnectFixtures.png",
+          "icon_dark": "icons/Modelling/ConnectFixtures.dark.png",
+          "bundle": "03_ConnectFixtures"
+        }
+      ]
+    },
+    {
+      "key": "PipeNetworks",
+      "source": "07_PipeNetworks.panel",
+      "title": "Pipe Networks",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "LinesToPipes",
+          "title": "Lines to Pipes",
+          "tooltip": "Turn model lines into a graded pipe network. Filter the lines by line style and workset, set pipe type, diameter, gradient 1:n and the outfall invert, then click a line near its outfall end - every line becomes a pipe falling toward that point. Lines crossing or ending on another line are teed into it at the level of the run they meet; lines meeting end to end are elbowed; drawing overshoot past a junction is trimmed; a line touching nothing is reported and skipped.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.LinesToPipesCommand",
+          "source": "pyMEP.tab/07_PipeNetworks.panel/01_LinesToPipes.pushbutton",
+          "icon": "icons/PipeNetworks/LinesToPipes.png",
+          "icon_dark": "icons/PipeNetworks/LinesToPipes.dark.png",
+          "bundle": "01_LinesToPipes"
+        },
+        {
+          "type": "pushbutton",
+          "name": "UpdatePipes",
+          "title": "Update Pipes",
+          "tooltip": "Update the RECORDED Lines to Pipes network for the lines and worksets you choose: the dialog's filters pick the scope, the lines are re-read as they are NOW, and each recorded pipe is re-graded IN PLACE (element ids - and drawing tags - survive). Only the scope's fittings are rebuilt; stale pipes are swept; lines new to the record are created and start tracking. Lines to Pipes itself always creates new.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.UpdatePipesCommand",
+          "source": "pyMEP.tab/07_PipeNetworks.panel/02_UpdatePipes.pushbutton",
+          "icon": "icons/PipeNetworks/UpdatePipes.png",
+          "icon_dark": "icons/PipeNetworks/UpdatePipes.dark.png",
+          "bundle": "02_UpdatePipes"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ConnectInflow",
+          "title": "Connect Inflow\nto Collector",
+          "tooltip": "Connect node families into the collector pipes. THE COLLECTOR FINDS ITSELF: a candidate pipe DIRECTLY UNDER a node takes the drop straight down; otherwise the single ray along the node's drawn ARROW picks the first candidate it meets; a node whose arrow hits nothing is SKIPPED and listed (no blind nearest-pipe grab) - the dialog's 'Pipes workset' chooses which pipes are candidates. Pre-select nodes to connect exactly those; select NOTHING and the dialog's CATEGORY > FAMILY > TYPE cascade (or search) plus the 'Node workset' filter choose every placed, still-unconnected node of that type. Pre-select ONE pipe with the nodes to FORCE it as every branch's collector (that also unlocks resize / re-grade of the main). Each branch: a drop from the node's centre (or outlet connector), the 1:n run, and a TEE JUNCTION - oblique aims square their last bit so the tee always places; 'Drop Pipe' unticked grades first and drops last. Diameter from the family parameter YOU pick (or the outlet connector), snapped to routing sizes; branch type and system default to the main's. One undo step; every branch is tracked for Sync Input Nodes.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ConnectInflowCommand",
+          "source": "pyMEP.tab/07_PipeNetworks.panel/03_ConnectInflow.pushbutton",
+          "icon": "icons/PipeNetworks/ConnectInflow.png",
+          "icon_dark": "icons/PipeNetworks/ConnectInflow.dark.png",
+          "bundle": "03_ConnectInflow"
+        },
+        {
+          "type": "pushbutton",
+          "name": "SyncInputNodes",
+          "title": "Update\nNodes",
+          "tooltip": "Adapt the tracked node branches to where the nodes are NOW. Every branch Inflow Drop Pipe to Collector builds is tracked in the project's file store; hit this after moving, TURNING or deleting nodes, or toggling a family's Drop Pipe yes/no - moved nodes get their old branch deleted, the main healed across the old tee, and the branch rebuilt with the same settings against the main as it now lies; deleted nodes get their branch removed. Unmoved nodes are left alone. One undo step.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.SyncInputNodesCommand",
+          "source": "pyMEP.tab/07_PipeNetworks.panel/05_SyncInputNodes.pushbutton",
+          "icon": "icons/PipeNetworks/SyncInputNodes.png",
+          "icon_dark": "icons/PipeNetworks/SyncInputNodes.dark.png",
+          "bundle": "05_SyncInputNodes"
+        }
+      ]
+    },
+    {
+      "key": "Networks",
+      "source": "02_Networks.panel",
+      "title": "Networks",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "Networks",
+          "title": "Drainage",
+          "tooltip": "Launch the drainage networks 3D dashboard: every placed family whose family name contains the Network Settings filter word (default 'node'), grouped BY COLLECTOR - type names carry just system and flow (e.g. STORMWATER - IN) and each collector run gets its own automatic identity (STORMWATER - IN - C1, C2, ...) carried in the pyMEP_Network parameter. Select a network in the dashboard to edit sizes, gradients, worksets and main end inverts, then Save the edits file for Apply Edits. Rebuilt from the model on every launch.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.NetworksCommand",
+          "source": "pyMEP.tab/02_Networks.panel/01_Networks.pushbutton",
+          "icon": "icons/Networks/Networks.png",
+          "icon_dark": "icons/Networks/Networks.dark.png",
+          "bundle": "01_Networks"
+        },
+        {
+          "type": "stack",
+          "name": "NetworkTools",
+          "items": [
+            {
+              "type": "pushbutton",
+              "name": "ApplyEdits",
+              "title": "Apply Edits",
+              "tooltip": "One-click update from the Networks dashboard: applies the newest pymep_network_edits.json (the dashboard keeps that one file up to date as you edit) - resize/re-grade mains, set a main end's invert, move worksets, rebuild the tracked branches to match, one undo step. Each dashboard save is stamped and remembered, so the same save never applies twice; looks in the folder set in Network Settings (default: Downloads).",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.ApplyEditsCommand",
+              "source": "pyMEP.tab/02_Networks.panel/02_NetworkTools.stack/01_ApplyEdits.pushbutton",
+              "icon": "icons/Networks/ApplyEdits.png",
+              "icon_dark": "icons/Networks/ApplyEdits.dark.png",
+              "icon_only": true,
+              "bundle": "01_ApplyEdits"
+            },
+            {
+              "type": "pushbutton",
+              "name": "NetworkSettings",
+              "title": "Network Settings",
+              "tooltip": "Configure the Networks dashboard: the filter word that makes a family an input node (families whose FAMILY name contains it; type names carry system and flow, e.g. STORMWATER - IN - each collector run is numbered automatically), the folder Apply Edits reads the saved edits file from (blank = Downloads), and whether Apply Edits asks before changing the model.",
+              "author": "Glent Group",
+              "class": "DCForge.Commands.NetworkSettingsCommand",
+              "source": "pyMEP.tab/02_Networks.panel/02_NetworkTools.stack/02_NetworkSettings.pushbutton",
+              "icon": "icons/Networks/NetworkSettings.png",
+              "icon_dark": "icons/Networks/NetworkSettings.dark.png",
+              "icon_only": true,
+              "bundle": "02_NetworkSettings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Topography",
+      "source": "03_Topography.panel",
+      "title": "Topography",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "AlignToTopo",
+          "title": "Align\nto Topo",
+          "tooltip": "Pick family types (searchable checkbox list), then Toposolids / Topography / Floors (your current selection is used when you have one). Every instance of the chosen types gets its Elevation from Level set so it sits on the TOP of the chosen surfaces at its own X,Y. Instances not above any chosen surface are reported and left untouched.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.AlignToTopoCommand",
+          "source": "pyMEP.tab/03_Topography.panel/00_AlignToTopo.pushbutton",
+          "icon": "icons/Topography/AlignToTopo.png",
+          "icon_dark": "icons/Topography/AlignToTopo.dark.png",
+          "bundle": "00_AlignToTopo"
+        },
+        {
+          "type": "pushbutton",
+          "name": "CutToposolid",
+          "title": "Cut\nToposolid",
+          "tooltip": "Select ducts / conduit and electrical equipment, run, then pick a Toposolid. Cuts a vertical void straight up out of the chosen Toposolid using the true bottom outline of each selected element, rising just past the top of the solid so the cut clears the surface. No 45 degree batter yet - this is the straight vertical cut only.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.CutToposolidCommand",
+          "source": "pyMEP.tab/03_Topography.panel/01_CutToposolid.pushbutton",
+          "icon": "icons/Topography/CutToposolid.png",
+          "icon_dark": "icons/Topography/CutToposolid.dark.png",
+          "bundle": "01_CutToposolid"
+        },
+        {
+          "type": "pushbutton",
+          "name": "DrapeFloor",
+          "title": "Drape Floor\nto Topo",
+          "tooltip": "Drape the selected floors onto the Toposolid / Topography below (host model or links). One dialog drives it: sample the sketch boundary at a typed spacing - or tick 'Existing corners ONLY' to drape just the sketch's own corner points - plus an optional interior grid with its OWN X and Y spacings ('match edges' ties X to the edge spacing, 'match X' ties Y to X). Every sample is ray-cast straight down onto terrain and each hit is added as a slab-shape point so the floor follows the ground (up or down); openings are respected. Complex footpath-style floors work: curved and full-circle edges are sampled at the spacing along their length, and boundary points the slab rejects on curved edges are retried slightly inward. The dialog also picks WHICH terrain: every toposolid / topography in the host model and links, or one chosen surface - and whether the TOPMOST or the LOWEST surface wins where they stack. Select the floors first, or click with nothing selected and pick them ONE BY ONE in the view - a single ESC (or right-click) continues with what you picked, no options-bar Finish. Every choice is remembered between runs. Revit 2022-2026.",
+          "author": "Fid",
+          "class": "DCForge.Commands.DrapeFloorCommand",
+          "source": "pyMEP.tab/03_Topography.panel/02_DrapeFloor.pushbutton",
+          "icon": "icons/Topography/DrapeFloor.png",
+          "icon_dark": "icons/Topography/DrapeFloor.dark.png",
+          "bundle": "02_DrapeFloor"
+        }
+      ]
+    },
+    {
+      "key": "Fencing",
+      "source": "03_Fencing.panel",
+      "title": "Fencing",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "FenceConfigs",
+          "title": "Fence\nConfigs",
+          "tooltip": "The list of named fence configurations used by Place New Fence and Update Fence, with Move up / Move down (the LIST ORDER is the priority hierarchy - the top configuration wins corner posts in Fence Network) and Add new / Edit / Remove buttons - Add new and Edit open the configuration EDITOR pre-filled with the existing settings (double-click a row edits it too). Each configuration holds the spacing (mm), whether to place at the line's endpoints, a custom ROTATION in degrees on top of line-aligned (0 follows the line, 90 stands across it, negative turns the other way), the POST family - a searchable list of Generic Models, Columns and Structural Columns - and the FOUNDATION family - Structural Foundations only - placed under every post at the same draped point and rotation. Either family can be '(none)': posts only, foundations only, your choice. An optional PANEL family (Generic Models / Structural Framing, point-based) fills each BAY between consecutive posts - placed at the bay's centre, aligned to the line, its Width parameter driven to the bay (the spacing; shorter on the last bay). The ENDPOINT stations can differ too: untick 'keep them the same' to give the line's two ends their own post + foundation (gate / corner posts, heavier piles). Save changes stores the fields into the picked configuration - changing the Name renames it. Configurations are saved in {brand} settings, so they survive updates - and Update Fence re-reads them by name, so an edit here re-spaces, re-rotates, re-posts or re-founds its fences on the next update.",
+          "author": "Fid",
+          "class": "DCForge.Commands.FenceConfigsCommand",
+          "source": "pyMEP.tab/03_Fencing.panel/00_FenceConfigs.pushbutton",
+          "icon": "icons/Fencing/FenceConfigs.png",
+          "icon_dark": "icons/Fencing/FenceConfigs.dark.png",
+          "bundle": "00_FenceConfigs"
+        },
+        {
+          "type": "pushbutton",
+          "name": "PlaceNewFence",
+          "title": "Place New\nFence",
+          "tooltip": "Place the fence configuration's POST + FOUNDATION along a picked LINE, draped onto a picked TERRAIN (toposolid / topography / floor / roof). One dialog first: the fence CONFIGURATION (post family, foundation family, spacing, endpoints, custom rotation - created and edited with the Fence Configs button) and the JUSTIFICATION: Start, Centre or End decides which end of the line the spacing counts from (Centre splits the leftover evenly between both ends). Then pick the line and the terrain in the view; every station is ray-cast straight down onto the picked terrain, the post lands ON the ground rotated to follow the line's direction plus the configuration's rotation, and the foundation (when the config names one) lands under it at the same point and rotation. A configured PANEL family fills each bay between posts - centred, aligned to the line, Width driven to the bay. When the config gives the ENDPOINTS their own families ('keep them the same' unticked), the line's two end stations get those instead. Straight, curved and closed model lines all work (walked by true distance along the curve). The configuration's network-only settings (line style, diameters, priority) are ignored here - one config serves both this button and Fence Network. Every fence is RECORDED (line, terrain, config, each post) in the project file store, so Update Fence re-drapes it after the line, terrain or configuration changes. Revit 2022-2026.",
+          "author": "Fid",
+          "class": "DCForge.Commands.PlaceNewFenceCommand",
+          "source": "pyMEP.tab/03_Fencing.panel/01_PlaceNewFence.pushbutton",
+          "icon": "icons/Fencing/PlaceNewFence.png",
+          "icon_dark": "icons/Fencing/PlaceNewFence.dark.png",
+          "bundle": "01_PlaceNewFence"
+        },
+        {
+          "type": "pushbutton",
+          "name": "UpdateFence",
+          "title": "Update\nFence",
+          "tooltip": "Re-drape recorded fences AND fence networks after the LINES, the TERRAIN or the CONFIGURATIONS changed - posts and their foundations. Networks are re-solved from scratch (styles, priorities, corner rules) and rebuilt - and NEWLY drawn lines with a bound line style that TOUCH a network JOIN it on update, their intersections becoming corners; deleting a line removes its posts. Every fence Place New Fence places is tracked (line, terrain, config name + values, each post's UniqueId + station + rotation). The dialog lists each fence with what WILL happen - move, rebuild, or skip - including any configuration edits about to flow in (Update Fence re-reads the config by NAME, so changes made with Fence Configs re-space and re-rotate the fence). Unchanged station count: every post is MOVED onto the line's current path and the terrain's current surface - element ids survive, and rotation is applied as the DELTA so manual tweaks on a post survive too. Changed count (line reshaped / spacing edited) or a changed post / foundation family: the old posts and foundations are deleted and the fence REBUILT with the current settings. Deleted lines / terrains are reported; a record with no surviving posts is dropped. The registry lives in the project file store (fences.json).",
+          "author": "Fid",
+          "class": "DCForge.Commands.UpdateFenceCommand",
+          "source": "pyMEP.tab/03_Fencing.panel/02_UpdateFence.pushbutton",
+          "icon": "icons/Fencing/UpdateFence.png",
+          "icon_dark": "icons/Fencing/UpdateFence.dark.png",
+          "bundle": "02_UpdateFence"
+        },
+        {
+          "type": "pushbutton",
+          "name": "FenceNetwork",
+          "title": "Fence\nNetwork",
+          "tooltip": "Model a whole fence layout from its LINES. Draw the layout as model lines using the line styles bound in Fence Configs (each configuration carries a LINE STYLE and its SPACING; the config list's ORDER is the priority). Pick the lines one by one (ESC finishes; a pre-selection is used as-is) and the terrain, confirm the style-to-config mapping - then corners come FIRST and EVERY intersection of the lines is a corner - shared endpoints, mid-line crossings, T-junctions. The incident configuration nearest the TOP of the config list wins the corner (put the impact rated one first) and its END post + foundation stand there; when the winner's endpoint PRIORITY is ticked, other lines TERMINATING at the corner place their OWN end post right next to it on their line, the two end foundation circles TOUCHING at a single point (family 'Diameter' parameters). The in-between posts then fill each stretch at the configuration's spacing, counted from the corner (or from its double post) - the leftover only SHORTENS the last bay, so posts never double up along a run. Every post is ray-cast onto the terrain like Place New Fence, foundations included. The network is RECORDED, so Update Fence rebuilds it after the lines, the terrain or the configurations change. Revit 2022-2026.",
+          "author": "Fid",
+          "class": "DCForge.Commands.FenceNetworkCommand",
+          "source": "pyMEP.tab/03_Fencing.panel/03_FenceNetwork.pushbutton",
+          "icon": "icons/Fencing/FenceNetwork.png",
+          "icon_dark": "icons/Fencing/FenceNetwork.dark.png",
+          "bundle": "03_FenceNetwork"
+        }
+      ]
+    },
+    {
+      "key": "Path",
+      "source": "04_Path.panel",
+      "title": "Path",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "AngledKerb",
+          "title": "Angled\nKerb",
+          "tooltip": "Angled Kerb - lay kerb units along a picked line, TILTED onto the\nterrain.\n\nOne dialog first: the kerb FAMILY (searchable), the UNIT LENGTH, the\nANGLE parameter, an optional LENGTH parameter and the SLOPE FIT tick.\nThen pick the LINE and the TERRAIN. The units lay END-TO-END from the\nline's start - each sits at its bay's CENTRE, rotated to the line's\nplan direction there (curved lines get the curve's tangent), ray-cast\nstraight down onto the terrain. The terrain's slope ALONG the line at\neach unit is written to the angle parameter as -90..+90 degrees\n(positive climbs in the line's direction); the length parameter (when\nnamed) receives the unit's length, so the LAST unit comes up short\ninstead of overhanging.\n\nFor units laid LEVEL instead of tilted, use Flat Kerb.\n\nKerbs are placed, not tracked - re-run after the line or terrain\nchanges. Revit 2022-2027.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.AngledKerbCommand",
+          "source": "pyMEP.tab/04_Path.panel/00_AngledKerb.pushbutton",
+          "bundle": "00_AngledKerb"
+        },
+        {
+          "type": "pushbutton",
+          "name": "FlatKerb",
+          "title": "Flat\nKerb",
+          "tooltip": "Flat Kerb - lay kerb units along a picked line, laid LEVEL on the\nterrain.\n\nSame flow as Angled Kerb - dialog first (kerb FAMILY, UNIT LENGTH and\nan optional LENGTH parameter), then pick the LINE and the TERRAIN -\nbut nothing is tilted: each unit is placed LEVEL at its bay's centre,\nrotated only in plan to follow the line, and dropped onto the terrain\nbelow it. On falling ground the units STEP down one at a time instead\nof following the slope, which is how a flat-laid kerb actually sits,\nso there is no angle parameter and no slope fit here.\n\nIt remembers its OWN family and unit length - a flat kerb is a\ndifferent product from an angled one.\n\nKerbs are placed, not tracked - re-run after the line or terrain\nchanges. Revit 2022-2027.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.FlatKerbCommand",
+          "source": "pyMEP.tab/04_Path.panel/01_FlatKerb.pushbutton",
+          "bundle": "01_FlatKerb"
+        }
+      ]
+    },
+    {
+      "key": "Chambers",
+      "source": "04_Chambers.panel",
+      "title": "Chamber Drawing Setup",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "SheetsPipeline",
+          "title": "Sheets Full\nPipeline",
+          "tooltip": "One dialog, whole chamber drawing set: tick family types, search the Marks and tick the chambers; the pipeline runs Chamber Plans, then Create Sections, then makes numbered sheets ({n} in the number and name) with the chosen number of chambers per sheet and places each chamber's plan and sections in a row, then optionally dimensions the new sections. Plans, sections and sheet layout use the settings those buttons last remembered.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.SheetsPipelineCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/00_SheetsPipeline.pushbutton",
+          "icon": "icons/Chambers/SheetsPipeline.png",
+          "icon_dark": "icons/Chambers/SheetsPipeline.dark.png",
+          "bundle": "00_SheetsPipeline"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ChamberPlans",
+          "title": "Chamber\nPlans",
+          "tooltip": "Chamber Plans - one button for chamber scope boxes AND their plan views.\n\nOne dialog asks for everything: WHICH chambers\n(the current selection, or a family type with a search box and a tick list\nof its instances by Mark), the PLAN EXTENTS, and the VIEW TEMPLATE for the\nplan views - and shows live what will be created, moved or skipped before\nyou press Create. Everything is remembered.\n\nPLAN EXTENTS, two routes:\n  * EXACT CROP (default, no scope box): the plan's crop region is set to a\n    size along the chamber's own X and Y - typed in mm, or the chamber's\n    length parameters plus a clearance each side - around the chamber, and\n    the crop region is then turned so the chamber face nearest 'up' is on\n    top (turning the crop region is how a plan view is rotated through the\n    API). Precise, any size, no seed.\n  * SCOPE BOX: a copy of a seed box applied to the plan (steps 1-2 below).\n    Revit's API can copy, move and turn a scope box but CANNOT resize one,\n    so every box is the seed's size.\n\nFor each chamber:\n  0. NAME = the chamber's instance parameter \"Mark\", whole (\"LV1/Z1\" - the\n     zone part is identity, LV numbers repeat across zones). Nothing else\n     is read. A chamber with a blank Mark is NOT processed - it is listed\n     as skipped in the preview and the report so it can be populated and\n     re-run.\n  1. ENSURE a scope box named after the Mark: if one exists and sits over\n     the chamber in plan it is used as is; if it exists but sits somewhere\n     else (a copy that never got moved, a chamber that moved) it is MOVED\n     over the chamber in plan; otherwise the seed scope box is copied,\n     moved to the chamber centre, rotated and renamed.\n     HEIGHT: the API cannot resize a scope box, only move it, and a plan\n     only shows - and only takes - a box its CUT PLANE passes through. So\n     each box is set as LOW as that allows: its bottom 500 mm under the\n     chamber when the seed is tall enough to still reach 300 mm above this\n     plan's cut plane, else as low as the cut plane permits (the report\n     then says how tall the seed needs to be).\n     ROTATION: a rotated scope box turns its plan view with it, so the box\n     is aligned to the chamber with the chamber face MOST ALIGNED TO 'UP'\n     at the top - never more than 45 degrees off. 'Up' is Project North,\n     or True North when the active plan is set to True North (the\n     project's angle to True North is read from the shared site).\n  2. ENSURE a plan view named after the Mark with that scope box applied -\n     only for the chambers being processed (nothing else in the project is\n     touched). The plan is a duplicate of the active plan, or a FRESH plan\n     on the active plan's level (carrying its view template) when the\n     active plan is a callout, a dependent or an assembly view: duplicates\n     of those cannot take a scope box at all. The apply is CHECKED and the\n     other method is tried before giving up; a view that cannot take its\n     box is removed and the reason reported, so no view is ever left\n     showing the wrong crop.\n\nIMPORTANT - Revit API limitation: there is NO API to create a scope box from\nnothing; scope boxes can only be COPIED from an existing one. So one seed\nscope box must already exist. A box named 'sample_scope_box' is preferred;\notherwise the only box is used, or you pick one.\n\nRun it in a PLAN view.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ChamberPlansCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/01_ChamberPlans.pushbutton",
+          "icon": "icons/Chambers/ChamberPlans.png",
+          "icon_dark": "icons/Chambers/ChamberPlans.dark.png",
+          "bundle": "01_ChamberPlans"
+        },
+        {
+          "type": "pushbutton",
+          "name": "CreateSections",
+          "title": "Create\nSections",
+          "tooltip": "One dialog: pick the chambers (current selection, or a family type with a search box and a tick list by Mark), the section offset / height / depth in mm and the section type(s), then create a section view on each chamber side that actually cuts pipework (pipes, conduits, ducts, cable trays or their fittings, in the model or its loaded links). Survivors are named \"{Mark} SIDE A\", \"SIDE B\", ... in order. Each section's placement relative to its chamber is stored automatically, so Update Positions can re-place it after the chamber moves. Values are remembered in Settings. Run in any view.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.CreateSectionsCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/02_CreateSections.pushbutton",
+          "icon": "icons/Chambers/CreateSections.png",
+          "icon_dark": "icons/Chambers/CreateSections.dark.png",
+          "bundle": "02_CreateSections"
+        },
+        {
+          "type": "pushbutton",
+          "name": "SheetSetup",
+          "title": "Sheet\nSetup",
+          "tooltip": "Run on an open SHEET. One dialog: tick the chambers (by Mark, e.g. LV1/Z1), pick the scale, templates, viewport type and spacing, and every plan and section whose name carries that Mark is placed on the sheet in a row - the plan first, then the sections A, B, C... - with the next chamber in the row below. The scale is set on the views first. Views already on a sheet are skipped and reported. Values are remembered in Settings.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.SheetSetupCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/03_SheetSetup.pushbutton",
+          "icon": "icons/Chambers/SheetSetup.png",
+          "icon_dark": "icons/Chambers/SheetSetup.dark.png",
+          "bundle": "03_SheetSetup"
+        },
+        {
+          "type": "pushbutton",
+          "name": "UpdatePositions",
+          "title": "Update\nSection\nPositions",
+          "tooltip": "Read the stored chamber-section associations and move/rotate each section view back to its position relative to its chamber. Use after a chamber has been moved or rotated so its sections follow. Chambers are re-found by Mark, with ElementId as a backup.",
+          "author": "",
+          "class": "DCForge.Commands.UpdatePositionsCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/04_UpdatePositions.pushbutton",
+          "icon": "icons/Chambers/UpdatePositions.png",
+          "icon_dark": "icons/Chambers/UpdatePositions.dark.png",
+          "bundle": "04_UpdatePositions"
+        },
+        {
+          "type": "pushbutton",
+          "name": "MatchSections",
+          "title": "Match\nSections",
+          "tooltip": "Match existing section views to their nearest chamber, then rename them \"{Mark} SIDE A/B\" and/or store the chamber-section associations that Update Positions reads. Only needed for manually-drawn sections - Create Sections names and associates its own sections automatically.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.MatchSectionsCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/05_MatchSections.pushbutton",
+          "icon": "icons/Chambers/MatchSections.png",
+          "icon_dark": "icons/Chambers/MatchSections.dark.png",
+          "bundle": "05_MatchSections"
+        },
+        {
+          "type": "pushbutton",
+          "name": "DimensionSection",
+          "title": "Dimension\nSection",
+          "tooltip": "Two chained dimensions through the pipe / conduit / duct centrelines in a chamber section: the column spacing above the bank and the row spacing to its left, one reference per column and per row. From a section view it does that view; from a sheet or anywhere else a dialog offers the sections (the open sheet's, or the whole project's) and the dimension type.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.DimensionSectionCommand",
+          "source": "pyMEP.tab/04_Chambers.panel/06_DimensionSection.pushbutton",
+          "icon": "icons/Chambers/DimensionSection.png",
+          "icon_dark": "icons/Chambers/DimensionSection.dark.png",
+          "bundle": "06_DimensionSection"
+        }
+      ]
+    },
+    {
+      "key": "Parameters",
+      "source": "05_Parameters.panel",
+      "title": "Parameters",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "BulkChange",
+          "title": "Bulk\nChange",
+          "tooltip": "Change a parameter on many elements at once, like a spreadsheet: pick an existing schedule - its elements are the rows and its fields the columns - or filter by category, family and type instead; either can keep to the Revit selection. Tick more parameters to add columns, sort by any column, filter rows by column values, select cells in one column - click, Shift+click, drag or Ctrl+click - type the new value and press Change. Instance and type parameters; numbers read in project units; each Change is one undo step.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.BulkChangeCommand",
+          "source": "pyMEP.tab/05_Parameters.panel/BulkChange.pushbutton",
+          "icon": "icons/Parameters/BulkChange.png",
+          "icon_dark": "icons/Parameters/BulkChange.dark.png",
+          "bundle": "BulkChange"
+        },
+        {
+          "type": "pushbutton",
+          "name": "CsvToParameter",
+          "title": "CSV to\nParameter",
+          "tooltip": "Set one instance parameter on every element of a category from a CSV file: pick the category, the CSV, the element parameter and CSV column that identify each element (Mark against a Mark column), then the parameter to set and the column with its new values (Peak Load from a Peak Load column). Numbers are read in the parameter's project units. The dialog counts the matches live; Preview in browser lists every element with its current and new value, the CSV rows no element claimed and duplicate keys; Apply writes in one undo step and reports what changed.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.CsvToParameterCommand",
+          "source": "pyMEP.tab/05_Parameters.panel/CsvToParameter.pushbutton",
+          "icon": "icons/Parameters/CsvToParameter.png",
+          "icon_dark": "icons/Parameters/CsvToParameter.dark.png",
+          "bundle": "CsvToParameter"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ReplicateParameter",
+          "title": "Replicate\nParameter",
+          "tooltip": "Pick a family type, then choose a source parameter and a target parameter from searchable lists. Copies the source value into the target for every instance of that type. Read-only targets and storage-type mismatches are reported, not forced.",
+          "author": "",
+          "class": "DCForge.Commands.ReplicateParameterCommand",
+          "source": "pyMEP.tab/05_Parameters.panel/ReplicateParameter.pushbutton",
+          "icon": "icons/Parameters/ReplicateParameter.png",
+          "icon_dark": "icons/Parameters/ReplicateParameter.dark.png",
+          "bundle": "ReplicateParameter"
+        }
+      ]
+    },
+    {
+      "key": "ProjectDataTransfer",
+      "source": "06_ProjectDataTransfer.panel",
+      "title": "Project Data Transfer",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "ExportProjectData",
+          "title": "Export Project\nData",
+          "tooltip": "One sectioned dialog writes picked project data to a version-agnostic JSON file. Sections: VIEW TEMPLATES, FILTERS, LEVELS, FILL PATTERNS, LINE PATTERNS and LINE STYLES - each has a Select button (the template picker filters by view family, the fill pattern picker by Drafting / Model) and a tick deciding whether that section goes to the file. Filters referenced by the chosen templates travel with them automatically while the auto tick is on; exporting levels and patterns lets the import rebuild them FIRST so view ranges and overrides land without degrading. Everything serializes by NAME, never by element id - nested AND/OR rules, inverted rules, shared/project parameters, category visibility and graphic overrides, filter overrides, view range, phase filter, controlled-parameter scope. The JSON crosses Revit versions (2022-2026), diffs cleanly in git and can be hand-edited. Selection filters cannot cross models and are reported skipped.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ExportProjectDataCommand",
+          "source": "pyMEP.tab/06_ProjectDataTransfer.panel/ExportProjectData.pushbutton",
+          "icon": "icons/ProjectDataTransfer/ExportProjectData.png",
+          "icon_dark": "icons/ProjectDataTransfer/ExportProjectData.dark.png",
+          "bundle": "ExportProjectData"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ImportProjectData",
+          "title": "Import Project\nData",
+          "tooltip": "Pick a JSON written by Export Project Data; one sectioned dialog chooses what comes in. Sections: VIEW TEMPLATES, FILTERS, LEVELS, FILL PATTERNS, LINE PATTERNS and LINE STYLES - each has a Select button, a tick deciding whether the section imports, a Tick-EVERYTHING button for the whole file in one click, the update-or-skip choice for existing same-name items, and a DRY pre-flight box listing what cannot import cleanly right now. Import order fixes the degrade causes: patterns first, then levels, then filters, then templates; same-name items are UPDATED IN PLACE (views keep their template assignment) - never deleted and recreated - and importing the same file twice is idempotent. Sections / elevations need one existing view of that family as the donor. Every anomaly (missing pattern, unmatched level, unknown parameter, missing subcategory) lands in the summary table as skipped or degraded with its reason.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ImportProjectDataCommand",
+          "source": "pyMEP.tab/06_ProjectDataTransfer.panel/ImportProjectData.pushbutton",
+          "icon": "icons/ProjectDataTransfer/ImportProjectData.png",
+          "icon_dark": "icons/ProjectDataTransfer/ImportProjectData.dark.png",
+          "bundle": "ImportProjectData"
+        }
+      ]
+    },
+    {
+      "key": "Annotate",
+      "source": "06_Annotate.panel",
+      "title": "Annotate",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "Annotate",
+          "title": "Annotate",
+          "tooltip": "Annotate - label the selected PIPES, CONDUITS or DUCTS in the\nactive plan view, one label per BANK of runs travelling together.\n\nWorkflow:\n  1. Pre-select the runs in a plan view - pipes, conduits OR ducts,\n     one kind at a time; fittings and anything else are ignored.\n  2. Click the button and fill in the dialog: the PREFIX, the TEXT\n     TYPE, and the order of the label's parts, each with its own\n     SUFFIX and an optional line break after it.\n  3. One label per bank is placed at the bank's mid-run point, offset\n     perpendicular by Settings > Annotate > pipe annotation offset\n     (default 500 mm), with a leader back to the bank.\n\nThe label is built from up to four parts, in the dialog's order:\n\n    PREFIX        free text, e.g. 'HV'\n    COMBINATION   the bank's arrangement ACROSS x UP, e.g. '2x2'\n    SIZE          '150' - every size listed when a bank is mixed;\n                  a rectangular duct reads its 'WIDTHxHEIGHT'\n    SLOPE         '1:150' - pipes only, off by default\n\nEach part's SUFFIX is written straight after it: the diameter's starts\nas the diameter symbol, so a bank reads '150\u00d8'.\n\nA BANK is worked out from the geometry: runs that are parallel, sit\nwithin the dialog's BANK GAP of each other (the clear distance between\ntheir surfaces, default 600 mm) and overlap along their length.\nSegments of the same run count once, so a bank split into three\nlengths is still '2x2'. Raise the gap to pull a wider spread into one\nlabel; lower it to keep neighbouring trenches apart.\n\nSelection rules - the kinds are never annotated together: a selection\nmixing pipes, conduits and/or ducts stops with a message rather than\na half-right label. Anything else caught in the selection (conduit fittings above\nall) is simply ignored and reported at the end.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.AnnotateCommand",
+          "source": "pyMEP.tab/06_Annotate.panel/00_Annotate.pushbutton",
+          "icon": "icons/Annotate/Annotate.png",
+          "icon_dark": "icons/Annotate/Annotate.dark.png",
+          "bundle": "00_Annotate"
+        },
+        {
+          "type": "pushbutton",
+          "name": "PipeEndElev",
+          "title": "Pipe End\nElev",
+          "tooltip": "Pipe End Elev - place a Revit spot elevation at both ends of every\nselected pipe in the active plan view. Each spot displays the INVERT\n(bottom) elevation of the pipe at that point, regardless of the\nSpotDimensionType's 'Display Elevations' configuration.\n\nHow it gets the invert value:\n\n  1. The spot is created at the pipe centreline (Revit projects any\n     shifted origin back onto the reference geometry, so we can't move\n     the read-point via the API alone).\n  2. The auto-computed value is read from `spot.ValueString` (Revit's\n     formatted display string, in the project's elevation units).\n  3. The pipe Outside Diameter is read via the shared get_od helper;\n     half of it (the outside radius in mm) is subtracted from the\n     parsed number. The elevation-base offset (project base, shared\n     coords, level) is identical on both sides so it cancels out.\n  4. The result is written back via Dimension.ValueOverride, replacing\n     the number in-place while preserving any sign, prefix or suffix\n     in the original display string.\n\nTrade-off worth knowing: ValueOverride is STATIC. If the pipe's\ndiameter or invert elevation changes later, the override stays at the\nold number. Re-run the button to refresh after any geometry edit.\n\nIf the OD is unreadable, or ValueOverride is unsupported in this\nRevit build, the spot is left showing the auto-computed centreline\nvalue rather than being skipped.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PipeEndElevCommand",
+          "source": "pyMEP.tab/06_Annotate.panel/02_PipeEndElev.pushbutton",
+          "icon": "icons/Annotate/PipeEndElev.png",
+          "icon_dark": "icons/Annotate/PipeEndElev.dark.png",
+          "bundle": "02_PipeEndElev"
+        },
+        {
+          "type": "pushbutton",
+          "name": "PipeDiaSlopeLabel",
+          "title": "Pipe\nDia+Slope",
+          "tooltip": "Pipe Dia+Slope - populate the project parameter\n'MEP_pipe_dia_slope_label' on every pipe with a static text like\n'160mm @ 1:100' or '160mm @ level'.\n\nSelection logic:\n  - If any pipes are pre-selected, only those are processed (workset\n    prompt is skipped - pre-selection is the more specific filter).\n  - Otherwise, on a workshared document, a checkbox dialog opens\n    listing every workset that contains pipes (with the per-workset\n    pipe count next to the name). Tick the worksets to update;\n    cancelling aborts cleanly. Empty worksets and worksets without\n    pipes are hidden.\n  - On a non-workshared document the prompt is skipped and every\n    pipe in the model is processed.\n\nThe written value is static - re-run after diameters or slopes change\nto refresh the labels.\n\nSource values:\n  - Diameter: BuiltInParameter.RBS_PIPE_DIAMETER_PARAM (nominal /\n    trade size). Read as feet internally, converted to mm via *304.8.\n  - Slope:    BuiltInParameter.RBS_PIPE_SLOPE (rise/run decimal).\n    Inverted and rounded to int for the '1:X' form; magnitudes below\n    1e-9 are written as 'level'.\n\nPipes that don't have the 'MEP_pipe_dia_slope_label' project parameter\n(or that have it read-only) are skipped and counted in the summary\nalert.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PipeDiaSlopeLabelCommand",
+          "source": "pyMEP.tab/06_Annotate.panel/03_PipeDiaSlopeLabel.pushbutton",
+          "icon": "icons/Annotate/PipeDiaSlopeLabel.png",
+          "icon_dark": "icons/Annotate/PipeDiaSlopeLabel.dark.png",
+          "bundle": "03_PipeDiaSlopeLabel"
+        }
+      ]
+    },
+    {
+      "key": "Conduits",
+      "source": "09_Conduits.panel",
+      "title": "Conduits",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "PipesToConduits",
+          "title": "Pipes to\nConduits",
+          "tooltip": "Pipes to Conduits - a conduit on every selected pipe's line, at the\npipe's nominal size, behind a dialog.\n\nSelect pipes and click (nothing selected drops into pick mode after\nthe dialog - pick pipes, then ENTER or Finish). Each STRAIGHT pipe\ngets a conduit on the same line, hosted on the pipe's reference\nlevel, taking the pipe's nominal diameter, workset and Mark. The\npipes are left untouched - delete them once you're happy.\n\nThe dialog picks the CONDUIT TYPE and shows the STANDARD it follows\n(Electrical Settings > Conduit Settings > Sizes) - the standard\ndropdown auto-follows the type and can be overridden when the model\nreports it oddly. Missing pipe sizes are CREATED on that standard in\ntheir own committed step BEFORE any conduit is placed: the TRADE SIZE\nand the OUTER diameter are both the pipe's size, and the INNER\ndiameter is trade minus twice the CONDUIT THICKNESS from the dialog.\nWith size creation off (or when the standard refuses) the conduit\nsnaps to the nearest existing size instead - every add, refusal and\nsnap is reported with its reason. Everything is remembered in\nSettings.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PipesToConduitsCommand",
+          "source": "pyMEP.tab/09_Conduits.panel/00_PipesToConduits.pushbutton",
+          "bundle": "00_PipesToConduits"
+        }
+      ]
+    },
+    {
+      "key": "ManholePlan",
+      "source": "10_ManholePlan.panel",
+      "title": "Manhole Plan",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "ExportManholes",
+          "title": "Export\nManholes",
+          "tooltip": "Export manhole reference planes and placed instances to JSON for the Manhole Plan tool",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ExportManholesCommand",
+          "source": "pyMEP.tab/10_ManholePlan.panel/ExportManholes.pushbutton",
+          "icon": "icons/ManholePlan/ExportManholes.png",
+          "icon_dark": "icons/ManholePlan/ExportManholes.dark.png",
+          "bundle": "ExportManholes"
+        }
+      ]
+    },
+    {
+      "key": "COBie",
+      "source": "11_COBie.panel",
+      "title": "COBie",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "Populate",
+          "title": "COBie\nUniclass",
+          "tooltip": "Populate COBie and Uniclass parameters from rules: which categories, families, types and systems get which Uniclass Pr / Ss / EF codes and COBie values. Dry run reports every change first; Apply writes them in one undo step and can create and bind the missing shared parameters.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PopulateCommand",
+          "source": "pyMEP.tab/11_COBie.panel/01_Populate.pushbutton",
+          "icon": "icons/COBie/Populate.png",
+          "icon_dark": "icons/COBie/Populate.dark.png",
+          "bundle": "01_Populate"
+        },
+        {
+          "type": "pushbutton",
+          "name": "Check",
+          "title": "COBie\nCheck",
+          "tooltip": "Report the state of the COBie data in this model: how many elements are flagged COBie, which flagged elements lack a Uniclass Pr or Ss code or a Mark, and Marks shared by several COBie elements. Reads only; writes a CSV report.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.CheckCommand",
+          "source": "pyMEP.tab/11_COBie.panel/02_Check.pushbutton",
+          "icon": "icons/COBie/Check.png",
+          "icon_dark": "icons/COBie/Check.dark.png",
+          "bundle": "02_Check"
+        }
+      ]
+    },
+    {
+      "key": "Struct",
+      "source": "12_Struct.panel",
+      "title": "Struct",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "AddToPileSequence",
+          "title": "Add to Pile\nSequence",
+          "tooltip": "Close missing numbers in a pile mark sequence: type the missing numbers (1605, 1606 or P1605-P1608) and every pile above them moves down to fill them - P1607 becomes P1605, P1608 becomes P1606 and so on - keeping prefix and zero padding; the old top numbers come free for new piles. One set (leading digit) at a time. Preview in browser shows the table and a plan of the piles with renames, duplicates and gaps highlighted; a tick gives duplicates -1, -2 suffixes; Apply renames in one undo step. Marks with a suffix such as -1 are left alone.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.AddToPileSequenceCommand",
+          "source": "pyMEP.tab/12_Struct.panel/01_AddToPileSequence.pushbutton",
+          "icon": "icons/Struct/AddToPileSequence.png",
+          "icon_dark": "icons/Struct/AddToPileSequence.dark.png",
+          "bundle": "01_AddToPileSequence"
+        },
+        {
+          "type": "pushbutton",
+          "name": "NumberUnmarkedPiles",
+          "title": "Number\nUnmarked Piles",
+          "tooltip": "Give every pile with an empty Mark a number in the set you choose (P1001.. set 1, P2001.. set 2 ...), keeping the set's prefix and zero padding. By default the numbers go above the highest in the set; an option uses the gaps in the sequence first, then goes above. Order by placement, west to east or north to south; optionally only the selected piles. Preview in browser shows the table and a plan with the new numbers in blue; Apply writes the marks in one undo step and selects the piles.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.NumberUnmarkedPilesCommand",
+          "source": "pyMEP.tab/12_Struct.panel/02_NumberUnmarkedPiles.pushbutton",
+          "icon": "icons/Struct/NumberUnmarkedPiles.png",
+          "icon_dark": "icons/Struct/NumberUnmarkedPiles.dark.png",
+          "bundle": "02_NumberUnmarkedPiles"
+        }
+      ]
+    },
+    {
+      "key": "Site",
+      "source": "13_Site.panel",
+      "title": "Site",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "PlaceAtCoordinates",
+          "title": "Place at\nCoordinates",
+          "tooltip": "Place a family type at typed coordinates on a level: search the loaded families by any words of the family or type name (with a category filter), pick the level, then type one point per line as x, y or x, y, z - z is the offset above the level and 0 when left out. Coordinates can be internal, relative to the project base point, or shared easting/northing, in metres, millimetres or feet. An extra word on a line is written to the instance's Mark. One undo step.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.PlaceAtCoordinatesCommand",
+          "source": "pyMEP.tab/13_Site.panel/01_PlaceAtCoordinates.pushbutton",
+          "icon": "icons/Site/PlaceAtCoordinates.png",
+          "icon_dark": "icons/Site/PlaceAtCoordinates.dark.png",
+          "bundle": "01_PlaceAtCoordinates"
+        },
+        {
+          "type": "pushbutton",
+          "name": "ElementCoordinates",
+          "title": "Element\nCoordinates",
+          "tooltip": "Read the coordinates of the selected elements (pick them if nothing is selected): the location point of a family instance, both ends of a pipe or line, else the centre of the bounding box - as internal, project base point or shared easting/northing, in metres, millimetres or feet, with level and offset. Copy the table for a spreadsheet, or copy name, x, y lines ready to paste into Place at Coordinates.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.ElementCoordinatesCommand",
+          "source": "pyMEP.tab/13_Site.panel/02_ElementCoordinates.pushbutton",
+          "icon": "icons/Site/ElementCoordinates.png",
+          "icon_dark": "icons/Site/ElementCoordinates.dark.png",
+          "bundle": "02_ElementCoordinates"
+        },
+        {
+          "type": "pushbutton",
+          "name": "MoveToCoordinates",
+          "title": "Move to\nCoordinates",
+          "tooltip": "Move the selected elements - families, filled regions, annotations, anything that moves - to typed x, y coordinates (pick them if nothing is selected). One line moves the group so the highlighted element lands on it; one line per element pairs them in order; lines starting with a Mark move that element. Coordinates can be internal, project base point or shared easting/northing in metres, millimetres or feet; an optional z is the new offset above the element's level. A preview lists every move before anything happens; one undo step.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.MoveToCoordinatesCommand",
+          "source": "pyMEP.tab/13_Site.panel/03_MoveToCoordinates.pushbutton",
+          "icon": "icons/Site/MoveToCoordinates.png",
+          "icon_dark": "icons/Site/MoveToCoordinates.dark.png",
+          "bundle": "03_MoveToCoordinates"
+        }
+      ]
+    },
+    {
+      "key": "Bridges",
+      "source": "14_Bridges.panel",
+      "title": "Bridges",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "BridgeBuilder",
+          "title": "Bridge\nBuilder",
+          "tooltip": "Design a steel truss footbridge between two pairs of posts: pick the two posts at the start and the two at the end (vertical framing or columns already in the model) and the builder opens in your browser with the span, width, levels and post height filled in - choose the truss type, panels, height, chord pieces, deck, plan bays, bracing, stiffeners, railing and member types, then save the design. Build Bridge models it; Update Bridges re-aligns it when the posts move.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.BridgeBuilderCommand",
+          "source": "pyMEP.tab/14_Bridges.panel/01_BridgeBuilder.pushbutton",
+          "icon": "icons/Bridges/BridgeBuilder.png",
+          "icon_dark": "icons/Bridges/BridgeBuilder.dark.png",
+          "bundle": "01_BridgeBuilder"
+        },
+        {
+          "type": "pushbutton",
+          "name": "BuildBridge",
+          "title": "Build\nBridge",
+          "tooltip": "Model the bridge a saved Bridge Builder design describes: reads the newest bridge_*.json in Downloads (or lets you pick one), reads the four posts again, and places the sloped deck floor inside them, the two trusses on the post faces, the cross beams and bracing with their tops on the floor underside, the deck stiffeners hosted on the floor and the railings along the deck edges, in one undo step. Everything is tracked by bridge name for Update Bridges; building a name again replaces it.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.BuildBridgeCommand",
+          "source": "pyMEP.tab/14_Bridges.panel/02_BuildBridge.pushbutton",
+          "icon": "icons/Bridges/BuildBridge.png",
+          "icon_dark": "icons/Bridges/BuildBridge.dark.png",
+          "bundle": "02_BuildBridge"
+        },
+        {
+          "type": "pushbutton",
+          "name": "UpdateBridges",
+          "title": "Update\nBridges",
+          "tooltip": "Re-align built bridges to where their posts are now: reads each tracked bridge's four posts again, moves the trusses, cross beams and bracing onto their new lines (keeping the element ids) and moves the deck with its stiffeners and railings - or rebuilds the deck, stiffeners and railings when the span, width, height or fall changed. One undo step per bridge.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.UpdateBridgesCommand",
+          "source": "pyMEP.tab/14_Bridges.panel/03_UpdateBridges.pushbutton",
+          "icon": "icons/Bridges/UpdateBridges.png",
+          "icon_dark": "icons/Bridges/UpdateBridges.dark.png",
+          "bundle": "03_UpdateBridges"
+        },
+        {
+          "type": "pushbutton",
+          "name": "DeleteBridges",
+          "title": "Delete\nBridges",
+          "tooltip": "Delete built bridges, or stop tracking them: tick bridges in the list (each with the state of its posts and elements) and either delete them - the trusses, cross beams, bracing, deck, stiffeners and railings still marked with the bridge's name, never its posts; one undo step per bridge - or forget them, leaving the elements in the model untracked. Either way the bridge's posts are free for a new bridge.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.DeleteBridgesCommand",
+          "source": "pyMEP.tab/14_Bridges.panel/04_DeleteBridges.pushbutton",
+          "icon": "icons/Bridges/DeleteBridges.png",
+          "icon_dark": "icons/Bridges/DeleteBridges.dark.png",
+          "bundle": "04_DeleteBridges"
+        }
+      ]
+    },
+    {
+      "key": "CADCoordination",
+      "source": "15_CADCoordination.panel",
+      "title": "CAD Coordination",
+      "items": [
+        {
+          "type": "pushbutton",
+          "name": "CopyCADLines",
+          "title": "Copy CAD\nLines",
+          "tooltip": "Copy the lines of a linked or imported CAD into Revit: pick the CAD (or have it selected), tick the layers to copy, choose the line style, and make them as detail lines in the active plan or drafting view or as model lines on a level. Arcs and circles stay arcs; splines and polylines come through as they are when drawn flat, else as straight segments. One undo step; the new lines are left selected and the output lists them by layer.",
+          "author": "Glent Group",
+          "class": "DCForge.Commands.CopyCADLinesCommand",
+          "source": "pyMEP.tab/15_CADCoordination.panel/01_CopyCADLines.pushbutton",
+          "icon": "icons/CADCoordination/CopyCADLines.png",
+          "icon_dark": "icons/CADCoordination/CopyCADLines.dark.png",
+          "bundle": "01_CopyCADLines"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.addin.template text eol=crlf

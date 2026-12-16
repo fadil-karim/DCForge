@@ -1,0 +1,624 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using DCForge.Core;
+
+#pragma warning disable SYSLIB0014 // WebClient / ServicePointManager: fine for a handful of small requests
+
+namespace DCForge.Lib
+{
+    /// <summary>
+    /// GitHub download + deploy engine for the self-updater (port of
+    /// lib/pymep_update.py, adapted to a compiled add-in).
+    ///
+    /// Used by Install Update (latest version) and Settings > Updates >
+    /// Downgrade / reinstall a version (any released version).
+    ///
+    /// What is installed is the BUILD the release workflow attaches to every
+    /// release - one zip (DCForge.zip) holding version.txt, content\ and
+    /// bin\R&lt;year&gt;\DCForge.&lt;version&gt;.dll for every supported Revit.
+    /// Deploys never touch the running copy:
+    ///
+    ///   1. the zip is extracted into a NEW folder next to the live one
+    ///      (%APPDATA%\DCForge\versions\&lt;tag&gt;) and sanity-checked;
+    ///   2. the Revit manifests (DCForge.addin) are re-pointed at the new
+    ///      build - Revit loads it on its next start, and Install Update
+    ///      switches the running ribbon over straight away when it can;
+    ///   3. on success the downloaded zip is DELETED; the previous version's
+    ///      folder is removed the next time Revit starts (its DLL is locked
+    ///      until then). On ANY failure nothing is changed.
+    /// </summary>
+    public static class Updater
+    {
+        /// <summary>Name of the release asset, and of the copy staged in Downloads.</summary>
+        public const string PackageName = "DCForge.zip";
+        public const string AddinFileName = "DCForge.addin";
+        /// <summary>The manifest template shipped in content\ ("{assembly}" = the DLL path).</summary>
+        public const string AddinTemplateName = "DCForge.addin.template";
+        public const string UserAgent = "DCForge-updater";
+
+        static Updater()
+        {
+            // GitHub requires TLS 1.2+; older .NET runtimes don't enable it by default.
+            try { ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol | SecurityProtocolType.Tls12; }
+            catch (Exception) { }
+        }
+
+        private static void Say(Action<string> log, string m)
+        {
+            if (log != null) log(m);
+        }
+
+        // -----------------------------------------------------------------
+        // where things live
+        // -----------------------------------------------------------------
+
+        private static string _versionsDir;
+        private static string _addinsRoot;
+
+        /// <summary>%APPDATA%\DCForge\versions - one folder per installed version.</summary>
+        public static string VersionsDir
+        {
+            get { return _versionsDir ?? Path.Combine(Config.AppData, Brand.InstallFolderName, "versions"); }
+            set { _versionsDir = value; }
+        }
+
+        /// <summary>%APPDATA%\Autodesk\Revit\Addins - one sub-folder per Revit year.</summary>
+        public static string AddinsRoot
+        {
+            get { return _addinsRoot ?? Path.Combine(Config.AppData, "Autodesk", "Revit", "Addins"); }
+            set { _addinsRoot = value; }
+        }
+
+        // -----------------------------------------------------------------
+        // GitHub API
+        // -----------------------------------------------------------------
+
+        /// <summary>A WebClient with the headers GitHub wants (fresh per request).</summary>
+        private static WebClient Client(string token, string accept = null)
+        {
+            var wc = new WebClient();
+            wc.Encoding = Encoding.UTF8;
+            wc.Headers.Add("User-Agent", UserAgent);
+            if (!string.IsNullOrEmpty(accept)) wc.Headers.Add("Accept", accept);
+            if (!string.IsNullOrEmpty(token)) wc.Headers.Add("Authorization", "token " + token);
+            return wc;
+        }
+
+        private static object ApiJson(string repo, string path, string token)
+        {
+            string url = Py.Fmt("https://api.github.com/repos/{}/{}", repo, path).TrimEnd('/');
+            using (WebClient wc = Client(token, "application/vnd.github+json"))
+                return Json.Parse(wc.DownloadString(url));
+        }
+
+        /// <summary>
+        /// The new 'owner/repo' when GitHub reports the repository under a
+        /// different full_name than the one asked for (a rename or transfer -
+        /// GitHub redirects the old address and answers with the new one),
+        /// else null. Pure - unit-tested.
+        /// </summary>
+        public static string MovedTo(string repo, string fullName)
+        {
+            if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(repo)) return null;
+            fullName = fullName.Trim();
+            return fullName.ToLowerInvariant() != repo.Trim().ToLowerInvariant() ? fullName : null;
+        }
+
+        /// <summary>
+        /// The repository's current address on GitHub: a renamed or
+        /// transferred repo is followed to its new 'owner/repo' so every later
+        /// call goes straight there. The given address when GitHub cannot be
+        /// asked (offline, proxy) - the downloads still follow the redirects
+        /// themselves.
+        /// </summary>
+        public static string ResolveRepo(string repo = null, string token = null, Action<string> log = null)
+        {
+            repo = string.IsNullOrEmpty(repo) ? Config.GetGitHubRepo() : repo;
+            token = token ?? Config.GetGitHubToken();
+            try
+            {
+                JObj info = ApiJson(repo, "", token) as JObj ?? new JObj();
+                string moved = MovedTo(repo, info.GetStr("full_name"));
+                if (moved != null)
+                {
+                    Say(log, Py.Fmt("GitHub has moved **{}** to **{}** - using the new address.", repo, moved));
+                    return moved;
+                }
+            }
+            catch (Exception) { }
+            return repo;
+        }
+
+        private static readonly Regex VersionRe = new Regex(@"^[vV]?(\d+(?:\.\d+)*)$", RegexOptions.CultureInvariant);
+
+        /// <summary>'v1.10.2' -> [1, 10, 2], or null when the tag isn't version-like.</summary>
+        public static int[] VersionKey(string name)
+        {
+            Match m = VersionRe.Match((name ?? "").Trim());
+            if (!m.Success) return null;
+            try { return m.Groups[1].Value.Split('.').Select(p => int.Parse(p, Py.Inv)).ToArray(); }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Tuple order of two version keys: [1, 2] &lt; [1, 2, 0] &lt; [1, 10].</summary>
+        public static int CompareKeys(int[] a, int[] b)
+        {
+            int n = Math.Min(a.Length, b.Length);
+            for (int i = 0; i < n; i++)
+                if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
+            return a.Length.CompareTo(b.Length);
+        }
+
+        /// <summary>Download URL of a released version's build (no API access needed for a public repo).</summary>
+        public static string ZipUrlFor(string repo, string tag)
+        {
+            return Py.Fmt("https://github.com/{}/releases/download/{}/{}", repo, tag, PackageName);
+        }
+
+        /// <summary>Download URL of the newest release's build.</summary>
+        public static string LatestZipUrl(string repo)
+        {
+            return Py.Fmt("https://github.com/{}/releases/latest/download/{}", repo, PackageName);
+        }
+
+        private static readonly Regex RefTagRe = new Regex(@"refs/tags/([^\s\x00]+)", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// Tag names out of a git smart-HTTP refs advertisement (the
+        /// info/refs?service=git-upload-pack payload): every refs/tags/&lt;name&gt;
+        /// with the peeled ^{} suffix dropped. Pure text-in, names-out -
+        /// unit-tested.
+        /// </summary>
+        public static List<string> ParseRefTags(string text)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Match m in RefTagRe.Matches(text ?? ""))
+            {
+                string n = m.Groups[1].Value;
+                if (n.EndsWith("^{}", StringComparison.Ordinal)) n = n.Substring(0, n.Length - 3);
+                names.Add(n);
+            }
+            return names.OrderBy(n => n, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>
+        /// The repo's tags WITHOUT the GitHub API: git's own refs
+        /// advertisement on github.com. Works for public repos through
+        /// proxies that block api.github.com, and has no API rate limit.
+        /// </summary>
+        private static List<string> TagsViaGitHttp(string repo)
+        {
+            string url = Py.Fmt("https://github.com/{}.git/info/refs?service=git-upload-pack", repo);
+            using (WebClient wc = Client(null))
+                return ParseRefTags(wc.DownloadString(url));
+        }
+
+        /// <summary>
+        /// Download URLs to try IN ORDER: the given one first, then the
+        /// release-download address that needs no API access at all (public
+        /// repos) - a version-like label maps to its own release, anything
+        /// else to the newest release.
+        /// </summary>
+        public static List<string> ZipCandidates(string repo, string label, string zipUrl)
+        {
+            var urls = new List<string>();
+            if (!string.IsNullOrEmpty(zipUrl)) urls.Add(zipUrl);
+            string direct = VersionKey(label) != null ? ZipUrlFor(repo, label) : LatestZipUrl(repo);
+            if (!urls.Contains(direct)) urls.Add(direct);
+            return urls;
+        }
+
+        /// <summary>
+        /// Every released version on the repo, newest first. The GitHub API
+        /// is asked first (releases that carry a build, then plain tags);
+        /// when it fails (proxy, rate limit) the tags come from git's own
+        /// refs endpoint instead.
+        /// </summary>
+        public static List<string> ListVersions(string repo = null, string token = null)
+        {
+            repo = string.IsNullOrEmpty(repo) ? Config.GetGitHubRepo() : repo;
+            token = token ?? Config.GetGitHubToken();
+            var named = new List<string>();
+            try
+            {
+                foreach (object r in ApiJson(repo, "releases?per_page=100", token) as JArr ?? new JArr())
+                {
+                    var rel = r as JObj;
+                    if (rel == null) continue;
+                    string tag = rel.GetStr("tag_name");
+                    bool hasBuild = (rel.GetArr("assets") ?? new JArr())
+                        .OfType<JObj>().Any(a => a.GetStr("name") == PackageName);
+                    if (!string.IsNullOrEmpty(tag) && hasBuild) named.Add(tag);
+                }
+            }
+            catch (Exception) { named = new List<string>(); }
+            if (named.Count == 0)
+            {
+                try
+                {
+                    foreach (object t in ApiJson(repo, "tags?per_page=100", token) as JArr ?? new JArr())
+                    {
+                        var tag = t as JObj;
+                        string name = tag != null ? tag.GetStr("name") : null;
+                        if (!string.IsNullOrEmpty(name)) named.Add(name);
+                    }
+                }
+                catch (Exception) { named = new List<string>(); }
+            }
+            if (named.Count == 0)
+            {
+                try { named = TagsViaGitHttp(repo); }
+                catch (Exception) { named = new List<string>(); }
+            }
+            return SortVersions(named);
+        }
+
+        /// <summary>The version-like names of a list, newest first. Pure - unit-tested.</summary>
+        public static List<string> SortVersions(IEnumerable<string> names)
+        {
+            return names.Where(n => VersionKey(n) != null)
+                        .Distinct()
+                        .OrderByDescending(n => VersionKey(n), Comparer<int[]>.Create(CompareKeys))
+                        .ToList();
+        }
+
+        /// <summary>
+        /// -> (label, zip_url): the latest release, else the newest
+        /// version-like tag, else "whatever GitHub calls the latest release".
+        /// </summary>
+        public static (string label, string zipUrl) ResolveLatest(string repo = null, string token = null)
+        {
+            repo = string.IsNullOrEmpty(repo) ? Config.GetGitHubRepo() : repo;
+            token = token ?? Config.GetGitHubToken();
+            try
+            {
+                var rel = ApiJson(repo, "releases/latest", token) as JObj;
+                string tag = rel != null ? rel.GetStr("tag_name") : null;
+                if (!string.IsNullOrEmpty(tag)) return (tag, ZipUrlFor(repo, tag));
+            }
+            catch (Exception) { }
+            try
+            {
+                List<string> versions = ListVersions(repo, token);
+                if (versions.Count > 0) return (versions[0], ZipUrlFor(repo, versions[0]));
+            }
+            catch (Exception) { }
+            return ("latest release (no releases/tags found)", LatestZipUrl(repo));
+        }
+
+        /// <summary>
+        /// The API address of a release's build - the only route into a
+        /// PRIVATE repository (needs the token). null when it cannot be found.
+        /// </summary>
+        private static string ApiAssetUrl(string repo, string label, string token)
+        {
+            try
+            {
+                string path = VersionKey(label) != null ? "releases/tags/" + label : "releases/latest";
+                var rel = ApiJson(repo, path, token) as JObj;
+                if (rel == null) return null;
+                foreach (JObj asset in (rel.GetArr("assets") ?? new JArr()).OfType<JObj>())
+                    if (asset.GetStr("name") == PackageName) return asset.GetStr("url");
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        // -----------------------------------------------------------------
+        // the package
+        // -----------------------------------------------------------------
+
+        /// <summary>
+        /// What a package zip holds: its version tag ("" without a
+        /// version.txt), the prefix its files sit under ("" or "DCForge/")
+        /// and how many files there are. null when the zip is not a DCForge
+        /// package (no content\ribbon.json or no bin\ folder).
+        /// </summary>
+        public static PackageInfo InspectPackage(string zipPath)
+        {
+            using (ZipArchive zip = ZipFile.OpenRead(zipPath))
+            {
+                List<string> names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToList();
+                string prefix = "";
+                string manifest = names.FirstOrDefault(n => n == "content/ribbon.json")
+                               ?? names.FirstOrDefault(n => n.EndsWith("/content/ribbon.json", StringComparison.Ordinal)
+                                                         && n.Count(ch => ch == '/') == 2);
+                if (manifest == null) return null;
+                prefix = manifest.Substring(0, manifest.Length - "content/ribbon.json".Length);
+                if (!names.Any(n => n.StartsWith(prefix + "bin/", StringComparison.Ordinal))) return null;
+                string version = "";
+                ZipArchiveEntry ver = zip.Entries.FirstOrDefault(e => e.FullName.Replace('\\', '/') == prefix + "version.txt");
+                if (ver != null)
+                    using (var reader = new StreamReader(ver.Open(), Encoding.UTF8))
+                        version = reader.ReadToEnd().Trim();
+                return new PackageInfo
+                {
+                    Version = version,
+                    Prefix = prefix,
+                    FileCount = zip.Entries.Count(e => !e.FullName.EndsWith("/", StringComparison.Ordinal)),
+                };
+            }
+        }
+
+        public sealed class PackageInfo
+        {
+            public string Version = "";
+            public string Prefix = "";
+            public int FileCount;
+        }
+
+        // -----------------------------------------------------------------
+        // download + deploy
+        // -----------------------------------------------------------------
+
+        /// <summary>
+        /// Download the build for <paramref name="zipUrl"/> into
+        /// Downloads\DCForge.zip (staged write - a failed download never
+        /// leaves a truncated zip). Returns the zip path, or null when the
+        /// download failed (reason logged).
+        /// </summary>
+        public static string DownloadPackageZip(string label, string zipUrl, string repo = null, string token = null,
+                                                string downloads = null, Action<string> log = null)
+        {
+            repo = string.IsNullOrEmpty(repo) ? Config.GetGitHubRepo() : repo;
+            token = token ?? Config.GetGitHubToken();
+            downloads = string.IsNullOrEmpty(downloads) ? Config.GetDownloadsFolder() : downloads;
+            string destZip = Path.Combine(downloads, PackageName);
+            string work = Path.Combine(Path.GetTempPath(), "dcforge_update_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(work);
+            try
+            {
+                string staged = Path.Combine(work, PackageName);
+                bool got = false;
+
+                // (url, Accept header): with a token the API route goes first - it
+                // is the only one that reaches a private repository
+                var attempts = new List<KeyValuePair<string, string>>();
+                if (!string.IsNullOrEmpty(token))
+                {
+                    string api = ApiAssetUrl(repo, label, token);
+                    if (api != null) attempts.Add(new KeyValuePair<string, string>(api, "application/octet-stream"));
+                }
+                foreach (string url in ZipCandidates(repo, label, zipUrl))
+                    attempts.Add(new KeyValuePair<string, string>(url, null));
+
+                foreach (KeyValuePair<string, string> attempt in attempts)
+                {
+                    Say(log, Py.Fmt("Downloading {} ...", attempt.Key));
+                    try
+                    {
+                        using (WebClient wc = Client(token, attempt.Value))
+                            wc.DownloadFile(attempt.Key, staged);
+                        got = true;
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        Say(log, Py.Fmt("- failed: {}", ex.Message));
+                    }
+                }
+                if (!got)
+                {
+                    Say(log, "Every download URL failed - see the errors above.");
+                    return null;
+                }
+
+                PackageInfo info = null;
+                try { info = InspectPackage(staged); }
+                catch (Exception) { info = null; }
+                if (info == null)
+                {
+                    Say(log, Py.Fmt("The downloaded zip is not a {} build - check the '{}' setting (currently '{}').",
+                                    Brand.Name, Config.GITHUB_REPO_KEY, repo));
+                    return null;
+                }
+
+                if (File.Exists(destZip)) File.Delete(destZip);
+                File.Move(staged, destZip);
+                Say(log, Py.Fmt("Downloaded {} - **{}** files.", label, info.FileCount));
+                return destZip;
+            }
+            finally
+            {
+                try { Directory.Delete(work, true); } catch (Exception) { }
+            }
+        }
+
+        public sealed class DeployResult
+        {
+            /// <summary>The newly installed version tag ("" when the zip has no version.txt).</summary>
+            public string Version = "";
+            /// <summary>The folder the new version was extracted into.</summary>
+            public string Root = "";
+            /// <summary>Revit years whose manifest now points at the new build.</summary>
+            public List<string> Years = new List<string>();
+        }
+
+        /// <summary>The add-in DLL of an installed version for one Revit year, or null.</summary>
+        public static string FindAssembly(string root, string year)
+        {
+            string dir = Path.Combine(root, "bin", "R" + year);
+            if (!Directory.Exists(dir)) return null;
+            return Directory.GetFiles(dir, Brand.Name + ".*.dll").OrderBy(p => p, StringComparer.OrdinalIgnoreCase).LastOrDefault();
+        }
+
+        /// <summary>The text of a Revit manifest pointing at <paramref name="assemblyPath"/>.</summary>
+        public static string AddinText(string template, string assemblyPath)
+        {
+            return template.Replace("{assembly}", WebUtility.HtmlEncode(assemblyPath));
+        }
+
+        /// <summary>The assembly path a Revit manifest points at, or null.</summary>
+        public static string AddinAssembly(string addinText)
+        {
+            Match m = Regex.Match(addinText ?? "", @"<Assembly>\s*(.*?)\s*</Assembly>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            return m.Success ? WebUtility.HtmlDecode(m.Groups[1].Value) : null;
+        }
+
+        /// <summary>Revit year folders that already carry a DCForge manifest.</summary>
+        public static List<string> InstalledYears()
+        {
+            var years = new List<string>();
+            try
+            {
+                if (!Directory.Exists(AddinsRoot)) return years;
+                foreach (string dir in Directory.GetDirectories(AddinsRoot))
+                    if (File.Exists(Path.Combine(dir, AddinFileName))) years.Add(Path.GetFileName(dir));
+            }
+            catch (Exception) { }
+            years.Sort(StringComparer.Ordinal);
+            return years;
+        }
+
+        /// <summary>
+        /// Deploy <paramref name="zipPath"/> next to the live install and point
+        /// Revit at it. Raises RuntimeError on any failure - with NOTHING
+        /// changed (the new folder is removed again and every manifest put
+        /// back).
+        /// </summary>
+        public static DeployResult DeployZip(string zipPath, Action<string> log = null)
+        {
+            string versions = VersionsDir;
+            string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss", Py.Inv);
+            string tempDir = Path.Combine(versions, ".__extract_" + ts);
+            string target = null;
+            var written = new List<KeyValuePair<string, string>>();   // (manifest path, previous text or null)
+            try
+            {
+                Directory.CreateDirectory(versions);
+                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+                Directory.CreateDirectory(tempDir);
+                ZipFile.ExtractToDirectory(zipPath, tempDir);
+
+                // single-top-folder and loose-file zip layouts both handled
+                string root = tempDir;
+                string[] entries = Directory.GetFileSystemEntries(tempDir);
+                if (entries.Length == 1 && Directory.Exists(entries[0])) root = entries[0];
+
+                if (!File.Exists(Path.Combine(root, "content", "ribbon.json")) || !Directory.Exists(Path.Combine(root, "bin")))
+                    throw new RuntimeError(Py.Fmt("the extracted zip has no content\\ribbon.json or no bin folder - not a {} build?", Brand.Name));
+
+                string version = "";
+                try { version = File.ReadAllText(Path.Combine(root, "version.txt")).Trim(); }
+                catch (Exception) { version = ""; }
+
+                // a folder of its own: the running copy is never touched (its
+                // DLL is locked by Revit), so reinstalling the SAME version
+                // lands beside it
+                string name = Config.SafeFolderName(version.Length > 0 ? version : "unversioned");
+                target = Path.Combine(versions, name);
+                if (Directory.Exists(target)) target = Path.Combine(versions, name + "_" + ts);
+                Directory.Move(root, target);
+                if (Directory.Exists(tempDir))
+                    try { Directory.Delete(tempDir, true); } catch (Exception) { }
+                Say(log, Py.Fmt("Extracted -> {}", target));
+
+                // re-point every Revit that already loads the add-in
+                string template = PyFile.ReadRaw(Path.Combine(target, "content", AddinTemplateName));
+                var result = new DeployResult { Version = version, Root = target };
+                foreach (string year in InstalledYears())
+                {
+                    string dll = FindAssembly(target, year);
+                    string manifest = Path.Combine(AddinsRoot, year, AddinFileName);
+                    if (dll == null)
+                    {
+                        Say(log, Py.Fmt("Revit {}: this build has no add-in for it - left as it is.", year));
+                        continue;
+                    }
+                    string before = null;
+                    try { before = PyFile.ReadRaw(manifest); } catch (Exception) { before = null; }
+                    written.Add(new KeyValuePair<string, string>(manifest, before));
+                    File.WriteAllText(manifest, AddinText(template, dll), new UTF8Encoding(false));
+                    result.Years.Add(year);
+                }
+                if (result.Years.Count > 0)
+                    Say(log, Py.Fmt("Revit {} now load{} the new build.", string.Join(", ", result.Years), result.Years.Count == 1 ? "s" : ""));
+                else
+                    Say(log, "No Revit manifest (DCForge.addin) was found to update - run the installer once to register the add-in.");
+
+                // Success: the zip is no longer needed - any version can be
+                // reinstalled from GitHub via Downgrade / reinstall.
+                try { File.Delete(zipPath); } catch (Exception) { }
+                return result;
+            }
+            catch (Exception ex)
+            {
+                string outcome = "Nothing was changed.";
+                try
+                {
+                    foreach (KeyValuePair<string, string> w in written)
+                    {
+                        if (w.Value == null) { if (File.Exists(w.Key)) File.Delete(w.Key); }
+                        else File.WriteAllText(w.Key, w.Value, new UTF8Encoding(false));
+                    }
+                    if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+                    if (target != null && Directory.Exists(target)) Directory.Delete(target, true);
+                }
+                catch (Exception ex2)
+                {
+                    outcome = Py.Fmt("Cleaning up ALSO failed ({}) - remove this folder manually:\n{}", ex2.Message, target ?? tempDir);
+                }
+                throw new RuntimeError(Py.Fmt("Install failed:\n\n{}\n\n{}", ex.Message, outcome), ex);
+            }
+        }
+
+        /// <summary>
+        /// Remove the version folders nothing uses any more: everything in
+        /// the versions folder except the running one and whatever a Revit
+        /// manifest still points at. A folder another Revit session is
+        /// running from is locked and simply stays. Never raises; returns
+        /// the number of folders removed.
+        /// </summary>
+        public static int CleanOldVersions(string runningRoot)
+        {
+            int removed = 0;
+            try
+            {
+                string versions = VersionsDir;
+                if (!Directory.Exists(versions)) return 0;
+                Func<string, string> norm = p => Path.GetFullPath(p).TrimEnd('\\', '/').ToLowerInvariant();
+                var keep = new HashSet<string>();
+                if (!string.IsNullOrEmpty(runningRoot)) keep.Add(norm(runningRoot));
+                foreach (string year in InstalledYears())
+                {
+                    try
+                    {
+                        string dll = AddinAssembly(PyFile.ReadRaw(Path.Combine(AddinsRoot, year, AddinFileName)));
+                        // <root>\bin\R<year>\DCForge.x.dll
+                        if (!string.IsNullOrEmpty(dll)) keep.Add(norm(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(dll)))));
+                    }
+                    catch (Exception) { }
+                }
+                // only clean when the running copy really lives in the versions folder
+                if (string.IsNullOrEmpty(runningRoot) || norm(Path.GetDirectoryName(Path.GetFullPath(runningRoot))) != norm(versions)) return 0;
+
+                foreach (string dir in Directory.GetDirectories(versions))
+                {
+                    if (keep.Contains(norm(dir))) continue;
+                    try
+                    {
+                        // the rename is atomic and refused while any file inside
+                        // is in use - so a version another Revit runs is never
+                        // half-deleted
+                        string name = Path.GetFileName(dir);
+                        string doomed = name.StartsWith(".__", StringComparison.Ordinal)
+                            ? dir
+                            : Path.Combine(versions, ".__old_" + name + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", Py.Inv));
+                        if (doomed != dir) Directory.Move(dir, doomed);
+                        Directory.Delete(doomed, true);
+                        removed++;
+                    }
+                    catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+            return removed;
+        }
+    }
+}

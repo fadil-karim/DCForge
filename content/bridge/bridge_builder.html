@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bridge Builder</title>
+<style>
+:root{--ink:#222;--muted:#666;--line:#ddd;--pane:#f4f4f4;--acc:#f2a900;--steel:#3a4a5c;--deck:#c9b89a;--brace:#8a9bb0;--post:#7a7a7a;--stiff:#b36b00;--rail:#2e7d32;--dim:#0b57d0;--sel:#e0003c}
+*{box-sizing:border-box}
+body{font-family:Segoe UI,Arial,sans-serif;font-size:13px;color:var(--ink);margin:0;background:#fff;height:100vh;display:flex;flex-direction:column}
+header{background:var(--pane);padding:8px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 0}
+header input[type=text]{height:26px;border:1px solid #bbb;border-radius:3px;padding:0 8px;font:inherit;width:180px}
+header select{height:26px;border:1px solid #bbb;border-radius:3px;font:inherit;max-width:260px}
+button{border:1px solid #999;background:#fff;border-radius:3px;padding:4px 11px;font:inherit;cursor:pointer}
+button.primary{background:var(--acc);border-color:#c98b00;font-weight:600}
+button:hover{background:#f0f0f0} button.primary:hover{background:#ffb81c}
+button:disabled{opacity:.45;cursor:default;background:#fff}
+.status{color:#2e7d32;font-size:12px;margin-left:auto}
+.warn{color:#b00020;font-size:12px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(520px,3fr) minmax(380px,2fr);grid-template-rows:auto 1fr;gap:10px;padding:10px 16px 16px 16px;overflow:auto}
+.tiles{grid-column:1/3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tiles div{border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:#fff;font-size:12px}
+.tiles b{font-size:14px;margin-right:4px}
+.views{display:flex;flex-direction:column;gap:8px;min-height:0}
+.panel{position:relative;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;flex-direction:column;min-height:0}
+.panel h2{font-size:12.5px;margin:0;padding:6px 10px;border-bottom:1px solid #eee;color:#333;display:flex;gap:10px;align-items:center}
+.panel h2 .legend{color:var(--muted);font-weight:400;font-size:11px}
+.panel h2 button.tog{padding:2px 8px;font-size:11px}
+.panel h2 button.tog.on{background:var(--acc);border-color:#c98b00;font-weight:600}
+.panel h2 .legend span{display:inline-block;width:12px;height:3px;margin:0 4px 2px 8px;vertical-align:middle}
+.panel svg{flex:1;width:100%;height:100%;display:block;background:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#p-elev{flex:1.6} #p-plan{flex:1} #p-sect{flex:1.1}
+.v3{min-height:0;display:flex;flex-direction:column}
+.v3 svg{background:#fbfbfd;cursor:grab}
+text.dim,text.lbl{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+text.dim{fill:var(--dim);font-weight:600;cursor:pointer}
+text.dim:hover{text-decoration:underline}
+text.dimv{fill:var(--dim);font-weight:600;cursor:pointer}
+text.lbl{fill:#555}
+.hit{cursor:pointer}
+.hit:hover{filter:drop-shadow(0 0 2px var(--sel))}
+.sel{stroke:var(--sel)!important}
+#edit{position:absolute;display:none;z-index:40;height:24px;width:92px;border:2px solid var(--dim);border-radius:3px;padding:0 6px;font:inherit;font-weight:600;background:#fff}
+#pop{position:absolute;display:none;z-index:50;background:#fff;border:1px solid #999;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;min-width:220px;font-size:12.5px}
+#pop h3{font-size:12.5px;margin:0 0 6px 0}
+#pop label{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;margin:4px 0}
+#pop select,#pop input{height:24px;border:1px solid #bbb;border-radius:3px;font:inherit;width:100%;padding:0 6px}
+#pop .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#pop .row button{padding:3px 8px;font-size:12px}
+#pop .row button.on{background:var(--acc);border-color:#c98b00;font-weight:600}
+#pop .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:14px;padding:0 4px}
+#pop .fam{min-width:480px;max-width:720px}
+#pop .fam .cur{font-weight:600;margin:0 0 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop .fam input,#pop .fam select{width:100%;display:block;margin:0 0 6px 0;font:inherit;border:1px solid #bbb;border-radius:3px}
+#pop .fam input{height:26px;padding:0 6px}
+#pop .fam select{height:auto;padding:2px}
+#pop .fam label{grid-template-columns:1fr 130px}
+#radial{position:absolute;display:none;z-index:60;width:0;height:0}
+#radial .ring{position:absolute;border-radius:50%;background:rgba(58,74,92,.04);border:1px dashed rgba(58,74,92,.4);pointer-events:none}
+#radial .ritem{position:absolute;transform:translate(-50%,-50%);width:76px;height:44px;border:1px solid #777;border-radius:6px;background:#fff;font-size:11px;line-height:1.1;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#radial .ritem:hover{background:var(--acc);border-color:#c98b00}
+#radial .rhub{position:absolute;transform:translate(-50%,0);background:rgba(58,74,92,.9);color:#fff;border-radius:12px;padding:2px 8px;font-size:11px;white-space:nowrap;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#radial .rdot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--sel);transform:translate(-50%,-50%);pointer-events:none}
+.hint{color:var(--muted);font-size:11px;padding:4px 10px}
+@media (max-width:1100px){main{grid-template-columns:1fr;grid-template-rows:auto auto auto}.tiles{grid-column:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bridge Builder</h1>
+  <input type="text" id="name" title="bridge name">
+  <select id="truss" title="truss type"></select>
+  <button id="undo" disabled title="Undo (Ctrl+Z)">&#8630; Undo</button>
+  <button id="redo" disabled title="Redo (Ctrl+Y)">&#8631; Redo</button>
+  <button id="settings">Settings</button>
+  <button class="primary" id="save" title="writes the design file; once you have chosen the file it is overwritten in place on every save">Save design</button>
+  <button id="saveas" title="choose where to save (a new file or another one to overwrite)">Save as...</button>
+  <button id="load">Load...</button>
+  <input type="file" id="file" accept=".json" style="display:none">
+  <button id="reset">Defaults</button>
+  <span class="status" id="status"></span>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="views">
+    <div class="panel" id="p-elev"><h2>Elevation - left truss <span class="legend">click a blue value to change it; click a member for its family; click an end edge for its level</span></h2><svg id="elev" viewBox="0 0 1000 390" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="panel" id="p-plan"><h2>Plan from below <span class="legend"><span style="background:var(--steel)"></span>cross beams and beams between <span style="background:var(--brace)"></span>bracing <span style="background:var(--stiff)"></span>stiffeners <span style="background:var(--rail)"></span>railings</span><button id="mirSpan" class="tog" style="margin-left:auto" title="mirror the plan bracing end for end (about mid-span)">Mirror bracing &#8596; along</button><button id="mirAcross" class="tog" title="mirror the plan bracing side for side (about the centreline)">Mirror bracing &#8597; across</button></h2><svg id="plan" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="panel" id="p-sect"><h2>Section <span class="legend">deck, chords, cross beam, posts</span></h2><svg id="sect" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </div>
+  <div class="panel v3" id="p-3d"><h2>3D <span class="legend">drag orbits, right-drag pans, wheel zooms, right-click a member for its family</span><button id="fit3d" style="margin-left:auto;padding:2px 8px;font-size:11px">Fit</button><button id="iso3d" style="padding:2px 8px;font-size:11px">Iso</button><button id="under3d" style="padding:2px 8px;font-size:11px">Under</button></h2><svg id="v3"></svg><div class="hint" id="info3d">Hover a member to see what it is.</div></div>
+</main>
+<input id="edit" type="text">
+<div id="pop"></div>
+<div id="radial"></div>
+<script>
+var DATA = /*__BRIDGE_DATA__*/null;
+var DEFAULTS = {truss:"warren",panel_mode:"length",brace_angle_deg:55,panel_length_m:2.5,panels:9,height_m:null,level_start_m:null,level_end_m:null,
+  truss_plane:"centre",bottom_chord_offset_m:null,bottom_chord_cutback_m:0.01,top_chord_cutback_m:0.01,top_chord_end:"face",bottom_chord_end:"face",crossbeam_depth_m:0,top_chord_split_m:0,bottom_chord_split_m:0,top_chord_pieces:[],bottom_chord_pieces:[],chord_extension_m:null,brace_end_offset_m:0.15,end_posts:false,
+  deck_top_offset_m:0,deck_end_m:null,deck_clearance_m:0.01,floor_thickness_m:0.006,bottom_chord_depth_m:0,plan_bays:null,bracing:"zigzag",brace_bays:2,split_x:true,brace_mirror_span:false,brace_mirror_across:false,stringers_across:0,
+  stiffener_mode:"spacing",stiffener_spacing_m:0.5,stiffeners_across:1,stiffener_gap_m:0.1,railing_inset_m:0.1,railing_width_m:null,types:{},level:null};
+var TRUSSES = [["warren","Warren - top nodes at mid-panel (as the drawing)"],["warren_verticals","Warren with verticals"],
+  ["pratt","Pratt"],["howe","Howe"],["x","X braced"],["vierendeel","Vierendeel"]];
+var PLANES = [["outside","outside faces"],["centre","centrelines"],["inside","inside faces"]];
+var ROLES = {top_chord:"Top chord",bottom_chord:"Bottom chord",end_post:"End post",vertical:"Vertical",diagonal:"Diagonal",crossbeam:"Cross beam",end_crossbeam:"End cross beam",bracing:"Plan bracing",stringer:"Beam between cross beams",stiffener:"Deck stiffener",railing:"Railing",deck:"Deck",post:"Post"};
+var FRAMING = ["top_chord","bottom_chord","end_post","vertical","diagonal","crossbeam","bracing","stringer"];
+var $ = function(id){ return document.getElementById(id); };
+var SHARED = (DATA && DATA.shared_elev_m) || 0;      // internal z + SHARED = survey level
+
+// ---- the frame from the posts (same maths as lib/pymep_bridge.py) ----
+var F = (DATA && DATA.frame) ? DATA.frame : {span:22.5, tL:1.5, tR:-1.5, post_size:0.2, post_height:1.8, z0:0, z1:0, gradient:0, origin:[0,0]};
+function effFrame(d){
+  // a typed level is the floor top at that end of the deck (its end edge), carried back to the post centreline along the slope
+  var f = {}; for (var k in F) f[k] = F[k];
+  var half = F.post_size / 2, ext = (d.deck_end_m === null || d.deck_end_m === undefined) ? half : d.deck_end_m, d0 = -ext, d1 = F.span + ext, top = d.deck_top_offset_m || 0, g;
+  var t0 = (d.level_start_m === null || d.level_start_m === undefined) ? null : d.level_start_m - SHARED - top;
+  var t1 = (d.level_end_m === null || d.level_end_m === undefined) ? null : d.level_end_m - SHARED - top;
+  if (t0 !== null && t1 !== null){ g = (t1 - t0) / (d1 - d0); f.z0 = t0 - g * d0; f.z1 = f.z0 + g * F.span; }
+  else if (t0 !== null){ g = (f.z1 - t0) / (F.span - d0); f.z0 = t0 - g * d0; }
+  else if (t1 !== null){ g = (t1 - f.z0) / d1; f.z1 = f.z0 + g * F.span; }
+  f.gradient = F.span ? (f.z1 - f.z0) / F.span : 0; return f;
+}
+function planes(d){ return [F.tL, F.tR]; }   // the side frames are always on the posts' centre points
+function heightOf(d){ return (d.height_m !== null && d.height_m !== undefined) ? chordLevel(d) + d.height_m : F.post_height; }   // zt: a typed height is the truss height from the bottom chord
+function trussHeight(d){ return heightOf(d) - chordLevel(d); }
+function layout(d){
+  var half = F.post_size / 2, ext = (d.chord_extension_m === null) ? -half : d.chord_extension_m;
+  var s0 = -ext, s1 = F.span + ext, total = s1 - s0;
+  // the side frames' nodes run post centreline to post centreline: the end nodes are where the chords
+  // meet the posts, so the end panels match the rest (the end clearance cuts the end diagonals back instead)
+  var r0 = 0, r1 = F.span, run = r1 - r0;
+  var n;
+  if (d.panel_mode === "count") n = Math.max(1, d.panels);
+  else if (d.panel_mode === "angle"){ var rise = heightOf(d) - chordLevel(d), horiz = rise / Math.tan(d.brace_angle_deg * Math.PI / 180), target = (d.truss === "warren" || d.truss === "warren_verticals") ? 2 * horiz : horiz; n = target > 1e-6 ? Math.max(1, Math.round(run / target)) : 1; }
+  else n = Math.max(1, Math.round(run / d.panel_length_m));
+  var L = run / n, pts = []; for (var i = 0; i <= n; i++) pts.push(r0 + L * i);
+  var d0 = r0, d1 = r1;   // the cross beams land on the side frames' nodes
+  var bays = d.plan_bays ? Math.max(1, d.plan_bays) : n, B = (d1 - d0) / bays, st = []; for (var j = 0; j <= bays; j++) st.push(d0 + B * j);
+  return {s0:s0, s1:s1, n:n, L:L, total:total, run:run, r0:r0, r1:r1, points:pts, d0:d0, d1:d1, bays:bays, B:B, stations:st};
+}
+function pieces(s0, s1, maxLen){ var total = s1 - s0; if (maxLen <= 1e-6 || total <= maxLen + 1e-6) return [[s0, s1]]; var n = Math.ceil(total / maxLen - 1e-9), L = total / n, out = []; for (var k = 0; k < n; k++) out.push([s0 + L * k, s0 + L * (k + 1)]); return out; }
+function braceAngle(d){
+  // the side diagonals' angle to the horizontal as laid out (degrees)
+  if (d.truss === "vierendeel") return 0;
+  var lay = layout(d), rise = heightOf(d) - chordLevel(d), run = (d.truss === "warren" || d.truss === "warren_verticals") ? lay.L / 2 : lay.L;
+  return run <= 1e-6 ? 90 : Math.atan2(rise, run) * 180 / Math.PI;
+}
+var CHORD_ENDS = [["face", "post face"], ["centre", "post centre"], ["outer", "far face (end of the post)"]];
+function chordEndName(v){ return (CHORD_ENDS.filter(function(c){ return c[0] === v; })[0] || CHORD_ENDS[0])[1]; }
+function chordExtent(d, role){
+  // a chord's ends at the posts, each chord its own: "face" stops at the inner faces less its cutback,
+  // "centre" runs to the post centrelines, "outer" to the far faces; a typed extension (older designs) sets both
+  var lay = layout(d);
+  var key = role === "bottom_chord" ? "bottom_chord_cutback_m" : (role === "top_chord" ? "top_chord_cutback_m" : null);
+  if (!key) return [lay.s0, lay.s1];
+  var cb = Math.min(d[key] || 0, Math.max(0, lay.total / 2 - 1e-6));
+  if (d.chord_extension_m !== null && d.chord_extension_m !== undefined) return [lay.s0 + cb, lay.s1 - cb];
+  var half = F.post_size / 2, mode = d[role + "_end"] || "face";
+  if (mode === "centre") return [0, F.span];
+  if (mode === "outer") return [-half, F.span + half];
+  return [half + cb, F.span - half - cb];
+}
+function chordEndRing(role, x, y){
+  // where this chord stops at the posts, and its cutback
+  var name = role === "top_chord" ? "Top chord" : "Bottom chord", ck = role + "_cutback_m", items = [];
+  CHORD_ENDS.forEach(function(c){ if (c[0] !== (design[role + "_end"] || "face")) items.push({label:"To the " + c[1], run:function(){ setDesign(role + "_end", c[0]); }}); });
+  items.push({label:"Cutback at the face... (" + mm(design[ck]) + ")", run:function(){ inlineEditAt(x, y, {value:design[ck], unit:"mm", set:function(v){ setDesign(ck, Math.max(0, v)); }}); }});
+  openRadial(x, y, name + " ends - " + chordEndName(design[role + "_end"]), items);
+}
+function pieceSpans(s0, s1, list, maxLen){
+  // typed lengths from the start, the null piece takes the rest (it stretches and shrinks with the chord)
+  if (!list || !list.length) return pieces(s0, s1, maxLen);
+  var total = s1 - s0, fixed = 0; list.forEach(function(v){ if (v !== null) fixed += v; });
+  var rest = total - fixed; if (rest <= 1e-6) throw new Error("the typed chord pieces (" + fmt(fixed, 3) + " m) leave nothing for the variable piece of a " + fmt(total, 3) + " m chord");
+  var out = [], s = s0; list.forEach(function(v){ var L = v === null ? rest : v; out.push([s, s + L]); s += L; }); out[out.length - 1][1] = s1; return out;
+}
+function diagonal(truss, i, n, sa, sb){
+  if (truss === "vierendeel") return [];
+  if (truss === "x") return [[["bottom",sa],["top",sb]],[["top",sa],["bottom",sb]]];
+  var left = (i + 0.5) < n / 2;
+  if (truss === "pratt") return left ? [[["top",sa],["bottom",sb]]] : [[["bottom",sa],["top",sb]]];
+  return left ? [[["bottom",sa],["top",sb]]] : [[["top",sa],["bottom",sb]]];
+}
+function stiffenerTs(d){
+  // lines across the deck, centred on the floor: exactly the spacing apart, as many as fit
+  // in the deck width with at least half a spacing to each edge
+  var ex = deckExtent(d), width = ex.tl - ex.tr, centre = (ex.tl + ex.tr) / 2, out = [];
+  if (d.stiffener_mode === "count"){ var k = Math.max(0, d.stiffeners_across); for (var m = 0; m < k; m++) out.push(ex.tl - width * (m + 1) / (k + 1)); return out; }
+  var sp = d.stiffener_spacing_m; if (sp <= 1e-6) return out;
+  var n = Math.floor(width / sp + 1e-9); if (n < 1) return out;
+  for (var q = 0; q < n; q++) out.push(centre + sp * ((n - 1) / 2 - q));
+  return out;
+}
+function railingTs(d, ex){ if (d.railing_width_m !== null && d.railing_width_m !== undefined && d.railing_width_m > 0) return [d.railing_width_m / 2, -d.railing_width_m / 2]; return [ex.tl - d.railing_inset_m, ex.tr + d.railing_inset_m]; }
+function halfT(){ return (F.post_size_t || F.post_size) / 2; }   // the posts' half size across the bridge
+function deckExtent(d){ var half = F.post_size / 2, ht = halfT(), pl = planes(d), ext = (d.deck_end_m === null || d.deck_end_m === undefined) ? half : d.deck_end_m; var left = Math.min(F.tL - ht, pl[0]), right = Math.max(F.tR + ht, pl[1]); return {d0:-ext, d1:F.span + ext, tr:right + d.deck_clearance_m, tl:left - d.deck_clearance_m}; }
+function members(d){
+  var lay = layout(d), pl = planes(d), tl = pl[0], tr = pl[1], zb = chordLevel(d), zt = heightOf(d), zd = d.deck_top_offset_m, zu = zd - d.floor_thickness_m;
+  var zc = zb - Math.max(0, d.bottom_chord_depth_m || 0) / 2;   // the bottom chords' centre: the plan braces centre on it
+  var pts = lay.points, n = lay.n, out = [], warren = d.truss === "warren" || d.truss === "warren_verticals";
+  // the top nodes sit on the perpendicular to the sloping chords, not plumb above the bottom nodes
+  var gm = effFrame(d).gradient, dtop = -(zt - zb) * gm / (1 + gm * gm);
+  function add(role, side, i, p1, p2, sub){ out.push({key:role + ":" + side + ":" + i + ":" + (sub || 0), role:role, side:side, i:i, p1:p1, p2:p2}); }
+  [["L", tl], ["R", tr]].forEach(function(st){
+    var side = st[0], t = st[1];
+    var tce = chordExtent(d, "top_chord");
+    pieceSpans(tce[0], tce[1], d.top_chord_pieces, d.top_chord_split_m).forEach(function(ab, k){ add("top_chord", side, k, [ab[0],t,zt], [ab[1],t,zt]); });
+    var bce = chordExtent(d, "bottom_chord");
+    pieceSpans(bce[0], bce[1], d.bottom_chord_pieces, d.bottom_chord_split_m).forEach(function(ab, k){ add("bottom_chord", side, k, [ab[0],t,zb], [ab[1],t,zb]); });
+    if (d.end_posts){ add("end_post", side, 0, [lay.s0,t,zb], [lay.s0,t,zt]); add("end_post", side, 1, [lay.s1,t,zb], [lay.s1,t,zt]); }
+    if (warren){
+      for (var i = 0; i < n; i++){ var mid = (pts[i] + pts[i+1]) / 2; add("diagonal", side, i, [pts[i],t,zb], [mid + dtop,t,zt], 0); add("diagonal", side, i, [mid + dtop,t,zt], [pts[i+1],t,zb], 1); }
+      if (d.truss === "warren_verticals"){ for (var i1 = 1; i1 < n; i1++) add("vertical", side, i1, [pts[i1],t,zb], [pts[i1] + dtop,t,zt], 0); for (var i2 = 0; i2 < n; i2++){ var m2 = (pts[i2] + pts[i2+1]) / 2; add("vertical", side, i2, [m2,t,zb], [m2 + dtop,t,zt], 1); } }
+    } else {
+      for (var i3 = 1; i3 < n; i3++) add("vertical", side, i3, [pts[i3],t,zb], [pts[i3] + dtop,t,zt]);
+      // a top node over a panel point moves by dtop, except at the ends: there it is on the (plumb) post centreline
+      var topS = function(s){ return (Math.abs(s - pts[0]) <= 1e-6 || Math.abs(s - pts[n]) <= 1e-6) ? s : s + dtop; };
+      for (var j = 0; j < n; j++) diagonal(d.truss, j, n, pts[j], pts[j+1]).forEach(function(ab, sub){ add("diagonal", side, j, [ab[0][0]==="bottom" ? ab[0][1] : topS(ab[0][1]), t, ab[0][0]==="bottom"?zb:zt], [ab[1][0]==="bottom" ? ab[1][1] : topS(ab[1][1]), t, ab[1][0]==="bottom"?zb:zt], sub); });
+    }
+  });
+  var st = lay.stations;
+  var halfP = F.post_size / 2;
+  st.forEach(function(s, j){ var inPost = Math.abs(s) <= halfP + 1e-6 || Math.abs(s - F.span) <= halfP + 1e-6, ta = inPost ? Math.min(tl, F.tL - halfT()) : tl, tb = inPost ? Math.max(tr, F.tR + halfT()) : tr; add("crossbeam", "C", j, [s,ta,zu], [s,tb,zu]); if (j === 0 || j === st.length - 1) out[out.length - 1].type_role = "end_crossbeam"; });   // the end cross beams take their own type
+  if (d.bracing === "x") for (var j2 = 0; j2 < st.length - 1; j2++){
+    var sa = st[j2], sb = st[j2+1];
+    if (d.split_x){ var sm = (sa+sb)/2, tm = (tl+tr)/2; add("bracing","C",j2,[sa,tl,zc],[sm,tm,zc],0); add("bracing","C",j2,[sm,tm,zc],[sb,tr,zc],1); add("bracing","C",j2,[sa,tr,zc],[sm,tm,zc],2); add("bracing","C",j2,[sm,tm,zc],[sb,tl,zc],3); }
+    else { add("bracing","C",j2,[sa,tl,zc],[sb,tr,zc],0); add("bracing","C",j2,[sa,tr,zc],[sb,tl,zc],1); }
+  }
+  else if (d.bracing === "zigzag"){
+    var bb = Math.max(1, d.brace_bays || 1), jz = 0, kz = 0;
+    while (jz < st.length - 1){
+      var jb = Math.min(jz + bb, st.length - 1), ta = kz % 2 === 0 ? tl : tr, tb = kz % 2 === 0 ? tr : tl;
+      if (jb - jz > 1){ for (var q = jz; q < jb; q++){ var f0 = (st[q] - st[jz]) / (st[jb] - st[jz]), f1 = (st[q+1] - st[jz]) / (st[jb] - st[jz]); add("bracing","C",kz,[st[q], ta + (tb - ta) * f0, zc],[st[q+1], ta + (tb - ta) * f1, zc], q - jz); } }
+      else add("bracing","C",kz,[st[jz],ta,zc],[st[jb],tb,zc],0);
+      jz = jb; kz++;
+    }
+  }
+  if (d.brace_mirror_span || d.brace_mirror_across){
+    // mirror the plan bracing end for end and / or side for side
+    var sSum = st[0] + st[st.length - 1], tSum = tl + tr;
+    var mir = function(p){ return [d.brace_mirror_span ? sSum - p[0] : p[0], d.brace_mirror_across ? tSum - p[1] : p[1], p[2]]; };
+    out.forEach(function(m){ if (m.role === "bracing"){ m.p1 = mir(m.p1); m.p2 = mir(m.p2); } });
+  }
+  postEnds(d, out);
+  var ks = Math.max(0, d.stringers_across || 0);
+  if (ks > 0) for (var j4 = 0; j4 < st.length - 1; j4++) for (var q = 0; q < ks; q++){ var tq = tr + (tl - tr) * (q + 1) / (ks + 1); add("stringer", "C", j4, [st[j4],tq,zu], [st[j4+1],tq,zu], q); }
+  var ex = deckExtent(d), lines = stiffenerTs(d);
+  if (lines.length && d.types.stiffener && d.types.stiffener !== "none") for (var j3 = 0; j3 < st.length - 1; j3++){
+    var a = st[j3] + d.stiffener_gap_m, b = st[j3+1] - d.stiffener_gap_m; if (b - a <= 1e-6) continue;
+    lines.forEach(function(t2, m){ add("stiffener", "C", j3, [a,t2,zu], [b,t2,zu], m); });
+  }
+  if (d.types.railing && d.types.railing !== "none"){ var rp = railingTs(d, ex); add("railing","L",0,[ex.d0,rp[0],zd],[ex.d1,rp[0],zd]); add("railing","R",0,[ex.d0,rp[1],zd],[ex.d1,rp[1],zd]); }
+  return {members:out, layout:lay, planes:pl, deck:ex, zt:zt, zb:zb, zd:zd, zu:zu};
+}
+function postEnds(d, mems){
+  // brace ends on a post (the end diagonals at the post centreline nodes, the plan bracing at the end
+  // cross beams): the line stays on the node, the member stops the end clearance short of the post faces
+  var half = F.post_size / 2, ht = halfT(), clr = Math.max(0, d.brace_end_offset_m || 0);
+  var posts = [[0, F.tL], [0, F.tR], [F.span, F.tL], [F.span, F.tR]];
+  mems.forEach(function(m){
+    if (m.role !== "diagonal" && m.role !== "bracing") return;
+    var cuts = [];
+    [[m.p1, m.p2], [m.p2, m.p1]].forEach(function(pq, e){
+      var p = pq[0], q = pq[1];
+      for (var k = 0; k < posts.length; k++){
+        var c = posts[k];
+        if (Math.abs(p[0] - c[0]) <= half + 1e-6 && Math.abs(p[1] - c[1]) <= ht + 1e-6){
+          var f = 1;
+          [0, 1].forEach(function(ax){ var dd = q[ax] - p[ax]; if (Math.abs(dd) <= 1e-6) return; var r = (ax === 0 ? half : ht) + clr, lim = c[ax] + (dd > 0 ? r : -r); f = Math.min(f, (lim - p[ax]) / dd); });
+          f = Math.max(0, Math.min(f, 0.9)); if (f > 1e-6) cuts.push([e, f]);
+          break;
+        }
+      }
+    });
+    if (cuts.length) m.cuts = cuts;
+  });
+}
+function cutPts(m){
+  // the member as built: its line less its end cuts
+  var a = m.p1, b = m.p2;
+  (m.cuts || []).forEach(function(c){ var f = c[1]; if (c[0] === 0) a = [0, 1, 2].map(function(k){ return m.p1[k] + (m.p2[k] - m.p1[k]) * f; }); else b = [0, 1, 2].map(function(k){ return m.p2[k] + (m.p1[k] - m.p2[k]) * f; }); });
+  return [a, b];
+}
+function len3(m){ var dx=m.p1[0]-m.p2[0], dy=m.p1[1]-m.p2[1], dz=m.p1[2]-m.p2[2]; return Math.sqrt(dx*dx+dy*dy+dz*dz); }
+
+// ---- state ----
+var design = JSON.parse(JSON.stringify(DEFAULTS));
+var selected = null;        // member key
+var model = null;           // members(design) of the last render
+function typeList(role){ if (role === "deck") return DATA.floor_types || []; if (role === "stiffener") return DATA.stiffener_types || []; if (role === "railing") return DATA.railing_types || []; return DATA.framing_types || []; }
+function typeKey(role){ return role === "deck" ? "floor" : role; }
+function tRole(m){ return m.type_role || m.role; }   // the role whose family type the member takes
+function typeName(role){ var id = design.types[typeKey(role)]; if (role === "end_crossbeam" && (!id || id === "none")) return "same as the cross beams - " + typeName("crossbeam"); if (!id || id === "none") return role === "stiffener" || role === "railing" ? "(none)" : "(first type)"; var t = typeList(role).filter(function(x){ return String(x.id) === String(id); })[0]; return t ? t.name : "(type " + id + ")"; }
+function floorThickness(){ var t = (DATA.floor_types || []).filter(function(x){ return String(x.id) === String(design.types.floor); })[0]; return t && t.thickness_m ? t.thickness_m : DEFAULTS.floor_thickness_m; }
+function typeDepth(role){ var t = (DATA.framing_types || []).filter(function(x){ return String(x.id) === String(design.types[role]); })[0]; return t && t.depth_m ? t.depth_m : 0; }
+function chordDepth(){ return typeDepth("bottom_chord"); }
+function chordLevel(d){
+  // the bottom chords' top of steel: typed, or derived so their centre is at the cross beams' centre
+  if (d.bottom_chord_offset_m !== null && d.bottom_chord_offset_m !== undefined) return d.bottom_chord_offset_m;
+  return d.deck_top_offset_m - d.floor_thickness_m - Math.max(0, d.crossbeam_depth_m || 0) / 2 + Math.max(0, d.bottom_chord_depth_m || 0) / 2;
+}
+function setDesign(k, v){ design[k] = v; if (k === "types"){ design.floor_thickness_m = floorThickness(); design.bottom_chord_depth_m = chordDepth(); design.crossbeam_depth_m = typeDepth("crossbeam"); } render(); }
+function fmt(v, dp){ return (Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)).toFixed(dp); }
+// ---- chord pieces: typed lengths from the start, one variable piece takes the rest ----
+function chordPieces(role){ return (design[role + "_pieces"] || []).slice(); }
+function setPieces(role, list){
+  if (list.length && list.indexOf(null) < 0) list.push(null);
+  if (list.length === 1) list = [];
+  var ce = chordExtent(design, role), total = ce[1] - ce[0], fixed = 0; list.forEach(function(v){ if (v !== null) fixed += v; });
+  if (list.length && total - fixed <= 0.05){ $("status").textContent = "Those " + ROLES[role].toLowerCase() + " pieces add up to " + fmt(fixed, 3) + " m of a " + fmt(total, 3) + " m chord - nothing left for the variable piece, so not applied."; return false; }
+  $("status").textContent = ""; design[role + "_split_m"] = 0; setDesign(role + "_pieces", list); return true;
+}
+var MIN_PIECE = 0.5;   // the shortest a neighbour is cut to when the variable piece is resized
+function resizeVariable(list, total, newLen){
+  // the variable piece at newLen: the change comes equally from the pieces either side (one at a chord end);
+  // a side that would drop below MIN_PIECE stops there and the other side takes the rest
+  var l = list.slice(), v = l.indexOf(null);
+  if (l.length < 2 || v < 0) throw new Error("this chord has no variable piece to resize");
+  if (newLen < MIN_PIECE - 1e-6) throw new Error("the variable piece cannot be shorter than " + mm(MIN_PIECE) + " mm");
+  var fixed = 0; l.forEach(function(x){ if (x !== null) fixed += x; });
+  var delta = newLen - (total - fixed), nb = [v - 1, v + 1].filter(function(i){ return i >= 0 && i < l.length; });
+  if (delta <= 1e-6){ nb.forEach(function(i){ l[i] += -delta / nb.length; }); return l; }
+  var cap = function(i){ return Math.max(0, l[i] - MIN_PIECE); }, capSum = nb.reduce(function(a, i){ return a + cap(i); }, 0);
+  if (capSum < delta - 1e-6) throw new Error("the pieces next to it can give " + mm(capSum) + " mm at most (each kept to " + mm(MIN_PIECE) + " mm), not " + mm(delta) + " mm");
+  if (nb.length === 1){ l[nb[0]] -= delta; return l; }
+  var a = nb[0], b = nb[1], ta = Math.min(delta / 2, cap(a)), tb = delta - ta;
+  if (tb > cap(b) + 1e-6){ tb = cap(b); ta = delta - tb; }
+  l[a] -= ta; l[b] -= tb; return l;
+}
+function setVariableLength(role, newLen){
+  var ce = chordExtent(design, role);
+  try { setPieces(role, resizeVariable(chordPieces(role), ce[1] - ce[0], newLen)); }
+  catch (e) { $("status").textContent = ROLES[role] + ": " + e.message + " - not applied."; }
+}
+function equalPieces(role, maxLen){ var ce = chordExtent(design, role), sp = pieces(ce[0], ce[1], maxLen); if (sp.length < 2) return setPieces(role, []); var list = sp.slice(0, -1).map(function(ab){ return ab[1] - ab[0]; }); list.push(null); setPieces(role, list); }
+function addPiece(role, L, after){
+  var list = chordPieces(role); if (!list.length) list = [null];
+  var vi = list.indexOf(null);
+  if (after === undefined){ if (vi === list.length - 1) list.splice(vi, 0, L); else list.push(L); } else list.splice(after + 1, 0, L);
+  setPieces(role, list);
+}
+function pieceRing(role, k, list, len, x, y){
+  var items = [], has = list.length > 0, isVar = has && list[k] === null, name = ROLES[role];
+  if (!has){
+    openRadial(x, y, name + " - one piece", [
+      {label:"Add split...", run:function(){ inlineEditAt(x, y, {value:len / 2, unit:"mm", set:function(v){ addPiece(role, v); }}); }},
+      {label:"Equal pieces...", run:function(){ inlineEditAt(x, y, {value:6, unit:"m", set:function(v){ equalPieces(role, v); }}); }},
+      {label:"Family...", run:function(){ familyPop(role, x, y); }}]);
+    return;
+  }
+  if (!isVar) items.push({label:"Length...", run:function(){ inlineEditAt(x, y, {value:len, unit:"mm", set:function(v){ var l = chordPieces(role); l[k] = Math.max(0.001, v); setPieces(role, l); }}); }});
+  else items.push({label:"Length...", run:function(){ inlineEditAt(x, y, {value:len, unit:"mm", set:function(v){ setVariableLength(role, v); }}); }});
+  if (!isVar) items.push({label:"Make this variable", run:function(){ var l = chordPieces(role), ce = chordExtent(design, role), sp = pieceSpans(ce[0], ce[1], l, 0), vi = l.indexOf(null); if (vi >= 0) l[vi] = sp[vi][1] - sp[vi][0]; l[k] = null; setPieces(role, l); }});
+  items.push({label:"Add split after...", run:function(){ inlineEditAt(x, y, {value:len / 2, unit:"mm", set:function(v){ addPiece(role, v, k); }}); }});
+  if (!isVar) items.push({label:"Remove piece", run:function(){ var l = chordPieces(role); l.splice(k, 1); setPieces(role, l); }});
+  items.push({label:"Equal pieces...", run:function(){ inlineEditAt(x, y, {value:len, unit:"m", set:function(v){ equalPieces(role, v); }}); }});
+  items.push({label:"One piece", run:function(){ setPieces(role, []); }});
+  items.push({label:"Family...", run:function(){ familyPop(role, x, y); }});
+  openRadial(x, y, name + " piece " + (k + 1) + (isVar ? " (variable)" : ""), items);
+}
+function mm(v){ return Math.round(v * 1000) + ""; }
+
+// ---- svg helpers ----
+var NS = "http://www.w3.org/2000/svg";
+function el(svg, tag, attrs, text){ var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; }
+function line(svg, x1, y1, x2, y2, color, w, extra){ var a = {x1:x1, y1:y1, x2:x2, y2:y2, stroke:color, "stroke-width":w || 2, "stroke-linecap":"round"}; for (var k in (extra || {})) a[k] = extra[k]; return el(svg, "line", a); }
+function clear(svg){ while (svg.firstChild) svg.removeChild(svg.firstChild); }
+function dimH(svg, x1, x2, y, label, onEdit, title){
+  line(svg, x1, y, x2, y, "#333", 1); line(svg, x1, y - 5, x1, y + 5, "#333", 1); line(svg, x2, y - 5, x2, y + 5, "#333", 1);
+  var t = el(svg, "text", {x:(x1 + x2) / 2, y:y - 4, "text-anchor":"middle", "font-size":12, "class":onEdit ? "dim" : "lbl"}, label);
+  if (title) el(t, "title", {}, title);
+  if (onEdit) t.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(t, onEdit); });
+  return t;
+}
+function dimV(svg, x, y1, y2, label, onEdit, title, right){
+  line(svg, x, y1, x, y2, "#333", 1); line(svg, x - 5, y1, x + 5, y1, "#333", 1); line(svg, x - 5, y2, x + 5, y2, "#333", 1);
+  var t = el(svg, "text", {x:right ? x + 6 : x - 6, y:(y1 + y2) / 2 + 4, "text-anchor":right ? "start" : "end", "font-size":12, "class":onEdit ? "dim" : "lbl"}, label);
+  if (title) el(t, "title", {}, title);
+  if (onEdit) t.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(t, onEdit); });
+  return t;
+}
+function memberLine(svg, m, x1, y1, x2, y2, color, w){
+  var l = line(svg, x1, y1, x2, y2, color, w, {"class":"hit" + (selected === m.key ? " sel" : "")});
+  el(l, "title", {}, ROLES[tRole(m)] + " - " + typeName(tRole(m)) + " - " + fmt(len3(m), 2) + " m  (click for the family)");
+  l.addEventListener("click", function(ev){ ev.stopPropagation(); selected = m.key; var p = pagePoint(ev); memberRing(tRole(m), p[0], p[1]); render(); });
+  l.addEventListener("contextmenu", function(ev){ ev.preventDefault(); ev.stopPropagation(); selected = m.key; var p = pagePoint(ev); memberRing(tRole(m), p[0], p[1]); render(); });
+  return l;
+}
+function pagePoint(ev){ return [ev.clientX + window.scrollX, ev.clientY + window.scrollY]; }
+
+// ---- inline editing of a dimension value ----
+var EDIT = $("edit"), editDone = null;
+function inlineEdit(textEl, spec){
+  // spec: {value, unit:"mm"|"m"|"n"|"level", set:fn(number|null), allowBlank:bool, blankLabel}
+  var r = textEl.getBoundingClientRect();
+  EDIT.style.left = (r.left + window.scrollX - 10) + "px"; EDIT.style.top = (r.top + window.scrollY - 4) + "px";
+  EDIT.style.width = Math.max(92, r.width + 30) + "px";
+  EDIT.value = spec.value === null || spec.value === undefined ? "" : (spec.unit === "mm" ? mm(spec.value) : (spec.unit === "n" ? String(spec.value) : (spec.unit === "deg" ? fmt(spec.value, 1) : fmt(spec.value, 3))));
+  EDIT.placeholder = spec.blankLabel || "";
+  EDIT.title = spec.unit === "mm" ? "millimetres" : spec.unit === "level" ? "survey level, metres" : spec.unit === "n" ? "count" : spec.unit === "deg" ? "degrees to the horizontal" : "metres";
+  EDIT.style.display = "block"; EDIT.focus(); EDIT.select();
+  editDone = function(commit){
+    EDIT.style.display = "none"; var fn = editDone; editDone = null; if (!commit || !fn) return;
+    var raw = EDIT.value.trim();
+    if (raw === "" && spec.allowBlank){ spec.set(null); return; }
+    var v = parseFloat(raw.replace(",", ".")); if (isNaN(v)) return;
+    if (spec.unit === "mm") v = v / 1000; if (spec.unit === "n") v = Math.max(spec.min === undefined ? 1 : spec.min, Math.round(v));
+    spec.set(v);
+  };
+}
+EDIT.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ editDone && editDone(true); } else if (ev.key === "Escape"){ editDone && editDone(false); } });
+EDIT.addEventListener("blur", function(){ if (editDone) editDone(true); });
+
+// ---- popover (family and settings) ----
+var POP = $("pop");
+function openPop(x, y, html, wire){
+  POP.innerHTML = html + '<button class="x" title="close">&times;</button>';
+  POP.style.display = "block";
+  var w = POP.offsetWidth, h = POP.offsetHeight;
+  POP.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x - 20)) + window.scrollX + "px";
+  POP.style.top = Math.max(6, Math.min(window.innerHeight - h - 6, y + 12)) + window.scrollY + "px";
+  POP.querySelector(".x").onclick = closePop;
+  if (wire) wire(POP);
+}
+function closePop(){ POP.style.display = "none"; POP.innerHTML = ""; }
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+function familyPop(role, x, y){
+  var list = typeList(role), key = typeKey(role), cur = design.types[key] || "";
+  var optional = role === "stiffener" || role === "railing", same = role === "end_crossbeam";
+  var options = function(q){
+    var words = (q || "").toLowerCase().split(/\s+/).filter(Boolean), o = "";
+    if (optional) o += '<option value="none"' + (cur === "none" || !cur ? " selected" : "") + '>(none)</option>';
+    if (same) o += '<option value="same"' + (!cur ? " selected" : "") + '>(same as the cross beams)</option>';
+    if (!list.length) o += '<option value="">(no types of this kind are loaded in the model)</option>';
+    var shown = 0;
+    list.forEach(function(t){ var name = String(t.name).toLowerCase(); if (words.every(function(w){ return name.indexOf(w) >= 0; })){ shown++; o += '<option value="' + esc(t.id) + '"' + (String(t.id) === String(cur) ? " selected" : "") + '>' + esc(t.name) + '</option>'; } });
+    if (list.length && !shown) o += '<option value="" disabled>(nothing matches)</option>';
+    return o;
+  };
+  var curName = (list.filter(function(t){ return String(t.id) === String(cur); })[0] || {}).name || (optional ? "(none)" : same ? "(same as the cross beams)" : "(first type)");
+  var extra = "";
+  if (role === "top_chord" || role === "bottom_chord") extra = '<div class="hint" style="padding:4px 0 0 0">Pieces: the strip under the elevation - click + to add a split and type its length; the dashed piece is the variable one and takes the rest.</div>';
+  if (same) extra = '<div class="hint" style="padding:4px 0 0 0">The two cross beams on the post centrelines at the ends. Their tops stay on the floor underside like the others.</div>';
+  if (role === "deck") extra = '<label>Revit level <select id="pp_level">' + (DATA.levels || []).map(function(l){ return '<option value="' + esc(l.id) + '"' + (String(l.id) === String(design.level) ? " selected" : "") + '>' + esc(l.name) + ' (' + l.elevation_m.toFixed(3) + ' m)</option>'; }).join("") + '</select></label>';
+  openPop(x, y, '<div class="fam"><h3>' + ROLES[role] + ' family</h3><div class="cur" title="current">' + esc(curName) + '</div>' +
+    '<input type="text" id="pp_find" placeholder="type to search the ' + list.length + ' types...">' +
+    '<select id="pp_type" size="' + Math.max(4, Math.min(10, list.length + (optional ? 1 : 0))) + '">' + options("") + '</select>' + extra +
+    (role === "deck" ? '<div class="hint" style="padding:4px 0 0 0">Thickness comes from the floor type.</div>' : "") + '</div>', function(p){
+    var sel = p.querySelector("#pp_type"), find = p.querySelector("#pp_find"); find.focus();
+    var pick = function(){ if (!sel.value && sel.value !== "none") return; var t = JSON.parse(JSON.stringify(design.types)); if (sel.value === "same") delete t[key]; else t[key] = sel.value; setDesign("types", t); cur = sel.value === "same" ? "" : sel.value; p.querySelector(".cur").textContent = sel.options[sel.selectedIndex].textContent; };
+    sel.onchange = pick;
+    find.oninput = function(){ sel.innerHTML = options(find.value); if (sel.options.length === 1 + (optional || same ? 1 : 0) && sel.options[sel.options.length - 1].value){ sel.selectedIndex = sel.options.length - 1; } };
+    find.onkeydown = function(ev){ if (ev.key === "Enter"){ var o = Array.prototype.filter.call(sel.options, function(x){ return x.value && x.value !== "none" && x.value !== "same"; }); if (o.length){ sel.value = o[0].value; pick(); } } else if (ev.key === "ArrowDown"){ sel.focus(); } };
+    var lv = p.querySelector("#pp_level"); if (lv) lv.onchange = function(){ setDesign("level", lv.value || null); };
+  });
+}
+function settingsPop(x, y){
+  openPop(x, y, '<h3>Settings</h3>' +
+    '<label>Panels by <select id="sp_mode"><option value="length"' + (design.panel_mode === "length" ? " selected" : "") + '>target length</option><option value="count"' + (design.panel_mode === "count" ? " selected" : "") + '>count</option></select></label>' +
+    '<label>Cross beams between the posts <span style="color:#666">spread equally; blank = follow the panels</span> <input type="number" min="0" step="1" id="sp_bays" value="' + (design.plan_bays === null ? "" : design.plan_bays - 1) + '" placeholder="panels"></label>' +
+    '<label>Revit level <select id="sp_level">' + (DATA.levels || []).map(function(l){ return '<option value="' + esc(l.id) + '"' + (String(l.id) === String(design.level) ? " selected" : "") + '>' + esc(l.name) + ' (' + l.elevation_m.toFixed(3) + ' m)</option>'; }).join("") + '</select></label>' +
+    '<label>Top chord cutback <span style="color:#666">mm, short of the post face at each end</span> <input type="number" min="0" step="5" id="sp_tcut" value="' + mm(design.top_chord_cutback_m) + '"></label>' +
+    '<label>Bottom chord cutback <span style="color:#666">mm, short of the post face at each end</span> <input type="number" min="0" step="5" id="sp_cut" value="' + mm(design.bottom_chord_cutback_m) + '"></label>' +
+    '<label>Top chord ends at <select id="sp_tend">' + CHORD_ENDS.map(function(c){ return '<option value="' + c[0] + '"' + ((design.top_chord_end || "face") === c[0] ? " selected" : "") + '>the ' + c[1] + '</option>'; }).join("") + '</select></label>' +
+    '<label>Bottom chord ends at <select id="sp_bend">' + CHORD_ENDS.map(function(c){ return '<option value="' + c[0] + '"' + ((design.bottom_chord_end || "face") === c[0] ? " selected" : "") + '>the ' + c[1] + '</option>'; }).join("") + '</select></label>' +
+    '<label>End diagonal clearance <span style="color:#666">mm from the post faces; the end diagonals and plan braces stop short, their lines still run to the post centrelines</span> <input type="number" min="0" step="10" id="sp_boff" value="' + mm(design.brace_end_offset_m) + '"></label>' +
+    '<label class="check"><span>End posts (the picked posts usually are them)</span><input type="checkbox" id="sp_posts"' + (design.end_posts ? " checked" : "") + '></label>' +
+    '<label>Bays per brace diagonal <span style="color:#666">single diagonals</span> <input type="number" min="1" step="1" id="sp_bb" value="' + (design.brace_bays || 1) + '"></label>' +
+    '<label class="check"><span>Mirror the plan bracing along the span (end for end)</span><input type="checkbox" id="sp_mspan"' + (design.brace_mirror_span ? " checked" : "") + '></label>' +
+    '<label class="check"><span>Mirror the plan bracing across (side for side)</span><input type="checkbox" id="sp_macross"' + (design.brace_mirror_across ? " checked" : "") + '></label>' +
+    '<label class="check"><span>Split each X at its centre (diagonals are always cut at the cross beams)</span><input type="checkbox" id="sp_splitx"' + (design.split_x ? " checked" : "") + '></label>' +
+    '<label>Beams between cross beams <span style="color:#666">per bay, 0 = none</span> <input type="number" min="0" step="1" id="sp_str" value="' + (design.stringers_across || 0) + '"></label>' +
+    '<label>Stiffeners set out by <select id="sp_smode"><option value="spacing"' + (design.stiffener_mode === "spacing" ? " selected" : "") + '>spacing</option><option value="count"' + (design.stiffener_mode === "count" ? " selected" : "") + '>count</option></select></label>' +
+    '<label>Stiffener spacing <span style="color:#666">mm, line to line; the set is centred on the floor</span> <input type="number" min="0" step="50" id="sp_ssp" value="' + mm(design.stiffener_spacing_m) + '"></label>' +
+    '<label>Stiffeners across (count mode) <input type="number" min="0" step="1" id="sp_stiff" value="' + design.stiffeners_across + '"></label>' +
+    '<label>Stiffener end gap <span style="color:#666">mm</span> <input type="number" step="10" id="sp_gap" value="' + mm(design.stiffener_gap_m) + '"></label>' +
+    '<label>Railing <select id="sp_rail"><option value="none"' + (!design.types.railing || design.types.railing === "none" ? " selected" : "") + '>(none)</option>' + (DATA.railing_types || []).map(function(t){ return '<option value="' + esc(t.id) + '"' + (String(t.id) === String(design.types.railing) ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join("") + '</select></label>' +
+    '<label>Railing width <span style="color:#666">mm, centred on the centreline; blank = deck less the inset</span> <input type="number" min="0" step="50" id="sp_rw" value="' + (design.railing_width_m ? mm(design.railing_width_m) : "") + '" placeholder="deck"></label>' +
+    '<label>Railing inset <span style="color:#666">mm, when no width</span> <input type="number" step="10" id="sp_ins" value="' + mm(design.railing_inset_m) + '"></label>', function(p){
+    p.querySelector("#sp_mode").onchange = function(ev){ setDesign("panel_mode", ev.target.value); };
+    p.querySelector("#sp_bays").oninput = function(ev){ var v = ev.target.value.trim(); setDesign("plan_bays", v === "" ? null : Math.max(0, Math.round(parseFloat(v)) || 0) + 1); };
+    p.querySelector("#sp_level").onchange = function(ev){ setDesign("level", ev.target.value || null); };
+    p.querySelector("#sp_tcut").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v) && v >= 0) setDesign("top_chord_cutback_m", v / 1000); };
+    p.querySelector("#sp_cut").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v) && v >= 0) setDesign("bottom_chord_cutback_m", v / 1000); };
+    p.querySelector("#sp_tend").onchange = function(ev){ setDesign("top_chord_end", ev.target.value); };
+    p.querySelector("#sp_bend").onchange = function(ev){ setDesign("bottom_chord_end", ev.target.value); };
+    p.querySelector("#sp_boff").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v) && v >= 0) setDesign("brace_end_offset_m", v / 1000); };
+    p.querySelector("#sp_posts").onchange = function(ev){ setDesign("end_posts", ev.target.checked); };
+    p.querySelector("#sp_bb").oninput = function(ev){ var v = parseInt(ev.target.value, 10); if (!isNaN(v)) setDesign("brace_bays", Math.max(1, v)); };
+    p.querySelector("#sp_mspan").onchange = function(ev){ setDesign("brace_mirror_span", ev.target.checked); };
+    p.querySelector("#sp_macross").onchange = function(ev){ setDesign("brace_mirror_across", ev.target.checked); };
+    p.querySelector("#sp_splitx").onchange = function(ev){ setDesign("split_x", ev.target.checked); };
+    p.querySelector("#sp_str").oninput = function(ev){ var v = parseInt(ev.target.value, 10); if (!isNaN(v)) setDesign("stringers_across", Math.max(0, v)); };
+    p.querySelector("#sp_smode").onchange = function(ev){ setDesign("stiffener_mode", ev.target.value); };
+    p.querySelector("#sp_ssp").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v) && v >= 0){ design.stiffener_mode = "spacing"; p.querySelector("#sp_smode").value = "spacing"; setDesign("stiffener_spacing_m", v / 1000); } };
+    p.querySelector("#sp_stiff").oninput = function(ev){ var v = parseInt(ev.target.value, 10); if (!isNaN(v)){ design.stiffener_mode = "count"; p.querySelector("#sp_smode").value = "count"; setDesign("stiffeners_across", Math.max(0, v)); } };
+    p.querySelector("#sp_gap").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v)) setDesign("stiffener_gap_m", v / 1000); };
+    p.querySelector("#sp_rail").onchange = function(ev){ var t = JSON.parse(JSON.stringify(design.types)); t.railing = ev.target.value || "none"; setDesign("types", t); };
+    p.querySelector("#sp_rw").oninput = function(ev){ var v = ev.target.value.trim(); setDesign("railing_width_m", v === "" ? null : Math.max(0.1, parseFloat(v) / 1000)); };
+    p.querySelector("#sp_ins").oninput = function(ev){ var v = parseFloat(ev.target.value); if (!isNaN(v)) setDesign("railing_inset_m", v / 1000); };
+  });
+}
+
+// ---- the radial ring (as DataCentreForge: right-click anything for a ring of what you can do to it) ----
+var RADIAL = $("radial");
+function openRadial(x, y, hub, items){
+  var R = items.length > 6 ? 84 : items.length > 4 ? 72 : 62;
+  RADIAL.style.left = x + "px"; RADIAL.style.top = y + "px";
+  RADIAL.innerHTML = '<div class="ring" style="left:' + (-R) + 'px;top:' + (-R) + 'px;width:' + (2 * R) + 'px;height:' + (2 * R) + 'px"></div>' +
+    items.map(function(it, i){ var a = -Math.PI / 2 + i * 2 * Math.PI / items.length; return '<button class="ritem" data-ri="' + i + '" style="left:' + (R * Math.cos(a)).toFixed(1) + 'px;top:' + (R * Math.sin(a)).toFixed(1) + 'px">' + esc(it.label) + '</button>'; }).join("") +
+    '<div class="rdot"></div><div class="rhub" title="click to close" style="top:' + (Math.max.apply(null, items.map(function(it, i){ return R * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / items.length); })) + 22 + 8).toFixed(0) + 'px">' + esc(hub) + '</div>';
+  RADIAL.style.display = "block";
+  // the buttons never take focus (a focused button removed with the ring would blur the inline edit the action opens)
+  RADIAL.querySelectorAll("[data-ri]").forEach(function(b){ b.onmousedown = function(ev){ ev.preventDefault(); }; b.onclick = function(ev){ ev.stopPropagation(); var it = items[+b.dataset.ri]; closeRadial(); setTimeout(function(){ it.run(ev); }, 0); }; });
+  RADIAL.querySelector(".rhub").onclick = function(ev){ ev.stopPropagation(); closeRadial(); };
+}
+function closeRadial(){ RADIAL.style.display = "none"; RADIAL.innerHTML = ""; }
+function memberRing(role, x, y){
+  closePop();
+  var items = [{label:"Family...", run:function(){ familyPop(role, x, y); }}];
+  if (role === "bottom_chord" || role === "top_chord"){
+    var ck = role + "_cutback_m";
+    items.push({label:"Ends... (" + chordEndName(design[role + "_end"]) + ")", run:function(){ chordEndRing(role, x, y); }});
+    items.push({label:"Cutback at posts... (" + mm(design[ck]) + ")", run:function(){ inlineEditAt(x, y, {value:design[ck], unit:"mm", set:function(v){ setDesign(ck, Math.max(0, v)); }}); }});
+  }
+  if (role === "top_chord" || role === "bottom_chord") items.push({label:"Add split...", run:function(){ inlineEditAt(x, y, {value:2.5, unit:"m", set:function(v){ addPiece(role, v); }}); }});
+  if (role === "top_chord" || role === "bottom_chord" || role === "diagonal" || role === "vertical"){
+  }
+  if (role === "diagonal" || role === "vertical") items.push({label:"Truss type...", run:function(){ $("truss").focus(); }});
+  if (role === "diagonal") items.push({label:"End clearance... (" + mm(design.brace_end_offset_m) + ")", run:function(){ inlineEditAt(x, y, {value:design.brace_end_offset_m, unit:"mm", set:function(v){ setDesign("brace_end_offset_m", Math.max(0, v)); }}); }});
+  if (role === "end_crossbeam" && design.types.end_crossbeam) items.push({label:"Same as the cross beams", run:function(){ var t = JSON.parse(JSON.stringify(design.types)); delete t.end_crossbeam; setDesign("types", t); }});
+  if (role === "end_crossbeam") items.push({label:"Cross beams... (" + typeName("crossbeam") + ")", run:function(){ familyPop("crossbeam", x, y); }});
+  if (role === "crossbeam") items.push({label:"End cross beams... (" + typeName("end_crossbeam") + ")", run:function(){ familyPop("end_crossbeam", x, y); }});
+  if (role === "bracing" || role === "crossbeam" || role === "stringer"){
+    if (role === "crossbeam") items.push({label:"Cross beams between... (" + (model.layout.bays - 1) + ")", run:function(){ inlineEditAt(x, y, {value:model.layout.bays - 1, unit:"n", min:0, set:function(v){ setDesign("plan_bays", Math.max(0, Math.round(v)) + 1); }}); }});
+    [["zigzag","Single diagonals"],["x","X bracing"],["none","No bracing"]].forEach(function(b){ if (b[0] !== design.bracing) items.push({label:b[1], run:function(){ setDesign("bracing", b[0]); }}); });
+    if (design.bracing === "zigzag") items.push({label:"Bays per diagonal... (" + (design.brace_bays || 1) + ")", run:function(){ inlineEditAt(x, y, {value:design.brace_bays || 1, unit:"n", min:1, set:function(v){ setDesign("brace_bays", Math.max(1, Math.round(v))); }}); }});
+    if (design.bracing !== "none") items.push({label:(design.brace_mirror_span ? "Unmirror" : "Mirror") + " along the span", run:function(){ setDesign("brace_mirror_span", !design.brace_mirror_span); }}, {label:(design.brace_mirror_across ? "Unmirror" : "Mirror") + " across", run:function(){ setDesign("brace_mirror_across", !design.brace_mirror_across); }});
+    if (design.bracing === "x") items.push({label:design.split_x ? "Whole X pieces" : "Split X at centre", run:function(){ setDesign("split_x", !design.split_x); }});
+    items.push({label:"Beams between... (" + (design.stringers_across || 0) + ")", run:function(){ inlineEditAt(x, y, {value:design.stringers_across || 0, unit:"n", min:0, set:function(v){ setDesign("stringers_across", Math.max(0, Math.round(v))); }}); }});
+    if (role === "stringer") items.push({label:"One fewer", run:function(){ setDesign("stringers_across", Math.max(0, design.stringers_across - 1)); }}, {label:"One more", run:function(){ setDesign("stringers_across", (design.stringers_across || 0) + 1); }});
+  }
+  if (role === "stiffener"){
+    var nowN = stiffenerTs(design).length;
+    items.push({label:"Spacing... (" + mm(design.stiffener_spacing_m) + ")", run:function(){ inlineEditAt(x, y, {value:design.stiffener_spacing_m, unit:"mm", set:function(v){ design.stiffener_mode = "spacing"; setDesign("stiffener_spacing_m", Math.max(0, v)); }}); }});
+    items.push({label:"One fewer", run:function(){ design.stiffener_mode = "count"; setDesign("stiffeners_across", Math.max(0, nowN - 1)); }}, {label:"One more", run:function(){ design.stiffener_mode = "count"; setDesign("stiffeners_across", nowN + 1); }});
+    items.push({label:"End gap... (" + mm(design.stiffener_gap_m) + ")", run:function(){ inlineEditAt(x, y, {value:design.stiffener_gap_m, unit:"mm", set:function(v){ setDesign("stiffener_gap_m", Math.max(0, v)); }}); }});
+    items.push({label:"No stiffeners", run:function(){ design.stiffener_mode = "count"; setDesign("stiffeners_across", 0); }});
+  }
+  if (role === "railing"){
+    items.push({label:"Width... (" + (design.railing_width_m ? mm(design.railing_width_m) : "deck") + ")", run:function(){ inlineEditAt(x, y, {value:design.railing_width_m, unit:"mm", allowBlank:true, blankLabel:"deck", set:function(v){ setDesign("railing_width_m", v === null ? null : Math.max(0.1, v)); }}); }});
+    items.push({label:"No railing", run:function(){ var t = JSON.parse(JSON.stringify(design.types)); t.railing = "none"; setDesign("types", t); }});
+  }
+  if (role === "deck") items.push({label:"Railing... (" + typeName("railing") + ")", run:function(){ familyPop("railing", x, y); }});
+  if (role === "deck") items.push({label:"Revit level...", run:function(){ familyPop("deck", x, y); }}, {label:"Deck ends...", run:function(){ var ex = deckExtent(design); inlineEditAt(x, y, {value:-ex.d0, unit:"mm", allowBlank:true, blankLabel:"face", set:function(v){ setDesign("deck_end_m", v); }}); }});
+  openRadial(x, y, ROLES[role] + " - " + typeName(role), items);
+}
+document.addEventListener("contextmenu", function(ev){
+  if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
+  ev.preventDefault();
+  var hit = ev.target.closest && ev.target.closest("svg .hit, svg .dim");
+  if (hit && !hit.closest("#v3")) hit.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, clientX:ev.clientX, clientY:ev.clientY}));
+});
+document.addEventListener("pointerdown", function(ev){
+  if (RADIAL.style.display === "block" && !RADIAL.contains(ev.target)) closeRadial();
+  if (POP.style.display === "block" && !POP.contains(ev.target) && ev.target !== EDIT) closePop();
+});
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape"){ closeRadial(); closePop(); } });
+
+// ---- the drawings ----
+function render(){
+  histTouch();
+  var res; try { res = members(design); } catch (e) { $("status").textContent = "Cannot lay out: " + e; return; }
+  model = res;
+  var ef = effFrame(design), mems = res.members, lay = res.layout, ex = res.deck, half = F.post_size / 2;
+  var baseZ = function(s){ return ef.z0 + ef.gradient * s; };
+  var warn = [];
+  if (lay.L < 0.5) warn.push("panels under 0.5 m"); if (heightOf(design) < 1.1) warn.push("truss under 1.1 m"); if (ex.tl - ex.tr < 1.0) warn.push("deck under 1 m wide");
+  var steel = 0; mems.forEach(function(m){ if (FRAMING.indexOf(m.role) >= 0) steel += len3(m); });
+  var fall = ef.z1 - ef.z0, grad = Math.abs(fall) > 1e-6 ? "1:" + Math.round(Math.abs(F.span / fall)) : "level";
+  $("tiles").innerHTML = ["<div><b>" + fmt(F.span, 3) + " m</b>between post pairs</div>", "<div><b>" + lay.n + "</b>panels of " + fmt(lay.L, 3) + " m" + (design.truss === "vierendeel" ? "" : ", diagonals at " + fmt(braceAngle(design), 1) + "&deg;") + "</div>",
+    "<div><b>" + fmt(trussHeight(design), 2) + " m</b>truss height, chord line to chord line" + (design.height_m === null ? " (top chord at the post top)" : " (posts set to the top chord)") + "</div>", "<div><b>" + (lay.bays - 1) + "</b>cross beams between the posts</div>",
+    "<div><b>" + Math.round(fall * 1000) + " mm</b>rise (" + grad + ")</div>", "<div><b>" + fmt(ex.d1 - ex.d0, 2) + " x " + fmt(ex.tl - ex.tr, 2) + " m</b>deck</div>",
+    "<div><b>" + mems.length + "</b>members, " + fmt(steel, 1) + " m steel</div>"].join("") + (warn.length ? '<div class="warn">' + warn.join("; ") + '</div>' : "");
+
+  // ---- elevation
+  var sv = $("elev"); clear(sv); var W = 1000, H = 390, padL = 100, padR = 90, padT = 48, padB = 142, zt = res.zt, zb = res.zb;
+  var zmin = Math.min(baseZ(lay.s0), baseZ(lay.s1)) + Math.min(zb, res.zu) - 0.2, zmax = Math.max(baseZ(lay.s0), baseZ(lay.s1)) + Math.max(zt, F.post_height) + 0.2;
+  var sx = (W - padL - padR) / lay.total, sz = (H - padT - padB) / (zmax - zmin);
+  var X = function(s){ return padL + (s - lay.s0) * sx; }, Y = function(z){ return H - padB - (z - zmin) * sz; };
+  // posts
+  var deckTopAt = function(s){ return ef.z0 + ef.gradient * s + design.deck_top_offset_m; };
+  [[0, "start", "level_start_m", deckTopAt(ex.d0)], [F.span, "end", "level_end_m", deckTopAt(ex.d1)]].forEach(function(p){
+    var g = el(sv, "rect", {x:X(p[0] - half), y:Y(baseZ(p[0]) + zt), width:Math.max(3, 2 * half * sx), height:zt * sz, fill:"var(--post)", "class":"hit"});
+    el(g, "title", {}, p[1] + " posts - click the edge for the level");
+    g.addEventListener("click", function(ev){ ev.stopPropagation(); var p2 = pagePoint(ev); levelRing(p[2], p[1], p2[0], p2[1]); });
+    // the end edge: a hit line at the post with the level label
+    var yl = Y(baseZ(p[0])), txt = fmt(p[3] + SHARED, 3) + (design[p[2]] === null ? "" : " *");
+    var t = el(sv, "text", {x:X(p[0]) + (p[0] === 0 ? -8 : 8), y:yl + 16, "text-anchor":p[0] === 0 ? "end" : "start", "font-size":12, "class":"dim"}, txt);
+    el(t, "title", {}, "floor top at the " + p[1] + " end of the deck (its end edge) as a survey level (m). " + (design[p[2]] === null ? "From the post base - click to type a level." : "Typed - the floor comes out at exactly this here; clear it to go back to the post base."));
+    t.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(t, {value:p[3] + SHARED, unit:"level", allowBlank:true, blankLabel:"posts", set:function(v){ setDesign(p[2], v); }}); });
+    line(sv, X(p[0]), yl - 6, X(p[0]), yl + 6, "#0b57d0", 2);
+  });
+  // deck
+  var poly = el(sv, "polygon", {points:[X(ex.d0), Y(baseZ(ex.d0) + res.zd), X(ex.d1), Y(baseZ(ex.d1) + res.zd), X(ex.d1), Y(baseZ(ex.d1) + res.zu), X(ex.d0), Y(baseZ(ex.d0) + res.zu)].join(" "), fill:"var(--deck)", opacity:.85, "class":"hit"});
+  el(poly, "title", {}, "Deck - " + typeName("deck") + " (click for the floor type)");
+  poly.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("deck", p[0], p[1]); });
+  mems.forEach(function(m){
+    if (m.side === "L" && ["top_chord","bottom_chord","vertical","diagonal","end_post"].indexOf(m.role) >= 0){
+      var cp = cutPts(m);
+      if (m.cuts) line(sv, X(m.p1[0]), Y(baseZ(m.p1[0]) + m.p1[2]), X(m.p2[0]), Y(baseZ(m.p2[0]) + m.p2[2]), "var(--brace)", 1, {"stroke-dasharray":"4 3", opacity:.8});   // its line, on to the node
+      memberLine(sv, m, X(cp[0][0]), Y(baseZ(cp[0][0]) + cp[0][2]), X(cp[1][0]), Y(baseZ(cp[1][0]) + cp[1][2]), m.role === "diagonal" ? "var(--brace)" : "var(--steel)", (m.role === "top_chord" || m.role === "bottom_chord") ? 4 : 2.5);
+    }
+    if (m.role === "crossbeam") el(sv, "rect", {x:X(m.p1[0]) - 3, y:Y(baseZ(m.p1[0]) + m.p1[2]), width:6, height:Math.max(3, 0.15 * sz), fill:"var(--steel)"});
+    if ((m.role === "top_chord" || m.role === "bottom_chord") && m.side === "L" && m.i > 0) line(sv, X(m.p1[0]), Y(baseZ(m.p1[0]) + m.p1[2]) - 7, X(m.p1[0]), Y(baseZ(m.p1[0]) + m.p1[2]) + 7, "#b00020", 1.5);
+  });
+  // dimensions: span (read only), panel, half panel, height, deck top, bottom chord, extension, splits
+  var yd = padT - 30;
+  dimH(sv, X(0), X(F.span), yd, mm(F.span) + "  (posts)", null, "distance between the post pairs - fixed by the posts");
+  var yp = padT - 12;
+  if (lay.n > 1 || true){
+    var p0 = lay.points[0], p1 = lay.points[1];
+    if (design.truss === "warren" || design.truss === "warren_verticals") dimH(sv, X(p0), X((p0 + p1) / 2), yp, mm(lay.L / 2), null, "half panel - the first top node");
+    dimH(sv, X(p1), X(Math.min(lay.points[2] !== undefined ? lay.points[2] : p1, lay.s1)), yp, mm(lay.L), {value:lay.L, unit:"mm", set:function(v){ setDesign("panel_mode", "length"); setDesign("panel_length_m", v); }}, "panel length - click to change (the count follows)");
+  }
+  var dg0 = mems.filter(function(m){ return m.role === "diagonal" && m.side === "L" && m.i === 0; })[0];
+  if (dg0){
+    var tang = el(sv, "text", {x:X((dg0.p1[0] + dg0.p2[0]) / 2) + 10, y:Y(baseZ((dg0.p1[0] + dg0.p2[0]) / 2) + (zb + zt) / 2) + 4, "font-size":12, "class":"lbl"}, fmt(braceAngle(design), 1) + "\u00b0");
+    el(tang, "title", {}, "the side diagonals' angle to the horizontal, as laid out - it follows the panel length and the truss height (the end panels too: their nodes are on the post centrelines)");
+  }
+  dimV(sv, padL - 36, Y(baseZ(lay.s0) + zt), Y(baseZ(lay.s0) + zb), mm(zt - zb), {value:zt - zb, unit:"mm", set:function(v){ setDesign("height_m", v); }}, "truss height, bottom chord line to top chord line - click to change; the frame builds up from the bottom chords");
+  var xe = X(lay.s1) + 14;
+  dimV(sv, xe + 44, Y(baseZ(lay.s1) + Math.max(res.zd, 0)), Y(baseZ(lay.s1) + Math.min(res.zd, 0)), (res.zd >= 0 ? "+" : "") + mm(res.zd), {value:res.zd, unit:"mm", set:function(v){ setDesign("deck_top_offset_m", v); }}, "deck top above the post base - click to change");
+  var tb = el(sv, "text", {x:X(lay.s0) + 6, y:Y(baseZ(lay.s0) + Math.min(zb, res.zu)) + 16, "font-size":12, "class":"dim"}, "bottom chord " + (zb >= 0 ? "+" : "") + mm(zb));
+  tb.textContent = "bottom chord " + (zb >= 0 ? "+" : "") + mm(zb) + (design.bottom_chord_offset_m === null ? " (centred on the cross beams)" : "");
+  el(tb, "title", {}, "the bottom chords' top of steel against the post base (0 = at the post base, the deck top) - click to type another; blank sets it so the chords' centre is at the cross beams' centre");
+  tb.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(tb, {value:zb, unit:"mm", allowBlank:true, blankLabel:"cross beams", set:function(v){ setDesign("bottom_chord_offset_m", v); }}); });
+  if (design.truss !== "vierendeel") dimH(sv, X(half), X(half + design.brace_end_offset_m), Y(baseZ(half) + zb) - 14, mm(design.brace_end_offset_m), {value:design.brace_end_offset_m, unit:"mm", set:function(v){ setDesign("brace_end_offset_m", Math.max(0, v)); }}, "end clearance - the end diagonals (and the plan braces at the posts) stop this short of the post faces; their lines still run to the node where the chord meets the post centreline, so every triangle is the same - click to change");
+  var endText = function(role){ var mode = design[role + "_end"] || "face"; return chordEndName(mode) + (mode === "face" ? ", cutback " + mm(design[role + "_cutback_m"]) : "") + (design.chord_extension_m !== null && design.chord_extension_m !== undefined ? " (overridden by the typed chord extension)" : ""); };
+  var ttc = el(sv, "text", {x:X(lay.s0) + 120, y:Y(baseZ(lay.s0) + zt) - 8, "font-size":12, "class":"dim"}, "top chord to the " + endText("top_chord"));
+  el(ttc, "title", {}, "where the top chords stop at the posts - the post face (less the cutback), the post centre or the far face (the end of the post) - click to change");
+  ttc.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); chordEndRing("top_chord", p[0], p[1]); });
+  var tcb = el(sv, "text", {x:X(ex.d0), y:Y(baseZ(ex.d0) + Math.min(zb, res.zu)) + 44, "font-size":12, "class":"dim"}, "bottom chord to the " + endText("bottom_chord") + " at the posts");
+  el(tcb, "title", {}, "where the bottom chords stop at the posts - the post face (less the cutback), the post centre or the far face (the end of the post) - click to change");
+  tcb.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); chordEndRing("bottom_chord", p[0], p[1]); });
+  var tde = el(sv, "text", {x:X(ex.d0), y:Y(baseZ(ex.d0) + Math.min(zb, res.zu)) + 30, "font-size":12, "class":"dim"}, "deck end " + (ex.d0 <= 0 ? "+" : "") + mm(-ex.d0) + (design.deck_end_m === null ? " (post face)" : ""));
+  el(tde, "title", {}, "where the deck ends, past the post centrelines (mm; negative = inside) - blank is the outer face of the posts");
+  tde.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(tde, {value:-ex.d0, unit:"mm", allowBlank:true, blankLabel:"face", set:function(v){ setDesign("deck_end_m", v); }}); });
+  if (design.chord_extension_m !== null && design.chord_extension_m !== undefined){
+    // an older design's typed chord extension: it sets both chords' ends, over the chord end settings
+    var intoPosts = lay.s0 < half - 1e-6;
+    var te = el(sv, "text", {x:X(lay.s0), y:Y(baseZ(lay.s0) + zt) - 22, "font-size":12, "class":"dim", "text-anchor":"start", style:"fill:#b00020"}, "chord extension typed: ext " + mm(-lay.s0) + (intoPosts ? " - runs " + mm(half - lay.s0) + " into the posts" : "") + " - overrides the chord ends; click, blank = use them");
+    el(te, "title", {}, "an older design typed a chord extension, which sets both chords' ends - clear it to use the top and bottom chord end settings");
+    te.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(te, {value:-lay.s0, unit:"mm", allowBlank:true, blankLabel:"chord ends", set:function(v){ setDesign("chord_extension_m", v); }}); });
+  }
+  // chord pieces: a strip per chord - typed lengths from the start, the variable piece (dashed) takes the rest
+  var ys = {top_chord: H - 112, bottom_chord: H - 66};
+  ["top_chord", "bottom_chord"].forEach(function(role){
+    var y = ys[role], list = chordPieces(role), spans, bad = false;
+    var ce = chordExtent(design, role);
+    try { spans = pieceSpans(ce[0], ce[1], list, design[role + "_split_m"]); } catch (e) { spans = [[ce[0], ce[1]]]; bad = true; }
+    var legacy = !list.length && design[role + "_split_m"] > 0;
+    el(sv, "text", {x:padL - 10, y:y + 14, "text-anchor":"end", "font-size":11, "class":"lbl"}, role === "top_chord" ? "top chord" : "bottom chord");
+    spans.forEach(function(ab, k){
+      var isVar = list.length ? list[k] === null : !legacy, x1 = X(ab[0]), x2 = X(ab[1]), L = ab[1] - ab[0];
+      var r = el(sv, "rect", {x:x1 + 1, y:y, width:Math.max(2, x2 - x1 - 2), height:22, rx:3, fill:isVar ? "#eef3fa" : "#dde5ef", stroke:isVar ? "#0b57d0" : "#8a9bb0", "stroke-width":1, "stroke-dasharray":isVar ? "4 3" : null, "class":"hit"});
+      el(r, "title", {}, isVar ? "variable piece - takes what is left of the chord and stretches or shrinks with it; click its length to set it (the pieces either side give or take the difference equally, none below 500 mm), or the bar for options" : "typed piece - click the length to change it, or the bar for options");
+      var ring = function(ev){ ev.stopPropagation(); ev.preventDefault(); var p = pagePoint(ev); pieceRing(role, k, list, L, p[0], p[1]); };
+      r.addEventListener("click", ring); r.addEventListener("contextmenu", ring);
+      var varEditable = isVar && list.length > 1;
+      var t = el(sv, "text", {x:(x1 + x2) / 2, y:y + 15, "text-anchor":"middle", "font-size":11, "class":(isVar && !varEditable) ? "lbl" : "dim", "font-style":isVar ? "italic" : null, "pointer-events":(x2 - x1) < 24 ? "none" : null}, (x2 - x1) < 24 ? "" : mm(L) + (isVar && list.length ? " var" : ""));
+      if (!isVar) t.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(t, {value:L, unit:"mm", set:function(v){ var l = chordPieces(role); if (!l.length) return; l[k] = Math.max(0.001, v); setPieces(role, l); }}); });
+      else if (varEditable) t.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(t, {value:L, unit:"mm", set:function(v){ setVariableLength(role, v); }}); });
+      else t.addEventListener("click", ring);
+      t.addEventListener("contextmenu", ring);
+    });
+    var plus = el(sv, "text", {x:X(lay.s1) + 10, y:y + 16, "font-size":15, "class":"dim", "font-weight":"700"}, "+");
+    el(plus, "title", {}, "add a split: type the length of a new piece; the variable piece takes the rest");
+    plus.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(plus, {value:lay.L, unit:"mm", set:function(v){ addPiece(role, v); }}); });
+    if (bad) el(sv, "text", {x:X(lay.s1) + 26, y:y + 15, "font-size":11, fill:"#b00020"}, "pieces longer than the chord");
+  });
+  el(sv, "text", {x:W - 8, y:H - 8, "text-anchor":"end", "font-size":10, "class":"lbl"}, "vertical scale x" + fmt(sz / sx, 1));
+
+  // ---- plan from below
+  var pl = $("plan"); clear(pl); var PW = 1000, PH = 250, pp = 56, hw = Math.max(F.tL + halfT(), Math.abs(F.tR - halfT()), res.planes[0]) + 0.1;
+  var psx = (PW - 2 * pp) / lay.total, psy = (PH - 2 * pp) / (2 * hw), PX = function(s){ return pp + (s - lay.s0) * psx; }, PY = function(t){ return PH / 2 - t * psy; };
+  var dk = el(pl, "rect", {x:PX(ex.d0), y:PY(ex.tl), width:(ex.d1 - ex.d0) * psx, height:(ex.tl - ex.tr) * psy, fill:"var(--deck)", "class":"hit"});
+  el(dk, "title", {}, "Deck - " + typeName("deck")); dk.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("deck", p[0], p[1]); });
+  [[0, F.tL], [0, F.tR], [F.span, F.tL], [F.span, F.tR]].forEach(function(p){ el(pl, "rect", {x:PX(p[0] - half), y:PY(p[1] + halfT()), width:Math.max(3, 2 * half * psx), height:Math.max(3, 2 * halfT() * psy), fill:"var(--post)"}); });
+  mems.forEach(function(m){
+    var c = null, w = 2;
+    if (m.role === "bottom_chord") { c = "var(--steel)"; w = 4; } else if (m.role === "crossbeam" || m.role === "stringer") { c = "var(--steel)"; w = m.type_role === "end_crossbeam" && design.types.end_crossbeam ? 4 : 2.5; }
+    else if (m.role === "bracing") c = "var(--brace)"; else if (m.role === "stiffener") c = "var(--stiff)"; else if (m.role === "railing") { c = "var(--rail)"; w = 1.5; }
+    if (c){
+      var cq = cutPts(m);
+      if (m.cuts) line(pl, PX(m.p1[0]), PY(m.p1[1]), PX(m.p2[0]), PY(m.p2[1]), c, 1, {"stroke-dasharray":"4 3", opacity:.8});
+      var l = memberLine(pl, m, PX(cq[0][0]), PY(cq[0][1]), PX(cq[1][0]), PY(cq[1][1]), c, w); if (m.role === "stiffener") l.setAttribute("stroke-dasharray", "6 4");
+    }
+  });
+  if (lay.stations.length > 1){ var tb2 = dimH(pl, PX(lay.stations[0]), PX(lay.stations[1]), pp - 14, mm(lay.B) + "  (" + (lay.bays - 1) + " cross beams between)", {value:lay.bays - 1, unit:"n", min:0, set:function(v){ setDesign("plan_bays", v + 1); }}, "cross beams between the end ones, spread equally - click to type how many (blank in Settings follows the truss panels)"); tb2.setAttribute("text-anchor", "start"); tb2.setAttribute("x", PX(lay.stations[0])); }
+  dimV(pl, pp - 12, PY(ex.tl), PY(ex.tr), mm(ex.tl - ex.tr), null, "deck width - set by the posts and the clearance");
+  var sls = stiffenerTs(design);
+  if (sls.length){ var sA = sls.length > 1 ? sls[0] : ex.tl, sB = sls.length > 1 ? sls[1] : sls[0]; dimV(pl, PW - pp + 16, PY(sA), PY(sB), mm(sA - sB) + (design.stiffener_mode === "count" ? " (" + sls.length + " across)" : ""), {value:sA - sB, unit:"mm", set:function(v){ design.stiffener_mode = "spacing"; setDesign("stiffener_spacing_m", Math.max(0, v)); }}, "stiffener spacing, line to line - click to type it (exact; the set is centred on the floor, as many lines as fit)", true); }
+  var cl = el(pl, "text", {x:PX(ex.d0) + 6, y:PY(ex.tl) + 14, "font-size":11, "class":"dim"}, "clearance " + mm(design.deck_clearance_m));
+  cl.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(cl, {value:design.deck_clearance_m, unit:"mm", set:function(v){ setDesign("deck_clearance_m", Math.max(0, v)); }}); });
+  el(pl, "text", {x:PW / 2, y:PH - 6, "text-anchor":"middle", "font-size":11, "class":"lbl"}, mems.filter(function(m){ return m.role === "crossbeam"; }).length + " cross beams - " + (design.bracing === "zigzag" ? "single diagonals over " + (design.brace_bays || 1) + (design.brace_bays === 1 ? " bay" : " bays") : design.bracing + " bracing") + " - " + (design.stringers_across ? design.stringers_across + " beams between per bay - " : "") + mems.filter(function(m){ return m.role === "stiffener"; }).length + " stiffeners" + (sls.length ? " (" + sls.length + " across" + (design.stiffener_mode === "spacing" ? " at " + mm(design.stiffener_spacing_m) : "") + ")" : "") + " - railing " + typeName("railing"));
+
+  // ---- section
+  var se = $("sect"); clear(se); var SW = 600, SH = 300, sp = 56;
+  var ztop = Math.max(zt, F.post_height) + 0.25, zbot = Math.min(zb, res.zu) - 0.3;
+  var ss = Math.min((SW - 2 * sp) / (2 * hw + 0.6), (SH - 2 * sp) / (ztop - zbot));
+  var SX = function(t){ return SW / 2 - t * ss; }, SY = function(z){ return SH - sp - (z - zbot) * ss; };
+  [F.tL, F.tR].forEach(function(t){ var g = el(se, "rect", {x:SX(t + halfT()), y:SY(zt), width:Math.max(3, 2 * halfT() * ss), height:zt * ss, fill:"var(--post)"}); el(g, "title", {}, "post - the side frames sit on the post centre points"); });
+  var dks = el(se, "rect", {x:SX(ex.tl), y:SY(res.zd), width:(ex.tl - ex.tr) * ss, height:Math.max(2, design.floor_thickness_m * ss), fill:"var(--deck)", stroke:"#a08a60", "class":"hit"});
+  el(dks, "title", {}, "Deck - " + typeName("deck") + " - " + mm(design.floor_thickness_m) + " mm"); dks.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("deck", p[0], p[1]); });
+  var brc = mems.filter(function(m){ return m.role === "bracing"; })[0];
+  if (brc){ var zbr = brc.p1[2], bl = line(se, SX(res.planes[0]), SY(zbr), SX(res.planes[1]), SY(zbr), "var(--brace)", 2, {"stroke-dasharray":"6 4", "class":"hit"}); el(bl, "title", {}, "Plan bracing - its centreline at the bottom chords' centre (" + (design.bottom_chord_depth_m ? mm(design.bottom_chord_depth_m) + " deep) " : "section depth unknown, so at the chord line) ") + "- " + typeName("bracing")); bl.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("bracing", p[0], p[1]); }); }
+  var cbm = mems.filter(function(m){ return m.role === "crossbeam" && !m.type_role; })[0] || mems.filter(function(m){ return m.role === "crossbeam"; })[0];
+  if (cbm){ var cbr = el(se, "rect", {x:SX(res.planes[0]), y:SY(res.zu), width:(res.planes[0] - res.planes[1]) * ss, height:0.18 * ss, fill:"var(--steel)", "class":"hit"}); el(cbr, "title", {}, "Cross beam - " + typeName("crossbeam") + " - top on the floor underside"); cbr.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("crossbeam", p[0], p[1]); }); }
+  mems.filter(function(m){ return m.role === "stringer" && m.i === 0; }).forEach(function(m){ var r = el(se, "rect", {x:SX(m.p1[1]) - 7, y:SY(res.zu), width:14, height:0.18 * ss, fill:"var(--steel)", "class":"hit"}); el(r, "title", {}, "Beam between cross beams - " + typeName("stringer")); r.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("stringer", p[0], p[1]); }); });
+  mems.filter(function(m){ return m.role === "stiffener" && m.i === 0; }).forEach(function(m){ var r = el(se, "rect", {x:SX(m.p1[1]) - 3, y:SY(res.zu), width:6, height:0.1 * ss, fill:"var(--stiff)", "class":"hit"}); el(r, "title", {}, "Deck stiffener - " + typeName("stiffener")); r.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("stiffener", p[0], p[1]); }); });
+  res.planes.forEach(function(t, i){
+    var side = i === 0 ? "L" : "R";
+    var vl = mems.filter(function(m){ return m.role === "vertical" && m.side === side; })[0] || mems.filter(function(m){ return m.role === "diagonal" && m.side === side; })[0];
+    if (vl) memberLine(se, vl, SX(t), SY(zb), SX(t), SY(zt), "var(--steel)", 4);
+    var tc = mems.filter(function(m){ return m.role === "top_chord" && m.side === side; })[0], bc = mems.filter(function(m){ return m.role === "bottom_chord" && m.side === side; })[0];
+    if (tc){ var r1 = el(se, "rect", {x:SX(t) - 8, y:SY(zt) - 8, width:16, height:16, fill:"var(--steel)", "class":"hit" + (selected === tc.key ? " sel" : ""), stroke:selected === tc.key ? "var(--sel)" : "none", "stroke-width":2}); el(r1, "title", {}, "Top chord - " + typeName("top_chord")); r1.addEventListener("click", function(ev){ ev.stopPropagation(); selected = tc.key; var p = pagePoint(ev); memberRing("top_chord", p[0], p[1]); render(); }); }
+    if (bc){ var r2 = el(se, "rect", {x:SX(t) - 8, y:SY(zb) - 8, width:16, height:16, fill:"var(--steel)", "class":"hit", stroke:selected === bc.key ? "var(--sel)" : "none", "stroke-width":2}); el(r2, "title", {}, "Bottom chord - " + typeName("bottom_chord")); r2.addEventListener("click", function(ev){ ev.stopPropagation(); selected = bc.key; var p = pagePoint(ev); memberRing("bottom_chord", p[0], p[1]); render(); }); }
+  });
+  mems.filter(function(m){ return m.role === "railing"; }).forEach(function(m){ var rl = line(se, SX(m.p1[1]), SY(res.zd), SX(m.p1[1]), SY(res.zd + 1.1), "var(--rail)", 3, {"class":"hit"}); el(rl, "title", {}, "Railing - " + typeName("railing")); rl.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); memberRing("railing", p[0], p[1]); }); });
+  dimV(se, SX(res.planes[0]) + 26, SY(zt), SY(zb), mm(zt - zb), {value:zt - zb, unit:"mm", set:function(v){ setDesign("height_m", v); }}, "truss height - click to change", true);
+  dimH(se, SX(res.planes[0]), SX(res.planes[1]), SY(zt) - 18, mm(res.planes[0] - res.planes[1]) + " (post centres)", null, "side frames on the post centres");
+  dimH(se, SX(ex.tl), SX(ex.tr), SY(res.zd) + 48 + Math.max(2, design.floor_thickness_m * ss), mm(ex.tl - ex.tr) + "  deck", null, "deck width");
+  var sls2 = stiffenerTs(design);
+  if (sls2.length){ var ySd = SY(res.zu) + 0.1 * ss + 14; dimH(se, SX(ex.tl), SX(sls2[0]), ySd, mm(ex.tl - sls2[0]), null, "deck edge to the first stiffener (the set is centred on the floor)"); if (sls2.length > 1) dimH(se, SX(sls2[0]), SX(sls2[1]), ySd, mm(sls2[0] - sls2[1]), {value:sls2[0] - sls2[1], unit:"mm", set:function(v){ design.stiffener_mode = "spacing"; setDesign("stiffener_spacing_m", Math.max(0, v)); }}, "stiffener spacing, line to line - click to type it"); }
+  var rails = mems.filter(function(m){ return m.role === "railing"; });
+  if (rails.length === 2){
+    var rw = Math.abs(rails[0].p1[1] - rails[1].p1[1]);
+    dimH(se, SX(Math.max(rails[0].p1[1], rails[1].p1[1])), SX(Math.min(rails[0].p1[1], rails[1].p1[1])), SY(res.zd + 1.1) - 10, mm(rw) + " railing to railing" + (design.railing_width_m ? "" : " (deck less inset)"), {value:rw, unit:"mm", allowBlank:true, blankLabel:"deck", set:function(v){ setDesign("railing_width_m", v === null ? null : Math.max(0.1, v)); }}, "railing width, centred on the bridge centreline - click to type it; blank follows the deck edges less the inset");
+  } else {
+    var rp0 = railingTs(design, ex);
+    [rp0[0], rp0[1]].forEach(function(tg){ var gl = line(se, SX(tg), SY(res.zd), SX(tg), SY(res.zd + 1.1), "#9aa", 2, {"stroke-dasharray":"5 4", "class":"hit"}); el(gl, "title", {}, "no railing - click to choose a railing type (hosted on the deck)"); gl.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); familyPop("railing", p[0], p[1]); }); });
+    var gt = el(se, "text", {x:SX(0), y:SY(res.zd + 1.1) - 8, "text-anchor":"middle", "font-size":11, "class":"dim"}, "no railing - click to choose");
+    gt.addEventListener("click", function(ev){ ev.stopPropagation(); var p = pagePoint(ev); familyPop("railing", p[0], p[1]); });
+  }
+  var rt = el(se, "text", {x:SW - 8, y:SH - 8, "text-anchor":"end", "font-size":11, "class":"dim"}, "railing inset " + mm(design.railing_inset_m));
+  rt.addEventListener("click", function(ev){ ev.stopPropagation(); inlineEdit(rt, {value:design.railing_inset_m, unit:"mm", set:function(v){ setDesign("railing_inset_m", Math.max(0, v)); }}); });
+  el(se, "text", {x:8, y:SH - 8, "font-size":11, "class":"lbl"}, "floor " + mm(design.floor_thickness_m) + " mm - cross beam top at " + (res.zu >= 0 ? "+" : "") + mm(res.zu));
+  $("mirSpan").classList.toggle("on", !!design.brace_mirror_span);
+  $("mirAcross").classList.toggle("on", !!design.brace_mirror_across);
+  draw3d();
+}
+function levelRing(key, which, x, y){
+  openRadial(x, y, which + " level", [
+    {label:"Type level...", run:function(){ var ef = effFrame(design), ex = deckExtent(design), s = key === "level_start_m" ? ex.d0 : ex.d1; inlineEditAt(x, y, {value:ef.z0 + ef.gradient * s + design.deck_top_offset_m + SHARED, unit:"level", allowBlank:true, blankLabel:"posts", set:function(v){ setDesign(key, v); }}); }},
+    {label:"Use post base", run:function(){ setDesign(key, null); }},
+    {label:"Truss height...", run:function(){ inlineEditAt(x, y, {value:trussHeight(design), unit:"mm", set:function(v){ setDesign("height_m", v); }}); }}
+  ]);
+}
+function inlineEditAt(x, y, spec){ var fake = {getBoundingClientRect:function(){ return {left:x - window.scrollX, top:y - window.scrollY, width:80}; }}; inlineEdit(fake, spec); }
+
+// ---- 3D (an azimuth / elevation camera into SVG, as the DataCentreForge window) ----
+var V3 = $("v3"), cam = {az:-35, el:25, s:1, px:0, py:0, cx:0, cy:0, cz:0}, prims = [], drag3 = null;
+function v3Rect(){ var r = V3.getBoundingClientRect(); return {width:Math.max(10, r.width), height:Math.max(10, r.height)}; }
+function proj(p){
+  var r = v3Rect(), a = cam.az * Math.PI / 180, e = cam.el * Math.PI / 180;
+  var x = p[0] - cam.cx, y = p[1] - cam.cy, z = p[2] - cam.cz;
+  var X = x * Math.cos(a) + y * Math.sin(a), U = -x * Math.sin(a) + y * Math.cos(a);
+  var up = z * Math.cos(e) + U * Math.sin(e), near = z * Math.sin(e) - U * Math.cos(e);
+  return [r.width / 2 + cam.px + X * cam.s, r.height / 2 + cam.py - up * cam.s, near];
+}
+function world3(m){ var ef = effFrame(design), c = cutPts(m), a = c[0], b = c[1]; return [[a[0], a[1], ef.z0 + ef.gradient * a[0] + a[2]], [b[0], b[1], ef.z0 + ef.gradient * b[0] + b[2]]]; }   // as built: less any end cuts
+function pts3(){
+  var out = [], ef = effFrame(design), half = F.post_size / 2;
+  if (!model) return out;
+  model.members.forEach(function(m){ var w = world3(m); out.push(w[0], w[1]); });
+  [[0, F.tL], [0, F.tR], [F.span, F.tL], [F.span, F.tR]].forEach(function(p){ out.push([p[0] - half, p[1] - halfT(), ef.z0 + ef.gradient * p[0]], [p[0] + half, p[1] + halfT(), ef.z0 + ef.gradient * p[0] + model.zt]); });
+  return out;
+}
+function fit3d(){
+  var pts = pts3(); if (!pts.length) return draw3d();
+  var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  pts.forEach(function(p){ for (var i = 0; i < 3; i++){ lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); } });
+  cam.cx = (lo[0] + hi[0]) / 2; cam.cy = (lo[1] + hi[1]) / 2; cam.cz = (lo[2] + hi[2]) / 2; cam.s = 1; cam.px = 0; cam.py = 0;
+  var r = v3Rect(), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(function(p){ var q = proj(p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+  cam.s = Math.max(0.5, Math.min(400, Math.min((r.width - 60) / Math.max(1, x1 - x0), (r.height - 60) / Math.max(1, y1 - y0))));
+  cam.px = -((x0 + x1) / 2 - r.width / 2) * cam.s; cam.py = -((y0 + y1) / 2 - r.height / 2) * cam.s;
+  draw3d();
+}
+function colorOf(role){ return role === "diagonal" || role === "bracing" ? "#8a9bb0" : role === "stiffener" ? "#b36b00" : role === "railing" ? "#2e7d32" : "#3a4a5c"; }
+function draw3d(){
+  clear(V3); prims = []; if (!model) return;
+  var ef = effFrame(design), half = F.post_size / 2, ex = model.deck;
+  // deck as a face
+  var dz = function(s){ return ef.z0 + ef.gradient * s + design.deck_top_offset_m; };
+  var deckPts = [[ex.d0, ex.tl, dz(ex.d0)], [ex.d1, ex.tl, dz(ex.d1)], [ex.d1, ex.tr, dz(ex.d1)], [ex.d0, ex.tr, dz(ex.d0)]].map(proj);
+  prims.push({kind:"poly", pts:deckPts, fill:"var(--deck)", near:deckPts.reduce(function(a, q){ return a + q[2]; }, 0) / 4, role:"deck"});
+  // posts as boxes (12 edges)
+  [[0, F.tL], [0, F.tR], [F.span, F.tL], [F.span, F.tR]].forEach(function(p){
+    var z0 = ef.z0 + ef.gradient * p[0], z1 = z0 + model.zt, c = [];
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(d){ c.push([p[0] + d[0] * half, p[1] + d[1] * halfT()]); });
+    for (var i = 0; i < 4; i++){ var a = c[i], b = c[(i + 1) % 4];
+      [[a, z0, b, z0], [a, z1, b, z1], [a, z0, a, z1]].forEach(function(e){ var q1 = proj([e[0][0], e[0][1], e[1]]), q2 = proj([e[2][0], e[2][1], e[3]]); prims.push({kind:"seg", a:q1, b:q2, color:"var(--post)", w:3, near:(q1[2] + q2[2]) / 2, role:"post"}); }); }
+  });
+  model.members.forEach(function(m){ var w = world3(m), q1 = proj(w[0]), q2 = proj(w[1]); prims.push({kind:"seg", a:q1, b:q2, color:colorOf(m.role), w:(m.role === "top_chord" || m.role === "bottom_chord") ? 4 : (m.role === "railing" || m.role === "stiffener") ? 1.5 : 2.2, near:(q1[2] + q2[2]) / 2, m:m, role:tRole(m), dash:m.role === "stiffener" ? "5 3" : null}); });
+  // far first; the members under the deck are drawn before the deck when seen from
+  // above (the deck hides them) and after it when seen from below
+  var fromAbove = Math.sin(cam.el * Math.PI / 180) > 0, UNDER = {crossbeam:1, bracing:1, stringer:1, stiffener:1};
+  var deckPrim = prims.filter(function(p){ return p.kind === "poly"; })[0];
+  prims.forEach(function(p){ if (deckPrim && p.kind === "seg" && p.m && UNDER[p.m.role]) p.near = deckPrim.near + (fromAbove ? -1e-3 : 1e-3); });
+  prims.sort(function(a, b){ return a.near - b.near; });
+  prims.forEach(function(p){
+    if (p.kind === "poly"){ var pg = el(V3, "polygon", {points:p.pts.map(function(q){ return q[0] + "," + q[1]; }).join(" "), fill:p.fill, opacity:.96, stroke:"#a08a60"}); p.node = pg; }
+    else { var l = line(V3, p.a[0], p.a[1], p.b[0], p.b[1], p.color, p.w, {"stroke-dasharray":p.dash}); if (p.m && selected === p.m.key) l.setAttribute("stroke", "var(--sel)"); p.node = l; }
+  });
+  // axis note
+  el(V3, "text", {x:8, y:v3Rect().height - 8, "font-size":11, "class":"lbl"}, "az " + Math.round(cam.az) + " el " + Math.round(cam.el) + " - " + (model.members.length) + " members");
+}
+function distSeg(p, a, b){ var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0; return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy)); }
+function pick3d(sp){
+  var best = null, bd = 8;
+  for (var i = prims.length - 1; i >= 0; i--){ var p = prims[i]; if (p.kind !== "seg" || !p.m) continue; var d = distSeg(sp, p.a, p.b); if (d < bd){ bd = d; best = p; } }
+  if (best) return best;
+  var deck = prims.filter(function(p){ return p.kind === "poly"; })[0];
+  if (deck && pointInPoly(sp, deck.pts)) return deck;
+  return null;
+}
+function pointInPoly(pt, poly){ var c = false; for (var i = 0, j = poly.length - 1; i < poly.length; j = i++){ var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1]; if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
+var sp3 = function(e){ var r = V3.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function wrap180(a){ return ((a + 180) % 360 + 360) % 360 - 180; }
+V3.addEventListener("pointerdown", function(e){ closeRadial(); closePop(); e.preventDefault(); V3.setPointerCapture(e.pointerId); var sp = sp3(e); drag3 = {sx:sp[0], sy:sp[1], az:cam.az, el:cam.el, px:cam.px, py:cam.py, pan:e.button === 2 || e.button === 1 || e.shiftKey, button:e.button, moved:false}; });
+V3.addEventListener("pointermove", function(e){
+  var sp = sp3(e);
+  if (!drag3){ var h = pick3d(sp); V3.style.cursor = h ? "pointer" : "grab"; $("info3d").textContent = h ? (h.m ? ROLES[tRole(h.m)] + " " + h.m.key + " - " + typeName(tRole(h.m)) + " - " + fmt(len3(h.m), 2) + " m" : "Deck - " + typeName("deck")) : "Hover a member to see what it is; right-click it for its family."; return; }
+  var dx = sp[0] - drag3.sx, dy = sp[1] - drag3.sy;
+  if (!drag3.moved && Math.hypot(dx, dy) <= 3) return; drag3.moved = true;
+  if (drag3.pan){ cam.px = drag3.px + dx; cam.py = drag3.py + dy; } else { cam.az = wrap180(drag3.az - dx * 0.5); cam.el = wrap180(drag3.el + dy * 0.5); }
+  V3.style.cursor = drag3.pan ? "move" : "grabbing"; draw3d();
+});
+V3.addEventListener("pointerup", function(e){
+  var d = drag3; drag3 = null; V3.style.cursor = "grab"; if (!d || d.moved) return;
+  var sp = sp3(e), h = pick3d(sp), p = pagePoint(e);
+  if (d.button === 2 || e.ctrlKey){ if (h){ selected = h.m ? h.m.key : null; render(); memberRing(h.role, p[0], p[1]); } else openRadial(p[0], p[1], "3D view", [{label:"Fit", run:fit3d}, {label:"Iso", run:function(){ cam.az = -35; cam.el = 25; fit3d(); }}, {label:"From below", run:function(){ cam.az = -35; cam.el = -30; fit3d(); }}, {label:"Side", run:function(){ cam.az = 0; cam.el = 0; fit3d(); }}]); return; }
+  selected = h && h.m ? h.m.key : null; render();
+});
+V3.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+V3.addEventListener("wheel", function(e){ e.preventDefault(); var r = v3Rect(), sp = sp3(e), ns = Math.max(0.5, Math.min(400, cam.s * Math.exp(-e.deltaY * 0.0016))), g = ns / cam.s; cam.px = sp[0] - r.width / 2 - (sp[0] - r.width / 2 - cam.px) * g; cam.py = sp[1] - r.height / 2 - (sp[1] - r.height / 2 - cam.py) * g; cam.s = ns; draw3d(); }, {passive:false});
+$("mirSpan").onclick = function(){ setDesign("brace_mirror_span", !design.brace_mirror_span); };
+$("mirAcross").onclick = function(){ setDesign("brace_mirror_across", !design.brace_mirror_across); };
+$("fit3d").onclick = fit3d; $("iso3d").onclick = function(){ cam.az = -35; cam.el = 25; fit3d(); }; $("under3d").onclick = function(){ cam.az = -35; cam.el = -30; fit3d(); };
+new ResizeObserver(function(){ draw3d(); }).observe(V3);
+
+// ---- header controls, save / load ----
+function fillSelect(sel, items, value){ sel.innerHTML = ""; items.forEach(function(it){ var o = document.createElement("option"); o.value = it[0]; o.textContent = it[1]; sel.appendChild(o); }); if (value !== undefined && value !== null) sel.value = String(value); }
+function write(){ $("name").value = DATA.name || "Bridge 1"; fillSelect($("truss"), TRUSSES, design.truss); render(); }
+
+// ---- undo / redo: every change to the design is a step - one click, or typing in a box within
+// half a second of the last key; loading a file and Defaults are steps too
+var HIST = {undo:[], redo:[], committed:null, timer:null, restoring:false, LIMIT:200};
+function histSnap(){ return JSON.stringify(design); }
+function histCommit(){
+  if (HIST.timer){ clearTimeout(HIST.timer); HIST.timer = null; }
+  var now = histSnap();
+  if (HIST.committed === null){ HIST.committed = now; histButtons(); return; }
+  if (now === HIST.committed) return;
+  HIST.undo.push(HIST.committed); if (HIST.undo.length > HIST.LIMIT) HIST.undo.shift();
+  HIST.redo = []; HIST.committed = now; histButtons();
+}
+function histTouch(){ if (HIST.restoring || HIST.committed === null) return; if (HIST.timer) clearTimeout(HIST.timer); HIST.timer = setTimeout(histCommit, 500); }
+var HIST_NAMES = {truss:"truss type", panel_length_m:"panel length", panels:"panel count", panel_mode:"panels by", height_m:"truss height",
+  level_start_m:"start level", level_end_m:"end level", bottom_chord_offset_m:"bottom chord level", bottom_chord_cutback_m:"bottom chord cutback",
+  top_chord_cutback_m:"top chord cutback", top_chord_pieces:"top chord pieces", bottom_chord_pieces:"bottom chord pieces",
+  top_chord_end:"top chord ends", bottom_chord_end:"bottom chord ends",
+  chord_extension_m:"chord extension", brace_end_offset_m:"end clearance", deck_top_offset_m:"deck top", deck_end_m:"deck ends",
+  deck_clearance_m:"deck clearance", plan_bays:"cross beams between", bracing:"plan bracing", brace_bays:"bays per diagonal",
+  split_x:"X split", brace_mirror_span:"mirror along", brace_mirror_across:"mirror across", stringers_across:"beams between",
+  stiffener_mode:"stiffeners by", stiffener_spacing_m:"stiffener spacing", stiffeners_across:"stiffener count", stiffener_gap_m:"stiffener end gap",
+  railing_width_m:"railing width", railing_inset_m:"railing inset", level:"Revit level", end_posts:"end posts"};
+function histWhat(a, b){
+  // what differs between two snapshots, in words
+  var x = JSON.parse(a), y = JSON.parse(b), out = [];
+  Object.keys(Object.assign({}, x, y)).forEach(function(k){
+    if (/_depth_m$|^floor_thickness_m$/.test(k)) return;          // follow the types
+    if (k === "types"){ var tx = x.types || {}, ty = y.types || {}; Object.keys(Object.assign({}, tx, ty)).forEach(function(r){ if (String(tx[r]) !== String(ty[r])) out.push((ROLES[r === "floor" ? "deck" : r] || r).toLowerCase() + " family"); }); return; }
+    if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) out.push(HIST_NAMES[k] || k.replace(/_m$/, "").replace(/_/g, " "));
+  });
+  return out.length ? (out.length > 3 ? out.slice(0, 3).join(", ") + " and " + (out.length - 3) + " more" : out.join(", ")) : "a change";
+}
+function histButtons(){
+  var u = $("undo"), r = $("redo");
+  u.disabled = !HIST.undo.length; r.disabled = !HIST.redo.length;
+  u.title = HIST.undo.length ? "Undo " + histWhat(HIST.undo[HIST.undo.length - 1], HIST.committed) + " (Ctrl+Z)" : "Nothing to undo";
+  r.title = HIST.redo.length ? "Redo " + histWhat(HIST.committed, HIST.redo[HIST.redo.length - 1]) + " (Ctrl+Y)" : "Nothing to redo";
+}
+function histStep(back){
+  histCommit();                                   // a change still waiting becomes its own step first
+  var from = back ? HIST.undo : HIST.redo, to = back ? HIST.redo : HIST.undo;
+  if (!from.length){ $("status").textContent = back ? "Nothing to undo." : "Nothing to redo."; return; }
+  var target = from.pop(), what = histWhat(HIST.committed, target);
+  to.push(HIST.committed); HIST.committed = target;
+  HIST.restoring = true;
+  try { design = JSON.parse(target); closeRadial(); closePop(); fillSelect($("truss"), TRUSSES, design.truss); render(); }
+  finally { HIST.restoring = false; }
+  histButtons();
+  $("status").textContent = (back ? "Undone: " : "Redone: ") + what + ".";
+}
+$("undo").addEventListener("click", function(){ histStep(true); });
+$("redo").addEventListener("click", function(){ histStep(false); });
+document.addEventListener("keydown", function(ev){
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+  var t = ev.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+  if (typing) return;                             // a text box keeps its own undo
+  var k = (ev.key || "").toLowerCase();
+  if (k === "z" && !ev.shiftKey){ ev.preventDefault(); histStep(true); }
+  else if (k === "y" || (k === "z" && ev.shiftKey)){ ev.preventDefault(); histStep(false); }
+});
+$("truss").addEventListener("change", function(){ setDesign("truss", $("truss").value); });
+$("settings").addEventListener("click", function(ev){ ev.stopPropagation(); var r = ev.target.getBoundingClientRect(); settingsPop(r.left, r.bottom); });
+function safeName(s){ return (s || "bridge").replace(/[^A-Za-z0-9_\-]+/g, "_"); }
+// ---- saving: the browser's save-file API writes the same file again on every save (Chrome, Edge);
+// where it is missing (Firefox) the design is downloaded, which makes a numbered copy
+var saveHandle = null;
+function designText(){
+  var name = $("name").value.trim() || "Bridge 1";
+  var out = {kind:"pymep-bridge", name:name, design:design, source:DATA.source, saved:new Date().toISOString(), model:DATA.model, span_m:F.span};
+  return {name:"bridge_" + safeName(name) + ".json", text:JSON.stringify(out, null, 2)};
+}
+function downloadDesign(d){
+  var blob = new Blob([d.text], {type:"application/json"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = d.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  $("status").textContent = "Saved " + d.name + " to Downloads (a numbered copy if it was there already; Build Bridge takes the newest) - now run Bridges > Build Bridge in Revit.";
+}
+function saveDesign(pickAgain){
+  var d = designText();
+  if (!window.showSaveFilePicker){ downloadDesign(d); return; }
+  var getHandle = (saveHandle && !pickAgain) ? Promise.resolve(saveHandle)
+    : window.showSaveFilePicker({suggestedName:d.name, startIn:"downloads", types:[{description:"DCForge bridge design", accept:{"application/json":[".json"]}}]});
+  getHandle.then(function(h){
+    saveHandle = h;
+    return h.createWritable().then(function(w){ return w.write(d.text).then(function(){ return w.close(); }); }).then(function(){
+      $("status").textContent = "Saved " + h.name + (pickAgain ? "" : " (overwritten in place)") + " - now run Bridges > Build Bridge in Revit. Save again overwrites it; Save as... picks another file.";
+    });
+  }).catch(function(e){
+    if (e && e.name === "AbortError"){ $("status").textContent = "Save cancelled."; return; }
+    saveHandle = null; downloadDesign(d);
+  });
+}
+$("save").addEventListener("click", function(){ saveDesign(false); });
+$("saveas").addEventListener("click", function(){ saveDesign(true); });
+$("load").addEventListener("click", function(){ $("file").click(); });
+$("file").addEventListener("change", function(){
+  var f = this.files[0]; if (!f) return; var rd = new FileReader();
+  rd.onload = function(){ try { var d = JSON.parse(rd.result); if (d.kind !== "pymep-bridge") throw new Error("not a bridge design");
+    design = JSON.parse(JSON.stringify(DEFAULTS)); Object.keys(d.design || {}).forEach(function(k){ design[k] = d.design[k]; }); design.floor_thickness_m = floorThickness(); design.bottom_chord_depth_m = chordDepth(); design.crossbeam_depth_m = typeDepth("crossbeam");
+    if (d.name) DATA.name = d.name; write(); fit3d(); $("status").textContent = "Loaded " + f.name + "."; } catch (e) { $("status").textContent = "Could not load: " + e; } };
+  rd.readAsText(f);
+});
+$("reset").addEventListener("click", function(){ design = JSON.parse(JSON.stringify(DEFAULTS)); applyModelDefaults(); write(); fit3d(); });
+function applyModelDefaults(){
+  if (DATA.design) Object.keys(DATA.design).forEach(function(k){ design[k] = DATA.design[k]; });
+  design.types = design.types || {};
+  if (!design.level && DATA.levels && DATA.levels.length){ var below = DATA.levels.filter(function(l){ return l.elevation_m <= F.z0; }); design.level = String((below.length ? below[below.length - 1] : DATA.levels[0]).id); }
+  if (!design.types.floor && DATA.floor_types && DATA.floor_types.length) design.types.floor = String(DATA.floor_types[0].id);
+  var known = function(list, id){ return (list || []).some(function(t){ return String(t.id) === String(id); }); };
+  if (design.types.floor && !known(DATA.floor_types, design.types.floor)) delete design.types.floor;
+  if (DATA.framing_types && DATA.framing_types.length) FRAMING.forEach(function(r){ if (!design.types[r] || !known(DATA.framing_types, design.types[r])) design.types[r] = String(DATA.framing_types[0].id); });
+  if (design.types.stiffener && design.types.stiffener !== "none" && !known(DATA.stiffener_types, design.types.stiffener)) delete design.types.stiffener;
+  if (design.types.railing && design.types.railing !== "none" && !known(DATA.railing_types, design.types.railing)) design.types.railing = "none";
+  if (!design.types.stiffener) design.types.stiffener = (DATA.stiffener_types && DATA.stiffener_types.length) ? String(DATA.stiffener_types[0].id) : "none";
+  if (!design.types.railing) design.types.railing = "none";
+  design.floor_thickness_m = floorThickness();
+  design.bottom_chord_depth_m = chordDepth();
+  design.crossbeam_depth_m = typeDepth("crossbeam");
+}
+(function init(){
+  if (!DATA){ $("status").textContent = "No data - open this page from Revit (Bridges > Bridge Builder)."; DATA = {}; }
+  var missing = [];
+  if (!(DATA.framing_types || []).length) missing.push("structural framing types");
+  if (!(DATA.floor_types || []).length) missing.push("floor types");
+  if (missing.length) $("status").innerHTML = '<span class="warn">The model gave no ' + missing.join(" or ") + ' - load the families and open the builder again.</span>';
+  applyModelDefaults(); write(); fit3d();
+  histCommit();                                   // the opening design is where undo stops
+})();
+</script>
+</body>
+</html>

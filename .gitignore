@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+installer/stage/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+.claude/settings.local.json
