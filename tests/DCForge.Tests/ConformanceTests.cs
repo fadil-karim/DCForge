@@ -69,6 +69,35 @@ namespace DCForge.Tests
             Assert.True(problems.Count == 0, string.Join("\n", problems));
         }
 
+        /// <summary>
+        /// The other direction: a button in the ribbon with no command behind
+        /// it. pyMEP has 61 buttons; every one of them has to be here.
+        /// </summary>
+        [Fact]
+        public void Every_ribbon_button_has_its_command()
+        {
+            RibbonManifest manifest = Manifest();
+            var files = new HashSet<string>(
+                Sources("src/DCForge/Commands", "*Command.cs").Select(f => Path.GetFileNameWithoutExtension(f)),
+                StringComparer.Ordinal);
+            List<RibbonItemDef> buttons = manifest.Buttons().ToList();
+            Assert.Equal(61, buttons.Count);
+            var missing = new List<string>();
+            foreach (RibbonItemDef button in buttons)
+            {
+                const string prefix = "DCForge.Commands.";
+                if (!button.Class.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    missing.Add(button.Class + ": not a DCForge.Commands class");
+                    continue;
+                }
+                string name = button.Class.Substring(prefix.Length);
+                if (!files.Contains(name))
+                    missing.Add(button.Class + ": no src/DCForge/Commands/" + manifest.PanelOf(button).Key + "/" + name + ".cs");
+            }
+            Assert.True(missing.Count == 0, string.Join("\n", missing));
+        }
+
         [Fact]
         public void Every_dialog_has_its_class_and_setup_call()
         {
