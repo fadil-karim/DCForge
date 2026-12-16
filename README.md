@@ -66,6 +66,18 @@ powershell -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Year 2025
 One build per Revit year: .NET Framework 4.8 for Revit 2022 - 2024, .NET 8
 for 2025 and 2026, .NET 10 for 2027.
 
+**Checking number text against IronPython.** pyMEP runs on IronPython, and
+IronPython prints some numbers differently on .NET Framework (Revit 2022 -
+2024) than on .NET 8 and later. `tools/pyparity.ps1` runs some 40,000
+formatting cases through IronPython 2.7.12 itself and through DCForge on the
+runtime named, and fails on any difference; the build workflow runs it on
+both:
+
+```powershell
+tools\pyparity.ps1 -Framework net48      # Windows only
+tools\pyparity.ps1 -Framework net8.0     # also runs under pwsh on Linux
+```
+
 **Checking dashboard exports.** `tools/VerifyExports` checks the 3D utilities
 viewer's dashboard exports (`STRUCTS-*.json`, `PIPES-*.json`) against the
 LandXML they came from. It is pyMEP's `scripts/verify_exports.py` rebuilt as
