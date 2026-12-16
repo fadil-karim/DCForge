@@ -50,7 +50,7 @@
               "type": "pushbutton",
               "name": "InstallUpdate",
               "title": "Install Update",
-              "tooltip": "Downloads the newest published {brand} build from GitHub (latest release, else the newest tagged release) and installs it in one go. The previous version's folder is removed after a successful install (any version can be reinstalled from Settings > Updates > Downgrade / reinstall); a failed install leaves the running version untouched. The ribbon SWITCHES OVER AUTOMATICALLY once the install succeeds, so the new version is live straight away - when Revit will not allow that in the running session, it is live from the next Revit start. Configure 'github_repo' / 'github_token' in pyMEP_settings.json if needed.",
+              "tooltip": "Downloads the newest published {brand} build from GitHub (latest release, else the newest tagged release) and installs it in one go. The previous version's folder is removed after a successful install (any version can be reinstalled from Settings > Updates > Downgrade / reinstall); a failed install leaves the running version untouched. The ribbon SWITCHES OVER AUTOMATICALLY once the install succeeds, so the new version is live straight away - when Revit will not allow that in the running session, it is live from the next Revit start. Configure 'dcforge_github_repo' / 'github_token' in pyMEP_settings.json if needed.",
               "author": "Glent Group",
               "class": "DCForge.Commands.InstallUpdateCommand",
               "source": "pyMEP.tab/00_Setup.panel/SetupTools.stack/InstallUpdate.pushbutton",
