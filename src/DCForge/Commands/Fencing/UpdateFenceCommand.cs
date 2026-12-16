@@ -401,7 +401,8 @@ namespace DCForge.Commands
                     List<double> missed;
                     int failed;
                     string action, note;
-                    var coordParams = (Py.Str(eff["easting_param"]), Py.Str(eff["northing_param"]));
+                    var coordParams = (eff["easting_param"] == null ? null : Py.Str(eff["easting_param"]),
+                                       eff["northing_param"] == null ? null : Py.Str(eff["northing_param"]));
                     if (pairs != null)
                     {
                         var elByUid = new Dictionary<object, Element>();

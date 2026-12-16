@@ -240,7 +240,8 @@ namespace DCForge.Commands
                     extraRot: Py.Radians(Py.Float(opt["rotation_deg"])),
                     panelSymbol: panelSymbol,
                     panelWidthParam: Py.Truthy(pwp) ? Py.Str(pwp) : null,
-                    coordParams: (Py.Str(opt["easting_param"]), Py.Str(opt["northing_param"])),
+                    coordParams: (opt["easting_param"] == null ? null : Py.Str(opt["easting_param"]),
+                                  opt["northing_param"] == null ? null : Py.Str(opt["northing_param"])),
                     marks: FenceTools.Marks(markOn, markPrefix, dists.Count),
                     toc: toc, tocProblems: tocProbs, cfg: cfgForDims);
                 t.Commit();

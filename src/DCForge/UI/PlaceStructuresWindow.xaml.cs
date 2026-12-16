@@ -301,7 +301,9 @@ namespace DCForge.UI
             Action<ComboBox, object> sel = (combo, val) =>
             {
                 if (!Py.Truthy(val)) return;
-                string want = Py.Str(val);
+                // str(item) == val: a stored value that is not text never matched
+                string want = val as string;
+                if (want == null) return;
                 for (int i = 0; i < combo.Items.Count; i++)
                 {
                     string have = Py.Str(combo.Items[i]);
