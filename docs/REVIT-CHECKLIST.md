@@ -132,8 +132,29 @@ what pyMEP does on the same model.
 
 ## Fencing
 
-### Fence Configs, Place New Fence, Update Fence, Fence Network
-- [ ] (to be filled in when the Fencing tools are merged)
+### Fence Configs
+- [ ] Both dialogs open; double-click a row to edit; Add new, Move up / down, Delete.
+- [ ] The search boxes narrow the post / foundation / panel combos and keep focus.
+- [ ] The column-size list follows the picked post family.
+- [ ] Picks and terrains that are not in the model are tinted red.
+- [ ] Export the settings and import them again (also a file that is not a fence settings export).
+
+### Place New Fence
+- [ ] The dialog; pick a line and a terrain; posts, foundations and panels placed on the terrain by ray-cast.
+- [ ] End posts / foundations, rotation, marks, survey coordinates and top-of-concrete parameters written.
+- [ ] A terrain in a linked model; the record added to `fences.json`.
+
+### Update Fence
+- [ ] Move a fence line: posts moved or rebuilt; edit its configuration: rebuilt with the new families.
+- [ ] A configuration whose family has been removed from the model: reported failed, and the old posts are already deleted (as in pyMEP).
+- [ ] New lines touching a recorded network are adopted; superseded network records are merged; posts deleted by hand drop the fence.
+- [ ] The summary table and the closing alert.
+
+### Fence Network
+- [ ] Lines in several styles bound to configurations: corners, double posts, in-between stations, marks, panels.
+- [ ] The preview / confirmation and the renamed-style hint.
+- [ ] On host terrain the network is recorded; on a linked terrain the log says it could not be recorded (as in pyMEP).
+- [ ] Run again over the same lines: the older network record is superseded.
 
 ## Path
 

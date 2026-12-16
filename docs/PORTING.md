@@ -570,13 +570,11 @@ release flow.
 Everything below was checked against the code as it is now. Number text,
 JSON text and the other IronPython runtime quirks are section 7.1, not
 repeated here. Groups follow the ribbon (`content/ribbon.json`); "All
-tools" comes first and the console tool outside the ribbon last. The
-Fencing panel (Fence Configs, Place New Fence, Update Fence, Fence
-Network) is not in this section yet.
+tools" comes first and the console tool outside the ribbon last.
 
 What was compared mechanically and found identical: the 20 panel titles,
 the 61 button titles and authors, the order of panels and buttons (the
-order pyMEP's startup hook sorted the tab into), all 34 dialog layouts
+order pyMEP's startup hook sorted the tab into), all 37 dialog layouts
 apart from the root line carrying `x:Class`, and all 118 icons (byte for
 byte). The three bundled HTML pages differ only where visible text names
 the product.
@@ -585,7 +583,7 @@ the product.
 
 These served pyRevit or the external Python and mean nothing in a
 compiled add-in. Of pyMEP's 2004 Python functions, the ones listed here
-are the only ones without a C# counterpart (the Fencing scripts aside).
+are the only ones without a C# counterpart.
 
 **All tools**
 
@@ -637,6 +635,15 @@ are the only ones without a C# counterpart (the Fencing scripts aside).
   `Brand.Text` (section 8). Data names stay pyMEP's so both products work
   on the same models and files. The consequence for text that meant the
   real pyMEP is in 13.4.
+* The windows pyRevit provided. The alert, the list picker, the option
+  switch, the text prompt, the progress bar and the output window are
+  DCForge's own (`Forms`, `Output`, section 5): pyRevit is GPL and none of
+  its code, layouts or style sheets is copied. They take the same
+  arguments, show the same texts and return the same values. Their look
+  follows pyRevit's without being a pixel copy - most visibly the output
+  window, which lays out the same Markdown, tables and clickable element
+  links with WPF text instead of an HTML page, so fonts and spacing differ
+  a little. The tools' own dialogs are pyMEP's XAML unchanged.
 * Seven tooltips are reworded because the original would now be untrue:
   Settings (no Python executable), Install Update (the DCForge package and
   releases), Encasement (no external `.py`, no "Requires Python 3 with
@@ -717,14 +724,15 @@ are the only ones without a C# counterpart (the Fencing scripts aside).
   `node_uids` entries are ignored for membership. pyMEP raised at various
   points.
 
-**Parameters**
+**Fencing**
 
-* CSV to Parameter: a CSV with a UTF-16 big-endian byte-order mark is read
-  big-endian, as the Python code intends (`CsvParams.DecodeBytes`).
-  IronPython's own codec ignored that mark and produced garbage.
-* Bulk Change: remembered schedule, category, family, type and column
-  values in the settings are used only when they have the expected JSON
-  type; anything else is ignored instead of failing.
+* Fence Configs: "this is not a pyMEP fence settings export" (a file
+  without the `_pymep` marker) reads "... DCForge fence settings export";
+  the marker itself is data and unchanged.
+* Place New Fence / Update Fence / Fence Network: equations (top of
+  concrete, parameter assignments) are evaluated by a Python 2 expression
+  interpreter written for DCForge (`Fence.PyExpr`) instead of Python's
+  `eval`; see 13.4 for its limits.
 
 **Chamber Drawing Setup**
 
@@ -734,6 +742,15 @@ are the only ones without a C# counterpart (the Fencing scripts aside).
 * Sheets Full Pipeline, step 4: an id from Create Sections that does not
   resolve to a view is dropped; pyMEP passed it on to Dimension Section.
   The ids always are views.
+
+**Parameters**
+
+* CSV to Parameter: a CSV with a UTF-16 big-endian byte-order mark is read
+  big-endian, as the Python code intends (`CsvParams.DecodeBytes`).
+  IronPython's own codec ignored that mark and produced garbage.
+* Bulk Change: remembered schedule, category, family, type and column
+  values in the settings are used only when they have the expected JSON
+  type; anything else is ignored instead of failing.
 
 **Project Data Transfer**
 
@@ -800,6 +817,26 @@ one is a change in one place.
   transaction open in the model, as the Python did. If Revit refuses that,
   every element ends in "failed during void-family creation".
   `TopoCut.CutToposolidFromElements`.
+
+**Fencing**
+
+* Fence Network never records a network modelled on LINKED terrain: the
+  record uses `terrains[0].UniqueId`, which a (link, element) pair does
+  not have, so the log reads "! could not record the network for updates:
+  'tuple' object has no attribute 'UniqueId'" and Update Fence cannot find
+  that network later. `FenceNetworkCommand.Run` (the `IsLinked` check
+  before `FenceNetworkLogic.Record`); `FenceRevit.TerrainUid` would give
+  the right id.
+* Update Fence deletes a fence's surviving instances before it resolves
+  the fence's families. A family that is no longer in the model then
+  reports "failed" and leaves the record pointing at deleted instances;
+  the same happens to a network whose rebuild raises ValueError.
+  `UpdateFenceCommand.Run` (`DeleteSurvivors` before `SymbolByLabel` /
+  `FenceRevit.ModelNetwork`).
+* Update Fence: a superseded network row whose keeper's id is 0 or
+  missing shows the "superseded" plan text but is processed as a normal
+  network, because the test is `row.get("superseded_by")` for truth.
+  `UpdateFenceCommand.Run` (`Py.Truthy(row.SupersededBy)`).
 
 **Chamber Drawing Setup**
 
@@ -928,6 +965,28 @@ one is a change in one place.
   branches are rebuilt in file order instead of IronPython's dict order of
   the rebuilt lines. Each branch is rebuilt against its own main, so the
   result should be the same. `DrainageNetworks.ApplyEdits`.
+
+**Fencing**
+
+* Fence Network: when two configurations are bound to the same line
+  style, the one that wins follows the order of the configurations in the
+  settings (`FenceNetworkLogic.Bound`); pyMEP took IronPython's hash order.
+* Fence Configs: configurations, and the keys inside each, are written to
+  `pyMEP_settings.json` in insertion order, not IronPython's dict order.
+  The settings export is written with sorted keys and is unaffected.
+* Fence Network: where several lines meet at a corner, double posts are
+  placed in ascending line order (`FenceRevit.PlanNetwork`); IronPython's
+  int-keyed dict order matches that for small line indices and can differ
+  from about seven lines on. Only the order of placement and of the
+  "no Diameter" notes can change, not positions or marks. The "(NOT in the
+  model: ...)" list of named terrains is in configuration order.
+* Equations: the interpreter (`Fence.PyExpr`) rejects, as a syntax error,
+  what an equation has no use for - lambda, list / dict / set displays,
+  comprehensions, keyword or star arguments, complex numbers. An integer
+  result too large for 64 bits becomes a float where Python made a long.
+  Syntax-error wording is reproduced for the common cases only, and
+  `'{}{}'.format(1)` says "tuple index out of range" where IronPython says
+  "index out of range: 1".
 
 **Project Data Transfer**
 
