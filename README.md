@@ -34,7 +34,7 @@ Works with Revit 2022, 2023, 2024, 2025, 2026 and 2027.
 Use **DCForge > Install Update** in the ribbon to download and install the
 newest release in one go, or run a newer `DCForge-Setup.exe`. Any earlier
 release can be put back from
-**Settings > General > Downgrade / reinstall a version (GitHub)**.
+**Settings > Updates > Install a specific version**.
 
 ## Coming from pyMEP
 
