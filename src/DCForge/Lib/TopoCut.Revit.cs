@@ -332,6 +332,7 @@ namespace DCForge.Lib
                 catch (Exception)
                 {
                     t.RollBack();
+                    t.Dispose();        // let go of the transaction before its document closes
                     try
                     {
                         fdoc.Close(false);
