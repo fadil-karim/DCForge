@@ -220,6 +220,8 @@ exception = traceback in the output window + cancelled.
 | `with Transaction(doc, "name") as t: t.Start() ... t.Commit()` | `using (var t = new Transaction(doc, "name")) { t.Start(); ... t.Commit(); }` |
 | `pymep_revit.quiet(t)` | `RevitUtil.Quiet(t)` |
 | `with EnterFinishesPick(uiapp):` | `using (new EnterFinishesPick(UiApp)) { ... }` |
+| `class F(ISelectionFilter)` with a one-line `AllowElement` | `new PickFilter(e => e is Pipe)` - or port the class, nested in the command |
+| `except OperationCanceledException:` (Esc during a pick) | `catch (Autodesk.Revit.Exceptions.OperationCanceledException)` |
 | `eid.IntegerValue` / `eid.Value` / `id_value(eid)` | `RevitUtil.IdValue(eid)` (a `long`) |
 | `ElementId(n)` / `make_id(n)` | `RevitUtil.MakeId(n)` |
 | `int(BuiltInCategory.OST_X)` compared with a category id | `RevitUtil.CatValue(BuiltInCategory.OST_X)` vs `RevitUtil.IdValue(cat.Id)` |

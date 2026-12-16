@@ -8,3 +8,4 @@ installer/stage/
 .idea/
 TestResults/
 .claude/settings.local.json
+.claude/worktrees/
