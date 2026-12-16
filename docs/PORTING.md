@@ -7,6 +7,9 @@ on disk. Nothing is redesigned, "improved" or simplified on the way. When
 the Python does something odd, the C# does the same odd thing (add a
 comment if it looks like a bug - do not fix it silently).
 
+Where DCForge does differ - on purpose, or because a pyMEP defect is kept
+for the owner to decide - section 13 lists it.
+
 The Python sources are the specification:
 
 | what | where (pyMEP checkout) |
@@ -561,3 +564,390 @@ has loaded and asks about every unsigned DLL it has not seen. So:
 
 `installer/README.md` describes the setup and the build; `CLAUDE.md` the
 release flow.
+
+## 13. Differences from pyMEP
+
+Everything below was checked against the code as it is now. Number text,
+JSON text and the other IronPython runtime quirks are section 7.1, not
+repeated here. Groups follow the ribbon (`content/ribbon.json`); "All
+tools" comes first and the console tool outside the ribbon last. The
+Fencing panel (Fence Configs, Place New Fence, Update Fence, Fence
+Network) is not in this section yet.
+
+What was compared mechanically and found identical: the 20 panel titles,
+the 61 button titles and authors, the order of panels and buttons (the
+order pyMEP's startup hook sorted the tab into), all 34 dialog layouts
+apart from the root line carrying `x:Class`, and all 118 icons (byte for
+byte). The three bundled HTML pages differ only where visible text names
+the product.
+
+### 13.1 Left behind on purpose
+
+These served pyRevit or the external Python and mean nothing in a
+compiled add-in. Of pyMEP's 2004 Python functions, the ones listed here
+are the only ones without a C# counterpart (the Fencing scripts aside).
+
+**All tools**
+
+* The `sys.modules` purge at the top of the scripts (pyRevit reload
+  plumbing), `XAML_PATH` / `__file__` lookups of dialog files, and the
+  `__title__` / `__author__` / `__doc__` module globals (the ribbon reads
+  `content/ribbon.json`).
+* API fallbacks that only ran on Revit 2021 and older: `DisplayUnitType`,
+  `UnitType`, `LabelUtils.GetLabelFor`, `FormatOptions.DisplayUnits`, the
+  `ParameterType` / `BuiltInParameterGroup` branches where every built year
+  takes the `SpecTypeId` / `GroupTypeId` one, `doc.Create.NewFloor` and
+  similar. Where the Python's `try` / `hasattr` chose per year, the C#
+  chooses at compile time (section 10).
+* pyMEP's `test_defined_names.py` and `test_wpf_imports.py` (section 9).
+* The startup hook (`startup.py`, `_reorder_pymep_panels`). DCForge builds
+  the tab in the hook's order directly; its other job, turning named stack
+  buttons into big icon-only ones, is `RibbonBuilder.DressIconOnly` at the
+  first idle. `RibbonBuilder.ReorderPanels` runs only after an update has
+  switched a running session over (`App.SwitchIn`).
+
+**Setup**
+
+* Settings: the "conduit_analysis folder" and "Python executable" fields
+  and their keys `script_folder` / `python_exe` (`get_script_folder`,
+  `get_python_exe`, `on_browse_script`). Nothing runs an external Python.
+  The keys stay in a shared settings file untouched.
+
+**Electrical - Encasement**
+
+* Everything around starting `run_analysis.py` as a process: reading the
+  Python and script-folder settings, the "conduit_analysis folder is not
+  set" and "run_analysis.py not found" alerts, the "Python:" / "Script:"
+  log lines, the "### ERROR launching Python" branch, `_collect_stderr`,
+  and `run_analysis.parse_args` (argparse; `ConduitAnalysis.Options` holds
+  the same defaults). See 13.2 for what replaces them.
+
+**Chamber Drawing Setup - Sheets Full Pipeline**
+
+* `_panel_dir`, `PANEL_DIR` and the `STEP_*` script paths: the steps are
+  `RunStep(new XCommand())` (section 5), not `exec` of another script.
+
+### 13.2 Deliberate differences
+
+**All tools**
+
+* Product name. pyMEP shows "pyMEP"; DCForge shows "DCForge" in the tab,
+  captions, messages, the output window, the log and transaction names
+  ("pyMEP: Bulk change ..." reads "DCForge: Bulk change ..."), through
+  `Brand.Text` (section 8). Data names stay pyMEP's so both products work
+  on the same models and files. The consequence for text that meant the
+  real pyMEP is in 13.4.
+* Seven tooltips are reworded because the original would now be untrue:
+  Settings (no Python executable), Install Update (the DCForge package and
+  releases), Encasement (no external `.py`, no "Requires Python 3 with
+  numpy"), Quick Merge ("the output report"), Angled Kerb and Flat Kerb (no
+  "IronPython 2.7", years up to 2027), Chamber Plans (no XAML file name,
+  no IronPython ASCII note).
+* Where pyMEP crashed with a traceback on a value it formatted, DCForge may
+  show the alert instead: an integer formatted with a precision prints as a
+  float (section 7.1). Visible in Place Pipes' "No usable survey transform"
+  rescue dialog and Place Structures' "No georeference" alert when the
+  export's origin easting / northing is a whole JSON number: pyMEP failed
+  with `ValueError: Precision not allowed in integer format specifier`.
+* Exceptions keep their kind and the branch they take; a few values pyMEP
+  would have crashed on are now read leniently, listed per tool below.
+  All of them need a hand-edited or damaged file or settings value.
+
+**Setup**
+
+* Install Update. pyMEP downloaded a zip of the repository (latest
+  release, else the newest tag, else the default branch) over its
+  extension folder and reloaded pyRevit. DCForge installs the newest
+  release that carries `DCForge.zip` into a version folder of its own
+  (`%APPDATA%\DCForge\versions\<name>`), moves the pointer Revit's loader
+  follows, and switches the running session over, or the next Revit start
+  does (section 12). There is no default-branch fallback: a branch holds
+  sources, not a build. A compiled DLL cannot be replaced while Revit has
+  it loaded.
+* The update repository is read from the settings key
+  `dcforge_github_repo` (`Config.GITHUB_REPO_KEY`), not pyMEP's
+  `github_repo`: the settings file is shared and the two products update
+  from different repositories. A saved value naming pyMEP's repositories
+  (`Config.LEGACY_GITHUB_REPOS`) reads as DCForge's default.
+* Project Setup: a config naming a method of an enum ("equals") for a
+  classification or detail level is reported as unknown; pyMEP looked it
+  up in `dir()` and failed later with a TypeError
+  (`ProjectSetupLib.EnumMember`).
+
+**Electrical - Encasement**
+
+* The conduit analysis runs in-process (`EncasementLogic.RunAnalysis` ->
+  `ConduitAnalysis.Run`) instead of `python run_analysis.py`. Its stdout is
+  shown under "### Script output" as the process output was; an exception
+  counts as a failed process (exit 1, the traceback under "### stderr").
+  The folder is passed as it is, not with trailing backslashes stripped
+  (that only served command-line quoting). Outputs go to the export folder,
+  as they did through the child's working directory. No Python or numpy
+  needs to be installed.
+
+**Civil 3D Conversion**
+
+* Open Project Data / New Data: the dashboard page is the one in the installed
+  version's `content\dashboard\` (`Config.DashboardDir`); an update
+  replaces it with the version, instead of a file dropped into the
+  extension.
+* Place Pipes: layers are sorted by their text in lower case; a layer that
+  is not text (`"layer": 5`) sorts by its `str()` where pyMEP crashed.
+* Place Structures: a layer that is not text is held as its `str()`
+  (pyMEP crashed on `.lower()` later); a description that is not text is
+  not written to Comments. The Coordinates combo shows "DCForge Settings
+  offsets ..." but saves pyMEP's text in `place_structs_defaults.coords`,
+  so the remembered choice stays shared.
+
+**Pipe Networks**
+
+* Lines to Pipes / Update Pipes: record entries of the wrong JSON type
+  (`line_pipes`, `fitting_lines`, `custom_slopes` not objects,
+  `fitting_uids` not a list) count as empty, and non-text uids are ignored
+  (`LinesToPipesLogic.RecordObj` / `RecordArr`). pyMEP iterated them and
+  failed inside a `try` or with a traceback.
+* Connect Inflow: a stored `collector` in `node_branches.json` that is not
+  text is skipped when collecting the names in use; pyMEP crashed in
+  `next_collector_name`.
+
+**Networks**
+
+* Drainage / Apply Edits: a record's collector, an edit's network name or
+  node label that is not text is read through `str()`; non-text
+  `node_uids` entries are ignored for membership. pyMEP raised at various
+  points.
+
+**Parameters**
+
+* CSV to Parameter: a CSV with a UTF-16 big-endian byte-order mark is read
+  big-endian, as the Python code intends (`CsvParams.DecodeBytes`).
+  IronPython's own codec ignored that mark and produced garbage.
+* Bulk Change: remembered schedule, category, family, type and column
+  values in the settings are used only when they have the expected JSON
+  type; anything else is ignored instead of failing.
+
+**Chamber Drawing Setup**
+
+* Sheet Setup (headless, from the pipeline): `scale` must be a whole
+  number (`SheetSetupLogic.ScaleValue`, ValueError otherwise); pyMEP
+  passed anything to `View.Scale`. The pipeline always passes one.
+* Sheets Full Pipeline, step 4: an id from Create Sections that does not
+  resolve to a view is dropped; pyMEP passed it on to Dimension Section.
+  The ids always are views.
+
+**Project Data Transfer**
+
+* Export Project Data: `pymep_version` (the key name is data) holds
+  DCForge's version (`Config.GetLocalVersion()`), and is left out when that
+  is empty, as pyMEP left it out when its `version.txt` could not be read.
+  Only `schema_version` is checked on import, so both products read each
+  other's files.
+* Import Project Data: an empty file is refused with "... (re-export it
+  with pyMEP)" (`ImportProjectDataLogic.EMPTY_FILE`) instead of "re-export
+  with pyMEP v1.145.0 or newer", which would show a DCForge version that
+  never existed.
+* Import Project Data: the inner transactions are disposed, so an
+  exception mid-import rolls the open transaction back and the group
+  rollback succeeds. In pyMEP the open transaction made the group rollback
+  fail (silently) and Revit cleaned up. The traceback still reaches the
+  output window.
+* Import Project Data: a file that is not UTF-8 is read as Latin-1
+  (`PyFile.Read`) instead of failing with "could not read".
+
+**COBie**
+
+* COBie Uniclass: a rule set containing an accented Latin-1 letter is
+  saved with `\u00XX` escapes (section 7.1); IronPython's `json.dumps`
+  crashed and left an empty rules file. A rules file starting with a
+  byte-order mark is accepted.
+
+**Bridges**
+
+* Code that called plain `json.dumps` on non-ASCII text crashed in pyMEP;
+  DCForge escapes it (section 7.1).
+
+### 13.3 pyMEP behaviour kept although it looks like a bug
+
+Each of these is reproduced on purpose and commented at the place named;
+whether to fix it - in both products - is the owner's decision. Fixing
+one is a change in one place.
+
+**Civil 3D Conversion**
+
+* Create Pipe Sizes: when the 5-argument `MEPSize` constructor throws, the
+  3-argument fallback can never work (no Revit year has it); the log line
+  reads "FAILED - MEPSize() takes exactly 5 arguments (3 given)".
+  `PipeSizes.MakeMepsize` (`src/DCForge/Lib/PipeSizes.Revit.cs`).
+* Create Pipe Sizes: the log says "All are pre-selected in the picker" but
+  the sizes are offered unticked, as pyRevit showed them.
+  `CreatePipeSizesCommand.Run`.
+
+**Drainage**
+
+* Gully to MH: gully / manhole detection by name never sees the TYPE name
+  (`FamilySymbol.Name` raised AttributeError under IronPython, swallowed),
+  only the element and family names. `GullyConnect.NameBlob(Element)`.
+* Gully to MH never closes its log, as the script never called
+  `log.close()`. `GullyToManholeCommand.Run`.
+
+**Topography**
+
+* Cut Toposolid on Revit 2022: `BuiltInCategory.OST_Toposolid` does not
+  exist, so the run stops with the traceback "'type' object has no
+  attribute 'OST_Toposolid'" instead of a message.
+  `CutToposolidCommand` (the toposolid collector).
+* Cut Toposolid loads the void family and activates its symbol with no
+  transaction open in the model, as the Python did. If Revit refuses that,
+  every element ends in "failed during void-family creation".
+  `TopoCut.CutToposolidFromElements`.
+
+**Chamber Drawing Setup**
+
+* Sheets Full Pipeline: the chamber list stays empty until a type is
+  ticked or the Mark search is typed in. `SheetsPipelineWindow`
+  constructor (`FillChambers` not called).
+* Dimension Section: `_ref_positions` passes 3-tuples to functions that
+  read `pt.X`, so it always returns `[]`. The rule option "only planes
+  within the chamber's visible outline" never drops a plane, and the
+  probe dimension in `_plane_extent` never succeeds (each is made and
+  deleted; the extent note never says "probe").
+  `DimensionSectionCommand.RefPositions`.
+
+**Project Data Transfer**
+
+* Export Project Data on Revit 2024+: every filter with a rule on a
+  built-in parameter is skipped ("'Int64' object has no attribute
+  'IntegerValue'"), because `id_value` returns an `Int64` there. Revit
+  2022 / 2023 export them. `VtSerialize.ParamIdentity`, switch
+  `KEEP_INT64_BUG` (`src/DCForge/Lib/VtSerialize.Revit.cs`).
+* Import Project Data: the mapping window's "n of m redirected" count is
+  computed when the window opens and does not follow the combos.
+  `MapListWindow` constructor.
+
+**Annotate**
+
+* Annotate: the leader attachment block (`LeaderAtachement.Midline` on
+  `LeftAttachment` / `RightAttachment`) always failed and did nothing; the
+  port sets nothing. `AnnotateCommand.Run` (comment at the leader).
+
+**Conduits**
+
+* Pipes to Conduits never creates a conduit size: the Python called
+  `ConduitSize` with five arguments, Revit's constructor takes six, so
+  every missing size is logged "could NOT create X mm: ConduitSize() takes
+  exactly 6 arguments (5 given)", the alert counts them as refused and the
+  conduits snap to the nearest existing size. Behind it, `AddSize` returns
+  nothing, so even a working constructor would report "refused (AddSize
+  returned False)". `PipesToConduitsCommand.NewConduitSizeAsPython` and the
+  `bool ok = false` after `css.AddSize`.
+
+**COBie**
+
+* COBie Uniclass: the Uniclass CSV tables are read one character per byte
+  (`CobieRevit.LoadTables`), as IronPython handed the bytes over. UTF-8
+  titles come out garbled and a file that starts with a byte-order mark is
+  skipped ("no Code / Title columns"). `Cobie.ParseTableCsv(byte[])`
+  decodes properly and is unused.
+* COBie Uniclass: a parameter name with a character above U+00FF is
+  refused (`Cobie.ParamGuid`), because the GUIDs in existing projects were
+  made from one byte per character.
+
+**Bridges**
+
+* Build / Update Bridges: when `Floor.Create` fails for the deck, the
+  fallback `doc.Create.NewSlopedFloor` does not exist in any built year;
+  the error reads "'Document' object has no attribute 'NewSlopedFloor'"
+  instead of Floor.Create's own message. `BridgeRevit.CreateDeck`.
+
+### 13.4 Not reproduced exactly
+
+**All tools**
+
+* Error text. Where pyMEP printed `str(ex)` of an exception, DCForge
+  prints `ex.Message`. For Revit and .NET exceptions that is the same
+  text. It differs where the Python raised a Python-native error on bad
+  data (`AttributeError`, `TypeError`, IronPython's `IOError` "[Errno 2]"
+  prefixes, the json module's parse messages): the step that fails and
+  what is rolled back are the same, the wording is .NET's or `Json.Parse`'s.
+  `type(ex).__name__` is the .NET type name. Only damaged files, settings
+  or models reach these.
+* Order. IronPython 2.7 iterates dicts and sets in hash order, not
+  insertion order. Lines to Pipes, Update Pipes and Merge Pipes emulate it
+  for int and long keys (`LinesToPipes.IpyDictOrder`,
+  `MergePipes.IpyKeyOrder`); everywhere else DCForge uses first-seen
+  order. Visible only in ties:
+  * names equal apart from letter case, in a list sorted by lower case
+    (Family at Pipe Top's categories and families, Connect Inflow's
+    workset list, Align to Topo's types, Bulk Change's families / types /
+    parameters, Pipe Dia+Slope's worksets, Copy CAD Lines' styles and
+    layers, Place at Coordinates' categories, the node / type pickers of
+    the drainage tools);
+  * two routing sizes equally close to a wanted diameter (Gully to MH,
+    Connect Fixtures);
+  * two candidate types with the same label (Sheets Full Pipeline, Create
+    Sections), two chamber marks of the same length matching one view
+    name (Sheet Setup, Sheets Full Pipeline);
+  * Drape Floor's "they landed on:" categories with equal hit counts;
+  * equally frequent "Why some failed" reasons (Copy CAD Lines), which of
+    `obstacle_x` / `obstable_x` wins when both hold values (Export
+    Manholes);
+  * the order of notes: Import Project Data's "subcategory not in this
+    model" notes and its view-range planes (file order), the order ids are
+    deleted or listed as kept by Delete / Update Bridges, the key order of
+    `members` in `bridges.json`.
+* Python ints have no size limit; here they do. Integers longer than 64
+  bits are "not a number" where Python carried on with a long: Sheet Setup's scale, plane numbers, Sheets Full Pipeline's
+  number fields, pile marks (more than 18 digits), CSV to Parameter's
+  integer values (beyond 32 bits they fail as a "failed" row with .NET's
+  overflow text, where IronPython named the overload).
+
+**Electrical - Encasement**
+
+* The analysis is pyMEP's CPython 3 code (`conduit_analysis/`) and follows
+  CPython 3.12+ (`Py3`, `ConduitAnalysis.Num`): float sums are
+  Neumaier-compensated as in 3.12+, so an older Python could differ in the
+  last bit of a bend-radius average (not visible in the 2- and 4-decimal
+  CSVs).
+* Input CSVs are read as UTF-8 (byte-order mark kept as Python's utf-8
+  codec does) with Latin-1 for bytes that are not UTF-8; the chain-order
+  and centreline CSVs are written UTF-8. The Python used the Windows
+  locale code page. Differs only for non-ASCII element or type names.
+* Output lines end in "\n"; the child process on Windows wrote "\r\n". The
+  Markdown and the log read the same.
+
+**Pipe Networks**
+
+* Merge Pipes: an element id beyond 32 bits falls back to insertion order
+  in the emulated dict order (IronPython hashed it as a long).
+* Lines to Pipes: a style slope written with non-Latin digits (`\u0663`)
+  is not read as a number; IronPython's `float()` took it.
+
+**Networks**
+
+* Apply Edits: when one network edit reshapes two or more main lines, the
+  branches are rebuilt in file order instead of IronPython's dict order of
+  the rebuilt lines. Each branch is rebuilt against its own main, so the
+  result should be the same. `DrainageNetworks.ApplyEdits`.
+
+**Project Data Transfer**
+
+* Import Project Data: in the mapping window a filter with no name always
+  stays "(import as is)": the result cannot hold a null key. Only files
+  that validation already flags reach it.
+
+**Bridges**
+
+* `member_ids` read from `bridges.json` are converted to whole numbers; a
+  float id is written back as an integer.
+
+**Outside the ribbon - Verify Exports (`tools/VerifyExports`)**
+
+* The port of `scripts/verify_exports.py` (CPython 3) prints only the
+  first and the last line of an uncaught traceback; the exit code and the
+  stdout before it are the same.
+* Malformed XML and JSON fail with the same exception type and a
+  different message after the colon. `Json.Parse` accepts leading zeros,
+  `1.` and raw control characters where CPython's json refuses them.
+* The "flat" list follows XML order (the Python iterated a set whose
+  order changes per process). `str.lower()` is `ToLowerInvariant`; file
+  errors use the Linux texts.
