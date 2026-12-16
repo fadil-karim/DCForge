@@ -386,7 +386,7 @@ namespace DCForge.Commands
 
                     double rayZ = FenceRevit.RayStartZ(terrains.Concat(new TerrainItem[] { lineEl }));
                     HashSet<object> terrainId = FenceRevit.TerrainKeys(terrains);
-                    double extraRot = FenceRevit.Radians(Py.Float(eff["rotation_deg"]));
+                    double extraRot = Py.Radians(Py.Float(eff["rotation_deg"]));
                     List<string> cfgNotes = UpdateFenceLogic.ConfigNotes(rec, eff, markOn, markPrefix);
 
                     if (survivors.Count == 0 && Py.Truthy(Py.Get(rec, "instances")))

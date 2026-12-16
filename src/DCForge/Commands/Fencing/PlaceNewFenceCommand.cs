@@ -237,7 +237,7 @@ namespace DCForge.Commands
                 object pwp = opt["panel_width_param"];
                 (records, missed, failed, why) = FenceRevit.PlaceInstances(
                     doc, pick, poly, dists, terrainId, ri, rayZ, levels,
-                    extraRot: FenceRevit.Radians(Py.Float(opt["rotation_deg"])),
+                    extraRot: Py.Radians(Py.Float(opt["rotation_deg"])),
                     panelSymbol: panelSymbol,
                     panelWidthParam: Py.Truthy(pwp) ? Py.Str(pwp) : null,
                     coordParams: (Py.Str(opt["easting_param"]), Py.Str(opt["northing_param"])),

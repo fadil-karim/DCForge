@@ -63,12 +63,6 @@ namespace DCForge.Lib
             return Convert.ToInt64(v, Py.Inv);
         }
 
-        /// <summary>IronPython's math.radians: x * (pi / 180) - not quite Py.Radians' x * pi / 180.</summary>
-        internal static double Radians(double degrees)
-        {
-            return degrees * (Math.PI / 180.0);
-        }
-
         // -----------------------------------------------------------------
         // per-station family choice and the dimension field sets
         // -----------------------------------------------------------------

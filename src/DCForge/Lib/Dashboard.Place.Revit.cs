@@ -10,13 +10,6 @@ namespace DCForge.Lib
     // Revit half of lib/pymep_dashboard.py, part 2: place_dashboard_structures.
     public static partial class Dashboard
     {
-        // math.radians as IronPython 2.7 computes it (x * (pi / 180)) - the
-        // same reasoning as LandXmlPlace2's private copy
-        private static double Radians(double degrees)
-        {
-            return degrees * (Math.PI / 180.0);
-        }
-
         /// <summary>clean_mark(row name), "?" when it cannot be made (_mark_of).</summary>
         private static string MarkOf(StructRow r)
         {
@@ -108,7 +101,7 @@ namespace DCForge.Lib
                 }
             }
             var errors = new Dictionary<string, int>();
-            double rotBase = Radians(offs.rot);
+            double rotBase = Py.Radians(offs.rot);
             foreach (SolvedPoint sp in pts)
             {
                 StructRow r = sp.Row;
@@ -141,7 +134,7 @@ namespace DCForge.Lib
                     continue;
                 }
                 // plan rotation: survey transform rotation + per-structure rotation
-                double rot = rotBase + Radians(r.RotDeg);
+                double rot = rotBase + Py.Radians(r.RotDeg);
                 if (Math.Abs(rot) > 1e-9)
                 {
                     try

@@ -94,26 +94,6 @@ namespace DCForge.Lib
         /// </summary>
         public delegate (double X, double Y, double Z) SurveyFn(double eM, double nM, double zM);
 
-        // math.radians / math.degrees exactly as IronPython 2.7 computes them
-        // (x * (pi / 180) and x / (pi / 180)). Py.Radians and Py.Degrees
-        // multiply and divide in another order and land one bit away for about
-        // a quarter of all angles - too loose for the one rotation every
-        // coordinate goes through.
-        private const double DegreesToRadians = Math.PI / 180.0;
-
-        private static double Radians(double degrees)
-        {
-            return degrees * DegreesToRadians;
-        }
-
-        private static double Degrees(double radians)
-        {
-            double d = radians / DegreesToRadians;
-            // IronPython: OverflowError 'math range error' when a finite angle overflows
-            if (double.IsInfinity(d) && !double.IsInfinity(radians)) throw new OverflowException("math range error");
-            return d;
-        }
-
         /// <summary>
         /// survey-grid metres -> internal-feet transform: subtract the E/N
         /// offset, rotate by rot_deg, drop by z0_m. The ONE formula every
@@ -121,7 +101,7 @@ namespace DCForge.Lib
         /// </summary>
         public static SurveyFn MakeSurveyFn(double e0M, double n0M, double rotDeg, double z0M)
         {
-            double th = Radians(rotDeg);
+            double th = Py.Radians(rotDeg);
             double c = Math.Cos(th), s = Math.Sin(th);
             // math.cos of an infinite angle raises in Python (ValueError: math domain error); .NET hands back NaN
             if (double.IsNaN(c) && !double.IsNaN(th)) throw new ValueError("math domain error");
@@ -211,7 +191,7 @@ namespace DCForge.Lib
                 }
                 catch (Exception) { }
                 return (pos.EastWest * 0.3048, pos.NorthSouth * 0.3048,
-                        -Degrees(thFwd), pos.Elevation * 0.3048);
+                        -Py.Degrees(thFwd), pos.Elevation * 0.3048);
             }
             catch (Exception)
             {

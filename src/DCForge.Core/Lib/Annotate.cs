@@ -188,7 +188,6 @@ namespace DCForge.Lib
         /// divided by (pi / 180). Py.Degrees multiplies by 180 and divides by
         /// pi, which lands one ulp away for some angles.
         /// </summary>
-        private static double Degrees(double radians) { return radians / (Math.PI / 180.0); }
 
         // ------------------------------------------------------------- settings
 
@@ -320,7 +319,7 @@ namespace DCForge.Lib
         {
             double cross = Math.Abs(a.x * b.y - a.y * b.x);
             double dot = Math.Abs(a.x * b.x + a.y * b.y);
-            return Degrees(Math.Atan2(cross, dot)) <= tolDeg;
+            return Py.Degrees(Math.Atan2(cross, dot)) <= tolDeg;
         }
 
         /// <summary>How far two 1D spans overlap; negative is the gap between them.</summary>

@@ -62,7 +62,7 @@ namespace DCForge.Lib
             double sx = Mean(Of(startPair, "x")), sy = Mean(Of(startPair, "y"));
             double ex = Mean(Of(endPair, "x")), ey = Mean(Of(endPair, "y"));
             double dx = ex - sx, dy = ey - sy;
-            double span = Hypot(dx, dy);
+            double span = Py.Hypot(dx, dy);
             if (span <= TOL)
                 throw new ValueError("the start posts and the end posts are at the same place");
             double ux = dx / span, uy = dy / span;
@@ -227,8 +227,8 @@ namespace DCForge.Lib
             double half = width / 2.0;
             Func<double, double, double, double, JObj> mk = (x, y, z, t) => new JObj
             {
-                { "x", x - Div(t * (end.y - start.y), Hypot(end.x - start.x, end.y - start.y)) },
-                { "y", y + Div(t * (end.x - start.x), Hypot(end.x - start.x, end.y - start.y)) },
+                { "x", x - Div(t * (end.y - start.y), Py.Hypot(end.x - start.x, end.y - start.y)) },
+                { "y", y + Div(t * (end.x - start.x), Py.Hypot(end.x - start.x, end.y - start.y)) },
                 { "z_bottom", z }, { "z_top", z + height }, { "size_m", postSize },
             };
             return FrameFromPosts(

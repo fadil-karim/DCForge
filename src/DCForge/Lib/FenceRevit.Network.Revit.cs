@@ -112,7 +112,7 @@ namespace DCForge.Lib
                 Level lvl = LevelFor(levels, hit.Z);
                 object rot = Get(cfg, "rotation_deg");
                 double ang = Math.Atan2(put.Tangent.Y, put.Tangent.X) +
-                             Radians(Py.Float(Py.Truthy(rot) ? rot : (object)0.0));
+                             Py.Radians(Py.Float(Py.Truthy(rot) ? rot : (object)0.0));
                 foreach (FamilySymbol sy in new[] { primary, secondary })
                 {
                     if (sy == null) continue;

@@ -613,37 +613,5 @@ namespace DCForge.Lib
             if (b == 0.0) throw new DivideByZeroException("float division by zero");
             return a / b;
         }
-
-        // IronPython 2.7's own math.hypot / radians / degrees, operation for
-        // operation: Py.Hypot (sqrt(x*x + y*y)), Py.Radians (d * pi / 180) and
-        // Py.Degrees (r * 180 / pi) differ from them in the last digit for about
-        // a third of all inputs, and the span of every bridge comes out of hypot.
-
-        /// <summary>math.hypot(x, y) as IronPython computes it: the larger times sqrt(1 + (smaller / larger)^2).</summary>
-        private static double Hypot(double x, double y)
-        {
-            if (double.IsInfinity(x) || double.IsInfinity(y)) return double.PositiveInfinity;
-            if (x < 0.0) x = -x;
-            if (y < 0.0) y = -y;
-            if (x == 0.0) return y;
-            if (y == 0.0) return x;
-            if (x < y) { double temp = y; y = x; x = temp; }
-            y /= x;
-            return x * Math.Sqrt(1 + y * y);
-        }
-
-        private const double DegreesToRadians = Math.PI / 180.0;
-
-        /// <summary>math.radians(d) as IronPython computes it: d * (pi / 180).</summary>
-        private static double Radians(double degrees)
-        {
-            return degrees * DegreesToRadians;
-        }
-
-        /// <summary>math.degrees(r) as IronPython computes it: r / (pi / 180).</summary>
-        private static double Degrees(double radians)
-        {
-            return radians / DegreesToRadians;
-        }
     }
 }

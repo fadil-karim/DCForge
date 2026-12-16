@@ -88,7 +88,7 @@ namespace DCForge.Lib
                         catch (Exception) { }
 #endif
                     }
-                    par.Set(isAngle ? Radians(angleDeg) : angleDeg);
+                    par.Set(isAngle ? Py.Radians(angleDeg) : angleDeg);
                     return true;
                 }
                 if (par.StorageType == StorageType.String)

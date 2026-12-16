@@ -476,7 +476,7 @@ namespace DCForge.Lib
             bool still = true;
             for (int i = 0; i < oc.Count; i++)
             {
-                if (!(Hypot(oc[i].x - nc[i].x, oc[i].y - nc[i].y) <= tol))
+                if (!(Py.Hypot(oc[i].x - nc[i].x, oc[i].y - nc[i].y) <= tol))
                 {
                     still = false;
                     break;
@@ -495,7 +495,7 @@ namespace DCForge.Lib
                 var b = nc[i];
                 double rx = ax + (a.x - ax) * ca - (a.y - ay) * sa + dx;
                 double ry = ay + (a.x - ax) * sa + (a.y - ay) * ca + dy;
-                if (Hypot(rx - b.x, ry - b.y) > tol)
+                if (Py.Hypot(rx - b.x, ry - b.y) > tol)
                     return null;
             }
             return new DeckMove { Dx = dx, Dy = dy, Dz = dz, Da = da, About = (ax, ay) };

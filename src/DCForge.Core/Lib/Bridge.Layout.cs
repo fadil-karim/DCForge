@@ -76,7 +76,7 @@ namespace DCForge.Lib
                 // the panel length that gives the diagonals the typed angle: a Warren
                 // diagonal runs half a panel, the shared-node layouts a whole one
                 double rise = Height(design, frame) - BottomChordLevel(design);
-                double horiz = Div(rise, Math.Tan(Radians(F(design, "brace_angle_deg"))));
+                double horiz = Div(rise, Math.Tan(Py.Radians(F(design, "brace_angle_deg"))));
                 double target = (Eq(design["truss"], "warren") || Eq(design["truss"], "warren_verticals")) ? 2.0 * horiz : horiz;
                 n = target > TOL ? Math.Max(1L, IntFromFloat(Py.Round(run / target))) : 1L;
             }
@@ -127,7 +127,7 @@ namespace DCForge.Lib
             double run = (Eq(design["truss"], "warren") || Eq(design["truss"], "warren_verticals")) ? lay.L / 2.0 : lay.L;
             if (run <= TOL)
                 return 90.0;
-            return Degrees(Math.Atan2(rise, run));
+            return Py.Degrees(Math.Atan2(rise, run));
         }
 
         /// <summary>
