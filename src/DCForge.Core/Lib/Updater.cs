@@ -452,12 +452,33 @@ namespace DCForge.Lib
             public string Root = "";
         }
 
-        /// <summary>The add-in DLL of an installed version for one Revit year, or null.</summary>
+        /// <summary>
+        /// The add-in DLL of an installed version for one Revit year, or null:
+        /// DCForge.&lt;version&gt;.dll, the same file the loader starts
+        /// (Locator.BuildIn) - a DLL shipped beside it is never taken for it.
+        /// </summary>
         public static string FindAssembly(string root, string year)
         {
             string dir = Path.Combine(root, "bin", "R" + year);
             if (!Directory.Exists(dir)) return null;
-            return Directory.GetFiles(dir, Brand.Name + ".*.dll").OrderBy(p => p, StringComparer.OrdinalIgnoreCase).LastOrDefault();
+            string prefix = Brand.Name + ".";
+            string best = null;
+            int[] bestKey = null;
+            foreach (string file in Directory.GetFiles(dir, prefix + "*.dll").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                string name = Path.GetFileName(file);
+                if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                    !name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) continue;
+                string version = name.Substring(prefix.Length, name.Length - prefix.Length - 4);
+                if (version.Length == 0 || version[0] < '0' || version[0] > '9') continue;
+                int[] key = VersionKey(version) ?? new int[0];
+                if (best == null || CompareKeys(key, bestKey) >= 0)
+                {
+                    best = file;
+                    bestKey = key;
+                }
+            }
+            return best;
         }
 
         // -----------------------------------------------------------------

@@ -82,8 +82,12 @@ in `%APPDATA%\DCForge\current.txt` (see `installer/README.md`). Revit asks
 `src/DCForge.Loader/` unless there is no other way. If it must change, raise
 `LoaderVersion` in its project file and update the pinned hash in
 `tests/DCForge.Tests/LoaderTests.cs`; the test that guards this fails until
-both are done. `DCForge.Framework.App` must keep its name - the loader
-looks it up.
+both are done.
+
+What every future build has to keep, because the installed loaders look for
+it: a version folder holds `bin\R<year>\DCForge.<version>.dll` (the name goes
+on with a digit after `DCForge.`; a DLL shipped beside it must not), and
+that assembly has the class `DCForge.Framework.App`.
 
 ## Prompt archive
 

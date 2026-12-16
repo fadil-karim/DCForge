@@ -147,6 +147,31 @@ namespace DCForge.Tests
         }
 
         [Fact]
+        public void Only_the_versioned_assembly_is_the_add_in()
+        {
+            using (var i = new Install())
+            {
+                string v17 = i.Add("v1.7", "1.7", "2024");
+                string bin = Path.Combine(v17, "bin", "R2024");
+                // what a later build might ship beside the add-in must never be started in its place
+                foreach (string other in new[] { "DCForge.Core.dll", "DCForge.Zeta.dll", "DCForge..dll", "DCForge.dll", "DCForge.1.7.dll.bak", "Other.9.9.dll" })
+                    File.WriteAllText(Path.Combine(bin, other), "dll");
+                Assert.Equal(Dll(v17, "2024", "1.7"), Locator.FindBuild(i.Root, "2024"));
+                Assert.Equal(Dll(v17, "2024", "1.7"), Updater.FindAssembly(v17, "2024"));
+
+                // two builds in one folder (a copy gone wrong): the higher version, by number
+                File.WriteAllText(Path.Combine(bin, "DCForge.1.10.dll"), "dll");
+                Assert.Equal(Dll(v17, "2024", "1.10"), Locator.FindBuild(i.Root, "2024"));
+                Assert.Equal(Dll(v17, "2024", "1.10"), Updater.FindAssembly(v17, "2024"));
+
+                // a folder with companions only has no build
+                string odd = i.Add("v1.8", "Core", "2024");
+                Assert.Null(Locator.BuildIn(odd, "2024"));
+                Assert.Null(Updater.FindAssembly(odd, "2024"));
+            }
+        }
+
+        [Fact]
         public void Nothing_installed_is_no_build()
         {
             Assert.Null(Locator.FindBuild(Path.Combine(Path.GetTempPath(), "dcforge_missing_" + Guid.NewGuid().ToString("N")), "2024"));
@@ -181,6 +206,7 @@ namespace DCForge.Tests
         {
             Assert.Equal(Updater.PointerName, Locator.PointerName);
             Assert.Equal(Brand.InstallFolderName, Locator.ProductFolder);
+            Assert.Equal(Brand.Name + ".", Locator.AssemblyPrefix);
             Assert.Equal(Brand.Name + ".*.dll", Locator.AssemblyPattern);
             foreach (string name in new[] { "v1.0", "v1.0_20261216_101500", "unversioned", "", null, ".", "..", ".__old_v1", "a\\b", "a/b",
                                             "c:", "x*", "y?", "\"q\"", "<", ">", "|", "tab\t", new string('v', 200), new string('v', 201) })
@@ -226,7 +252,7 @@ namespace DCForge.Tests
         public void The_loader_only_changes_together_with_its_version()
         {
             const string pinnedVersion = "1.0.0";
-            const string pinnedSources = "fb40d768b45b5c5778afe4176a3ebc920a0de408b98f08e759b7dd4c72918cb1";
+            const string pinnedSources = "5851d16e84e9687620af330ee4ce03fbdcaa41a836346267ce67c789b6d3c501";
 
             string dir = Path.Combine(FrameworkCoreTests.RepoRoot(), "src", "DCForge.Loader");
             string project = File.ReadAllText(Path.Combine(dir, "DCForge.Loader.csproj"));

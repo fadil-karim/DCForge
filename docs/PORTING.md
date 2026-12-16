@@ -35,8 +35,11 @@ src/DCForge/                        the add-in (one assembly per Revit year)
   Lib/<Class>.Revit.cs              Revit halves of the lib modules
   UI/<Name>Window.xaml(.cs)         dialogs
   Commands/<PanelKey>/<Name>Command.cs   one file per ribbon button
+src/DCForge.Loader/                 the small DLL Revit starts; it starts the installed version (section 12)
+installer/                          the setup: DCForge.iss, build.ps1, trial.ps1, Revit's manifest
 tests/DCForge.Tests/                xUnit tests of the pure logic
 tools/check.sh                      build every Revit year + run the tests
+tools/dev-install.ps1               point one Revit at a local build
 ```
 
 `src/DCForge` compiles every file under `src/DCForge.Core` straight into
@@ -454,3 +457,26 @@ Several people (or agents) port at once, each in their own worktree:
 * Finish with `tools/check.sh` green, commit on your branch, and report:
   files created, tests ported (count), anything not ported or ported with
   a deviation (and why), framework gaps, and open questions.
+
+## 12. Install, update, release
+
+pyMEP was a folder pyRevit scanned; an update overwrote it and pyRevit
+reloaded. A compiled add-in cannot work that way - Revit locks the DLL it
+has loaded and asks about every unsigned DLL it has not seen. So:
+
+* Each version lives in a folder of its own,
+  `%APPDATA%\DCForge\versions\<name>`, and
+  `%APPDATA%\DCForge\current.txt` names the one Revit starts.
+* Revit's manifest names `DCForge.Loader.dll` (`src/DCForge.Loader`), which
+  reads that file, loads `bin\R<year>\DCForge.<version>.dll` from the
+  version folder and calls `DCForge.Framework.App`. If that version does not
+  start it tries the others, newest first.
+* `Updater` (the port of `pymep_update`) keeps pyMEP's flow and messages -
+  resolve the newest release, download, verify, deploy - but "deploy" means
+  a new version folder plus moving the pointer, and "reload pyRevit" became
+  switching the ribbon over in the running session (`App.SwitchTo`) or
+  restarting Revit.
+* The loader is frozen: see `CLAUDE.md` before touching it.
+
+`installer/README.md` describes the setup and the build; `CLAUDE.md` the
+release flow.

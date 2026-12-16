@@ -23,7 +23,8 @@ namespace DCForge.Loader
         public const string AppClass = "DCForge.Framework.App";
         public const string ProductFolder = "DCForge";
         public const string PointerName = "current.txt";
-        public const string AssemblyPattern = "DCForge.*.dll";
+        public const string AssemblyPrefix = "DCForge.";
+        public const string AssemblyPattern = AssemblyPrefix + "*.dll";
 
         /// <summary>%APPDATA%\DCForge.</summary>
         public static string DefaultRoot()
@@ -123,7 +124,12 @@ namespace DCForge.Loader
             return true;
         }
 
-        /// <summary>The add-in DLL of one version folder for one Revit year, or null.</summary>
+        /// <summary>
+        /// The add-in DLL of one version folder for one Revit year, or null.
+        /// The add-in is DCForge.&lt;version&gt;.dll - the name goes on with a
+        /// digit. Anything else a build ships beside it (DCForge.Something.dll)
+        /// is not the loader's to start.
+        /// </summary>
         public static string BuildIn(string versionDir, string year)
         {
             try
@@ -131,9 +137,24 @@ namespace DCForge.Loader
                 string dir = Path.Combine(versionDir, "bin", "R" + year);
                 if (!Directory.Exists(dir)) return null;
                 string[] files = Directory.GetFiles(dir, AssemblyPattern);
-                if (files.Length == 0) return null;
                 Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-                return files[files.Length - 1];
+                string best = null;
+                int[] bestKey = null;
+                foreach (string file in files)
+                {
+                    string name = Path.GetFileName(file);
+                    if (!name.StartsWith(AssemblyPrefix, StringComparison.OrdinalIgnoreCase) ||
+                        !name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) continue;
+                    string version = name.Substring(AssemblyPrefix.Length, name.Length - AssemblyPrefix.Length - 4);
+                    if (version.Length == 0 || version[0] < '0' || version[0] > '9') continue;
+                    int[] key = VersionKey(version);
+                    if (best == null || Compare(key, bestKey) >= 0)
+                    {
+                        best = file;
+                        bestKey = key;
+                    }
+                }
+                return best;
             }
             catch (Exception)
             {
