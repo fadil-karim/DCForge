@@ -457,6 +457,20 @@ Rules that follow from it:
   `x * pi / 180`) and raise its `OverflowError` where it does.
 - `tests/DCForge.Tests/JsonWritersTests.cs` holds every JSON file layout
   byte for byte as IronPython wrote it; a new writer gets its case there.
+- A .NET enum never equals an int in IronPython (`c.Shape == 0` is always
+  False; `int(c.Shape) == 0` works), and only the int 0 converts into an
+  enum argument (`note.AddLeader(1)` raises `TypeError`). Where the Python
+  compares an enum with a number or passes a number for one, port what
+  IronPython did with it, not what was meant - section 13.3 has the two
+  places.
+- `os.path.getmtime` is `PyFile.GetMtime`: an int of whole seconds
+  (IronPython's `stat` cuts the file time off). Never read a file time
+  with fractions where the Python sorted, compared or stored one.
+  `os.path.getsize` is a long.
+- Code inside `try: ... except Exception: pass` is where pyMEP fails
+  without anybody noticing: a name Revit does not have, an argument
+  IronPython will not convert, a format an int refuses. Check what the
+  block really did under IronPython before porting what it was meant to do.
 
 Deliberate differences - the only places DCForge does not follow
 IronPython:
@@ -886,6 +900,16 @@ one is a change in one place.
 * Gully to MH never closes its log, as the script never called
   `log.close()`. `GullyToManholeCommand.Run`.
 
+**Networks**
+
+* Apply Edits: an edits file without a `saved` stamp gets no stamp at
+  all, so it is applied again on every run instead of being recognised by
+  its file time. The fallback `"mtime:{:.0f}".format(os.path.getmtime(path))`
+  raised inside its `try`: IronPython's file time is an int and `{:.0f}`
+  refuses an int ("Precision not allowed in integer format specifier").
+  The dashboard writes `saved` on every save, so only a hand-made file
+  gets here. `DrainageNetworks.EditsStamp`.
+
 **Topography**
 
 * Cut Toposolid on Revit 2022: `BuiltInCategory.OST_Toposolid` does not
@@ -945,6 +969,16 @@ one is a change in one place.
 * Annotate: the leader attachment block (`LeaderAtachement.Midline` on
   `LeftAttachment` / `RightAttachment`) always failed and did nothing; the
   port sets nothing. `AnnotateCommand.Run` (comment at the leader).
+* Annotate: a label placed to the RIGHT of its bank gets no leader. The
+  script imports `TextNoteLeaderType`, a name Revit does not have, and
+  falls back to the ints 0 and 1 for the two sides; IronPython turns only
+  the int 0 into an enum argument, so `AddLeader(1)` raised `TypeError`
+  and the `except` around it left the label bare.
+  `AnnotateLogic.LeaderAccepted`.
+* Annotate, Pipe End Elev and the two exports that ask `get_od`: an
+  element without an outside-diameter parameter has no diameter. The last
+  resort, a round connector's own diameter, compares `Connector.Shape`
+  with the int 0, which IronPython never finds equal. `RevitUtil.GetOd`.
 
 **Conduits**
 
