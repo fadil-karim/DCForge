@@ -321,6 +321,24 @@ namespace DCForge.Tests
         }
 
         [Fact]
+        public void GetMtime_is_whole_seconds_as_ironpython_stat()
+        {
+            // IronPython 2.7.12's stat truncates the file time to an int: a file
+            // written at ...045.123 reads 1767323045 (checked under ipy)
+            string p = Path.Combine(Path.GetTempPath(), "dcf_bs_" + Path.GetRandomFileName());
+            try
+            {
+                File.WriteAllText(p, "x");
+                File.SetLastWriteTimeUtc(p, new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc).AddTicks(1234567));
+                Assert.Equal(1767323045.0, BridgeSync.GetMtime(p));
+            }
+            finally
+            {
+                File.Delete(p);
+            }
+        }
+
+        [Fact]
         public void ReadText_is_strict_utf8_with_the_leading_mark_dropped()
         {
             string p = Path.Combine(Path.GetTempPath(), "dcf_bs_" + Path.GetRandomFileName());

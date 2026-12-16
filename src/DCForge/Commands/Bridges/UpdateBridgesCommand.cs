@@ -124,7 +124,7 @@ namespace DCForge.Commands
                 }
                 string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm", Py.Inv);
                 JObj extra = newer != null
-                    ? new JObj { { "design_file", newer.Value.path }, { "design_mtime", newer.Value.mtime } }
+                    ? new JObj { { "design_file", newer.Value.path }, { "design_mtime", (long)newer.Value.mtime } }   // an int, as IronPython's getmtime
                     : new JObj { { "design_file", rec.Get("design_file") }, { "design_mtime", rec.Get("design_mtime") } };
                 object aliases = rec.Get("aliases");
                 extra["aliases"] = Py.Truthy(aliases) ? JArr.From((IEnumerable)aliases) : new JArr();

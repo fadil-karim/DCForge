@@ -358,7 +358,11 @@ namespace DCForge.Lib
             return text.Replace("\r\n", "\n").Replace('\r', '\n');
         }
 
-        /// <summary>os.path.getmtime(path): seconds since the epoch.</summary>
+        /// <summary>
+        /// os.path.getmtime(path) as IronPython 2.7.12 gives it: WHOLE seconds
+        /// since the epoch (its stat truncates the file time to an int), so a
+        /// recorded design_mtime is written as an integer and compares as pyMEP's.
+        /// </summary>
         public static double GetMtime(string path)
         {
             DateTime t;
@@ -368,7 +372,7 @@ namespace DCForge.Lib
                 t = Directory.GetLastWriteTimeUtc(path);
             else
                 throw new IOException(Py.Fmt("[Errno 2] No such file or directory: '{0}'", path));
-            return (t - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+            return Math.Truncate((t - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
         }
 
         /// <summary>time.time(): seconds since the epoch, now.</summary>

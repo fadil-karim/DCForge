@@ -299,7 +299,7 @@ namespace DCForge.Commands
             bridges[name] = Bridge.Record(name, design, source, frame, memberIds, floorId, stamp,
                                           extra: new JObj
                                           {
-                                              { "design_file", path }, { "design_mtime", BridgeSync.GetMtime(path) },
+                                              { "design_file", path }, { "design_mtime", (long)BridgeSync.GetMtime(path) },   // an int, as IronPython's getmtime
                                               { "aliases", aliases },
                                           });
             try
