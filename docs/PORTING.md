@@ -404,6 +404,10 @@ names** so an existing project carries on without migration.
   `tests/DCForge.Tests/<Class>Tests.cs` (xUnit; same cases, same expected
   values, test names carried over in PascalCase or snake_case). The code
   under test therefore has to live in `src/DCForge.Core`.
+* Two of pyMEP's test files have no counterpart because the compiler does
+  their job here: `test_defined_names.py` (a name used but defined nowhere
+  is a build error in C#) and `test_wpf_imports.py` (the order in which a
+  script imports WPF does not exist as a problem).
 * Many Python tests pull pure functions out of Revit-importing modules /
   scripts by AST. Port those functions into the Core half of the module;
   for helpers that live in a *script*, create
