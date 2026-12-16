@@ -387,10 +387,29 @@ the math helpers, `Py.Strip` / `Split` / `SplitLines`, `Json.Dumps` and
 the `csv` writer; Apache 2.0) calling the same .NET methods, so they print
 what pyRevit printed on the same runtime (.NET Framework 4.8 for Revit
 2022-2024, .NET 8 for 2025+). `tests/DCForge.Tests/PyIronGeneratedTests.cs`
-holds about 40,000 cases whose expected text IronPython 2.7.12 computed.
+holds about 40,000 cases whose expected text IronPython 2.7.12 computed on
+.NET 8, and `tools/pyparity.ps1` (section 9) runs the same cases against
+IronPython on either runtime.
+
+**The two runtimes print differently, and so did pyMEP.** IronPython
+itself gives another text on .NET Framework for about 1,100 of those cases,
+because the .NET number formatter changed underneath it: `repr(1.115)` is
+`1.115` on Revit 2022-2024 and `1.1150000000000000` on 2025+,
+`str(3498151.6589)` is `3498151.6589` and `3498151.65890`. The helpers
+follow on both without any switch of their own. Two spots need the runtime
+looked at, both found by the parity check:
+
+- `float("-0.0")` keeps its sign in IronPython although .NET Framework's
+  parser drops it, so `PyIron.LiteralParseFloat` and `Json.Parse` put it
+  back.
+- `"%c" % 65L` goes through the runtime's own `BigInteger` to `char`
+  operator. .NET 7 and later have one; .NET Framework has none, and there
+  IronPython refuses every long with a `TypeError`. `PyIron` asks the
+  runtime which it is.
 
 **Never "correct" these towards CPython.** What looks like a bug is what
-the user saw in pyMEP. Surprising cases (IronPython 2.7.12 on .NET 8, CPython 3 for comparison):
+the user saw in pyMEP. Surprising cases (IronPython 2.7.12 on .NET 8, CPython 3
+for comparison; the first two rows read like CPython on .NET Framework):
 
 | expression | IronPython | CPython 3 |
 | --- | --- | --- |
@@ -480,6 +499,12 @@ names** so an existing project carries on without migration.
 * Reword only what would now be untrue: "reload pyRevit" -> "restart
   Revit"; "the extension" -> "the add-in"; a message citing a pyMEP version
   number. Paths under `%APPDATA%\pyRevit` are still true - keep them.
+* Two wordings keep the name pyMEP because they mean the other product:
+  "older pyMEP" (a model or file made by an earlier pyMEP has no recorded
+  original, a different layout, ...) and "pyMEP v1.2.3" - a three-part
+  version is pyMEP's, DCForge's have two parts (the import log names the
+  version that wrote the file). `Brand.Text` leaves both alone;
+  `tests/DCForge.Tests/FrameworkCoreTests.cs` holds the cases.
 
 ## 9. Tests
 
@@ -516,6 +541,17 @@ names** so an existing project carries on without migration.
   `[Collection("config")]` and use `ConfigSandbox`.
 * `tools/check.sh` must end with all six years building and every test
   passing.
+* **Number text against IronPython itself**: `tools/pyparity.ps1 -Framework
+  net48|net8.0` hosts IronPython 2.7.12 on that runtime
+  (`tools/PyParity/Host`), lets it compute the expected text of every case
+  of `tools/PyParity/gen.py`, and runs the Core helpers against them
+  (`tools/PyParity/Check`). It ends with "IronPython parity on <framework>:
+  N cases, M differences" and fails unless M is 0. net8.0 runs anywhere
+  (`pwsh tools/pyparity.ps1 -Framework net8.0`); net48 needs Windows, and
+  the build server runs both on every push. A new case goes into `gen.py`;
+  `PyParityHost gen.py tests/DCForge.Tests/PyIronGeneratedTests.cs --xunit`
+  on .NET 8 then rewrites the checked-in tests. IronPython is restored for
+  these two programs only - nothing of it ships.
 * **Dialogs** have a check of their own on Windows, `tools\uismoke.ps1`
   (the build server runs it): `tests/DCForge.UiSmoke` loads each year's
   built add-in the way the loader does and brings up the layout of every
@@ -722,12 +758,32 @@ are the only ones without a C# counterpart.
   replaces it with the version, instead of a file dropped into the
   extension.
 * Place Pipes: layers are sorted by their text in lower case; a layer that
-  is not text (`"layer": 5`) sorts by its `str()` where pyMEP crashed.
+  is not text (`"layer": 5`) sorts by its `str()` where pyMEP crashed. The
+  Coordinates combo shows "DCForge Settings offsets ..." as Place
+  Structures' does.
 * Place Structures: a layer that is not text is held as its `str()`
   (pyMEP crashed on `.lower()` later); a description that is not text is
   not written to Comments. The Coordinates combo shows "DCForge Settings
   offsets ..." but saves pyMEP's text in `place_structs_defaults.coords`,
   so the remembered choice stays shared.
+
+**Parameters**
+
+* CSV to Parameter: a remembered CSV path (`csv_params_csv`) that is not
+  text is ignored when the dialog opens; pyMEP failed in
+  `os.path.isfile`.
+
+**Project Data Transfer**
+
+* Import Project Data: in the name-mapping window a row without a name
+  (a file `validate_document` already reports) counts as "" for the search
+  box; in pyMEP the search stopped filtering at that row.
+
+**Chambers**
+
+* Sheets Full Pipeline: were a step ever to leave its own transaction
+  open, DCForge would roll back that transaction and keep the pipeline's
+  transaction group; pyMEP lost the whole group. No step does.
 
 **Pipe Networks**
 
@@ -929,8 +985,10 @@ one is a change in one place.
   data (`AttributeError`, `TypeError`, IronPython's `IOError` "[Errno 2]"
   prefixes, the json module's parse messages): the step that fails and
   what is rolled back are the same, the wording is .NET's or `Json.Parse`'s.
-  `type(ex).__name__` is the .NET type name. Only damaged files, settings
-  or models reach these.
+  Where a message shows `type(ex).__name__`, `Py.ExcName(ex)` gives the
+  name IronPython showed (`Exception` for a Revit API exception,
+  `SystemError` for an invalid operation or a null reference, `ValueError`
+  for a bad argument). Only damaged files, settings or models reach these.
 * Order. IronPython 2.7 iterates dicts and sets in hash order, not
   insertion order. Lines to Pipes, Update Pipes and Merge Pipes emulate it
   for int and long keys (`LinesToPipes.IpyDictOrder`,
@@ -959,7 +1017,9 @@ one is a change in one place.
   bits are "not a number" where Python carried on with a long: Sheet Setup's scale, plane numbers, Sheets Full Pipeline's
   number fields, pile marks (more than 18 digits), CSV to Parameter's
   integer values (beyond 32 bits they fail as a "failed" row with .NET's
-  overflow text, where IronPython named the overload).
+  overflow text, where IronPython named the overload), a Collection or
+  BendIdx number beyond 32 bits in Encasement's bends CSV (the run ends in
+  "Build Connections failed").
 
 **Electrical - Encasement**
 
