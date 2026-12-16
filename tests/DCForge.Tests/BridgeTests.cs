@@ -1440,6 +1440,38 @@ namespace DCForge.Tests
         }
 
         [Fact]
+        public void Files_registry_with_a_byte_order_mark()
+        {
+            // io.open(path, "r", encoding="utf-8") drops a mark at the very start under
+            // IronPython 2.7 (checked there: json.load gives the dict), so a registry an
+            // editor saved "with signature" still loads - an empty answer would be what
+            // the next save writes over the file. Bytes that are not UTF-8 read as none.
+            string folder = Path.Combine(Path.GetTempPath(), "dcforge_bridge_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            try
+            {
+                byte[] json = System.Text.Encoding.UTF8.GetBytes("{\"bridges\": {\"Bridge 7\": {\"stamp\": \"x\"}}}");
+                var mark = new byte[] { 0xEF, 0xBB, 0xBF };
+
+                string marked = Path.Combine(folder, "marked.json");
+                File.WriteAllBytes(marked, mark.Concat(json).ToArray());
+                Assert.True(((JObj)Bridge.LoadRegistry(marked)["bridges"]).ContainsKey("Bridge 7"));
+
+                string twice = Path.Combine(folder, "twice.json");
+                File.WriteAllBytes(twice, mark.Concat(mark).Concat(json).ToArray());
+                Assert.Empty((JObj)Bridge.LoadRegistry(twice)["bridges"]);
+
+                string latin = Path.Combine(folder, "latin.json");
+                File.WriteAllBytes(latin, json.Concat(new byte[] { 0xE9 }).ToArray());
+                Assert.Empty((JObj)Bridge.LoadRegistry(latin)["bridges"]);
+            }
+            finally
+            {
+                try { Directory.Delete(folder, true); } catch (Exception) { }
+            }
+        }
+
+        [Fact]
         public void Files_fill_page()
         {
             string page = Bridge.FillPage("<script>var D = /*__BRIDGE_DATA__*/null;</script>", new JObj { { "a", "</script>" } });

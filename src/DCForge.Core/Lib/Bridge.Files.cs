@@ -102,11 +102,15 @@ namespace DCForge.Lib
         {
             try
             {
-                // io.open(path, "r", encoding="utf-8") refuses bytes that are not UTF-8 and json.load
-                // a byte-order mark, so either reads as "no registry" (PyFile.Read / Json.Load take both)
-                string text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(path));
+                // io.open(path, "r", encoding="utf-8") under IronPython: bytes that are not UTF-8 are
+                // refused (so the file reads as "no registry"), a byte-order mark at the very start is
+                // dropped and the registry loads - which matters, because an empty answer here is what
+                // the next save writes over the file
+                byte[] raw = File.ReadAllBytes(path);
+                int skip = (raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF) ? 3 : 0;
+                string text = new UTF8Encoding(false, true).GetString(raw, skip, raw.Length - skip);
                 if (text.Length > 0 && text[0] == (char)0xFEFF)
-                    throw new ValueError("No JSON object could be decoded");
+                    throw new ValueError("No JSON object could be decoded");   // a second mark is not JSON
                 var data = Json.Parse(text) as JObj;
                 if (data != null && data.Get("bridges") is JObj)
                     return data;
