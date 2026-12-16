@@ -418,6 +418,13 @@ names** so an existing project carries on without migration.
   for extra differential checks where a module has little test coverage.
   Remember CPython 3 differs from IronPython 2.7 (`round`, `/`, `str` of
   floats) - the port follows IronPython.
+* **Golden doubles**: compare a computed double with a golden value through
+  `Ulp.Same(expected, actual)` / `Ulp.IsSame` (tests/DCForge.Tests/Ulp.cs),
+  never by comparing bits yourself. `sin`, `cos`, `atan2`, `pow` and their
+  relatives come from the platform's maths library, and Windows and Linux
+  disagree in the last digit for some inputs; the tests run on both. The
+  helper is exact on Linux, where the golden values are made, and allows
+  about nine significant digits elsewhere.
 * Tests touching `Config` / `Updater` statics or `%APPDATA%` go in
   `[Collection("config")]` and use `ConfigSandbox`.
 * `tools/check.sh` must end with all six years building and every test

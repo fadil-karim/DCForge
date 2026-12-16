@@ -336,9 +336,9 @@ namespace DCForge.Tests
             foreach (var g in SurveyGold)
             {
                 var p = LandXmlPlace2.MakeSurveyFn(g.Item1, g.Item2, g.Item3, g.Item4)(g.Item5, g.Item6, g.Item7);
-                Assert.Equal(g.Item8, Bits(p.X));
-                Assert.Equal(g.Item9, Bits(p.Y));
-                Assert.Equal(g.Item10, Bits(p.Z));
+                Ulp.Same(g.Item8, p.X);
+                Ulp.Same(g.Item9, p.Y);
+                Ulp.Same(g.Item10, p.Z);
             }
         }
 
@@ -351,10 +351,10 @@ namespace DCForge.Tests
                 var loc = new FakeLocation(th, 3498151.6589 / FT, 5554088.8918 / FT, 45.667 / FT, th);
                 var mp = LandXmlPlace2.ModelSurveyPosition(new FakeDoc(loc));
                 Assert.NotNull(mp);
-                Assert.Equal(g.Item2, Bits(mp.Value.e0M));
-                Assert.Equal(g.Item3, Bits(mp.Value.n0M));
-                Assert.Equal(g.Item4, Bits(mp.Value.rotDeg));
-                Assert.Equal(g.Item5, Bits(mp.Value.elev0M));
+                Ulp.Same(g.Item2, mp.Value.e0M);
+                Ulp.Same(g.Item3, mp.Value.n0M);
+                Ulp.Same(g.Item4, mp.Value.rotDeg);
+                Ulp.Same(g.Item5, mp.Value.elev0M);
             }
         }
 

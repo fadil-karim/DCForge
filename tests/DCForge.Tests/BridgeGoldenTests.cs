@@ -56,8 +56,7 @@ namespace DCForge.Tests
                 double e = (double)expected;
                 Assert.True(actual is double, path + ": expected the float " + Py.Repr(e) + ", got " + Py.Repr(actual));
                 double a = (double)actual;
-                Assert.True(BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(e),
-                            path + ": expected " + Py.Repr(e) + ", got " + Py.Repr(a));
+                Assert.True(Ulp.IsSame(e, a), path + ": expected " + Py.Repr(e) + ", got " + Py.Repr(a));
                 return;
             }
             var eo = expected as JObj;
