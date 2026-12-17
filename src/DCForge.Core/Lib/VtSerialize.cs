@@ -19,6 +19,20 @@ namespace DCForge.Lib
             ("view_depth", "ViewDepthPlane"),
         };
 
+        /// <summary>
+        /// Cross-model reference for an ElementId rule value: category enum
+        /// name + element name, and for an element type its family name
+        /// (<paramref name="family"/> null for anything else). The family tells
+        /// apart types of one name in one category, and a type from the
+        /// instances of it, which carry the type's name.
+        /// </summary>
+        public static JObj ElementRefOf(string category, string name, string family)
+        {
+            var reference = new JObj { { "category", category }, { "name", name } };
+            if (family != null) reference["family"] = family;
+            return reference;
+        }
+
         /// <summary>One results row: {'item', 'kind', 'status', 'reason'}.</summary>
         internal static JObj ResultRow(object item, string kind, string status, string reason)
         {

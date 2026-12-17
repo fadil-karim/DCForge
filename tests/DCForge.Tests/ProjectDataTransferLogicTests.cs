@@ -192,5 +192,62 @@ namespace DCForge.Tests
             Assert.Equal(2, ImportProjectDataLogic.Entries(Json.Parse("[{}, {}]")).Count);
             Assert.Throws<System.InvalidOperationException>(() => ImportProjectDataLogic.Entries(Json.Parse("[1]")));
         }
+
+        // ------------------------------------------- id rule element references
+
+        [Fact]
+        public void ElementRef_carries_the_family_only_for_a_type()
+        {
+            Assert.Equal("{\"category\": \"OST_Levels\", \"name\": \"Level 1\"}",
+                         Json.Dumps(VtSerialize.ElementRefOf("OST_Levels", "Level 1", null)));
+            Assert.Equal("{\"category\": \"OST_LightingFixtures\", \"family\": \"Downlight\", \"name\": \"600x600\"}",
+                         Json.Dumps(VtSerialize.ElementRefOf("OST_LightingFixtures", "600x600", "Downlight"), sortKeys: true));
+            Assert.Equal("{\"category\": null, \"name\": \"New Construction\"}",
+                         Json.Dumps(VtSerialize.ElementRefOf(null, "New Construction", null)));
+        }
+
+        [Fact]
+        public void ElementRef_matches_what_it_was_written_from()
+        {
+            JObj level = VtSerialize.ElementRefOf("OST_Levels", "Level 1", null);
+            Assert.True(VtDeserialize.ElementRefMatches(level, "OST_Levels", "Level 1", null));
+            Assert.False(VtDeserialize.ElementRefMatches(level, "OST_Levels", "Level 2", null));
+            Assert.False(VtDeserialize.ElementRefMatches(level, "OST_Views", "Level 1", null));
+            // a type of that name is not the instance the reference names
+            Assert.False(VtDeserialize.ElementRefMatches(level, "OST_Levels", "Level 1", "Level"));
+
+            JObj phase = VtSerialize.ElementRefOf(null, "New Construction", null);
+            Assert.True(VtDeserialize.ElementRefMatches(phase, null, "New Construction", null));
+            Assert.False(VtDeserialize.ElementRefMatches(phase, "OST_Views", "New Construction", null));
+        }
+
+        [Fact]
+        public void ElementRef_to_a_type_needs_its_family()
+        {
+            JObj type = VtSerialize.ElementRefOf("OST_LightingFixtures", "600x600", "Downlight");
+            Assert.True(VtDeserialize.ElementRefMatches(type, "OST_LightingFixtures", "600x600", "Downlight"));
+            // the same type name in another family or category
+            Assert.False(VtDeserialize.ElementRefMatches(type, "OST_LightingFixtures", "600x600", "Panel"));
+            Assert.False(VtDeserialize.ElementRefMatches(type, "OST_ElectricalFixtures", "600x600", "Downlight"));
+            // an instance of the type carries the type's name but is not the type
+            Assert.False(VtDeserialize.ElementRefMatches(type, "OST_LightingFixtures", "600x600", null));
+            Assert.False(VtDeserialize.ElementRefMatches(type, "OST_LightingFixtures", "600x600", null, typeFallback: true));
+            // a type without a family name
+            JObj bare = VtSerialize.ElementRefOf("OST_LightingFixtures", "600x600", "");
+            Assert.True(VtDeserialize.ElementRefMatches(bare, "OST_LightingFixtures", "600x600", ""));
+            Assert.False(VtDeserialize.ElementRefMatches(bare, "OST_LightingFixtures", "600x600", null));
+        }
+
+        [Fact]
+        public void ElementRef_without_a_family_reaches_types_only_as_the_fallback()
+        {
+            JObj reference = Obj("{\"category\": \"OST_PipeCurves\", \"name\": \"Standard\"}");
+            Assert.False(VtDeserialize.ElementRefMatches(reference, "OST_PipeCurves", "Standard", "Pipe Types"));
+            Assert.True(VtDeserialize.ElementRefMatches(reference, "OST_PipeCurves", "Standard", "Pipe Types", typeFallback: true));
+            Assert.False(VtDeserialize.ElementRefMatches(reference, "OST_PipeCurves", "Standard", null, typeFallback: true));
+            // an empty category is no category, as the Python read it
+            JObj noCat = Obj("{\"category\": \"\", \"name\": \"Existing\"}");
+            Assert.True(VtDeserialize.ElementRefMatches(noCat, null, "Existing", null));
+        }
     }
 }

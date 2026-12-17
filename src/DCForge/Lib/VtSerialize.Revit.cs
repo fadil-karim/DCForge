@@ -45,20 +45,19 @@ namespace DCForge.Lib
             throw new ValueError(Py.Fmt("parameter id {} is neither built-in, shared nor project", v));
         }
 
-        /// <summary>Cross-model reference for an ElementId rule value: category enum name + element name.</summary>
+        /// <summary>
+        /// Cross-model reference for an ElementId rule value: category enum name + element name, plus the
+        /// family name when the target is an element type (VtSerialize.ElementRefOf).
+        /// </summary>
         private static JObj ElementRef(Document doc, ElementId eid)
         {
             Element el = doc.GetElement(eid);
             if (el == null)
                 throw new ValueError(Py.Fmt("id rule points at element {} which no longer exists", VtCompat.IdValue(eid)));
-            Category cat = el.Category;
-            string cname = cat != null ? VtCompat.BicName(cat.Id) : null;
             string name;
             try
             {
-                // el.Name raised AttributeError under IronPython on a type, room, space or area (a setter-only
-                // Name), so a rule pointing at one ends in "has no name" - kept as pyMEP behaved.
-                name = RevitUtil.IpyName(el);
+                name = el.Name;
             }
             catch (Exception)
             {
@@ -66,7 +65,21 @@ namespace DCForge.Lib
             }
             if (string.IsNullOrEmpty(name))
                 throw new ValueError(Py.Fmt("id rule target {} has no name", VtCompat.IdValue(eid)));
-            return new JObj { { "category", cname }, { "name", name } };
+            return ElementRefOf(RefCategory(el), name, RefFamily(el));
+        }
+
+        /// <summary>The BuiltInCategory enum name of an element's category; null without one.</summary>
+        internal static string RefCategory(Element el)
+        {
+            Category cat = el.Category;
+            return cat != null ? VtCompat.BicName(cat.Id) : null;
+        }
+
+        /// <summary>The family name of an element type ("" when it has none); null for anything else.</summary>
+        internal static string RefFamily(Element el)
+        {
+            var et = el as ElementType;
+            return et != null ? (et.FamilyName ?? "") : null;
         }
 
         private static JObj SerializeRule(Document doc, FilterRule rule)

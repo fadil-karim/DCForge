@@ -130,48 +130,54 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// ElementId for a {'category', 'name'} reference (levels, types, ...),
-        /// instances first then types. Raises when nothing matches.
+        /// ElementId for a {'category', 'name'} reference (levels, rooms, types,
+        /// ...). A reference with a 'family' names a type and is looked up among
+        /// the types; one without, among the instances first, then - when it has
+        /// a category - among the types. An element matches only when it would be
+        /// written as the same reference (ElementRefMatches), and only a single
+        /// match resolves: none, or two of one name, raises.
         /// </summary>
         public static ElementId ResolveElementRef(Document doc, JObj reference)
         {
             long? bic = Py.Truthy(reference.Get("category")) ? VtCompat.BicId(reference.Get("category")) : null;
             object name = reference.Get("name");
+            bool typeRef = reference.ContainsKey("family");
 
-            ElementId Scan(FilteredElementCollector collector)
+            // the elements of the collector the reference names: the first of them, and whether there were more
+            (ElementId first, bool more) Scan(FilteredElementCollector collector, bool typeFallback)
             {
+                ElementId first = null;
                 foreach (Element el in collector)
                 {
                     try
                     {
-                        // el.Name raised AttributeError under IronPython on types, rooms, spaces and areas
-                        // (a setter-only Name), so the types pass never matched - kept as pyMEP behaved.
-                        if (Equals(RevitUtil.IpyName(el), name)) return el.Id;
+                        if (!Equals(el.Name, name)) continue;
+                        // the collector already holds only the reference's category, whatever enum alias names it
+                        string category = bic != null ? (string)reference.Get("category") : VtSerialize.RefCategory(el);
+                        if (!ElementRefMatches(reference, category, el.Name, VtSerialize.RefFamily(el), typeFallback))
+                            continue;
                     }
                     catch (Exception)
                     {
                         continue;
                     }
+                    if (first != null) return (first, true);
+                    first = el.Id;
                 }
-                return null;
+                return (first, false);
             }
 
-            if (bic != null)
+            FilteredElementCollector Collect(bool typesOnly)
             {
-                ElementId catId = VtCompat.MakeId(bic.Value);
-                foreach (bool typesOnly in new[] { false, true })
-                {
-                    var col = new FilteredElementCollector(doc).OfCategoryId(catId);
-                    col = typesOnly ? col.WhereElementIsElementType() : col.WhereElementIsNotElementType();
-                    ElementId found = Scan(col);
-                    if (found != null) return found;
-                }
+                var col = new FilteredElementCollector(doc);
+                if (bic != null) col = col.OfCategoryId(VtCompat.MakeId(bic.Value));
+                return typesOnly ? col.WhereElementIsElementType() : col.WhereElementIsNotElementType();
             }
-            else
-            {
-                ElementId found = Scan(new FilteredElementCollector(doc).WhereElementIsNotElementType());
-                if (found != null) return found;
-            }
+
+            var (found, more) = Scan(Collect(typeRef), false);
+            if (found == null && !typeRef && bic != null)
+                (found, more) = Scan(Collect(true), true);
+            if (found != null && !more) return found;
             object cat = reference.Get("category");
             throw new ValueError(Py.Fmt("no element named '{}' in category {}", name,
                                         Py.Truthy(cat) ? cat : "(any)"));

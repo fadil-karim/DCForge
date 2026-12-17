@@ -47,6 +47,26 @@ namespace DCForge.Lib
             }
         }
 
+        /// <summary>
+        /// Whether an element - its category enum name (null without a built-in
+        /// category), its name and, for an element type, its family name (null
+        /// for anything else) - is the one an element reference names. A
+        /// reference with a family names a type of that family. One without
+        /// names an instance, or, when <paramref name="typeFallback"/> is set,
+        /// a type of that category and name in any family (a reference that
+        /// was written without the family).
+        /// </summary>
+        public static bool ElementRefMatches(JObj reference, string category, string name, string family,
+                                             bool typeFallback = false)
+        {
+            object refCat = reference.Get("category");
+            if (!Equals(Py.Truthy(refCat) ? refCat : null, category)) return false;
+            if (!Equals(reference.Get("name"), name)) return false;
+            if (reference.ContainsKey("family"))
+                return family != null && Equals(reference.Get("family"), family);
+            return typeFallback ? family != null : family == null;
+        }
+
         /// <summary>JSON view-range key -> PlanViewPlane member.</summary>
         public static readonly IReadOnlyDictionary<string, string> VIEW_RANGE_PLANES = new Dictionary<string, string>
         {
