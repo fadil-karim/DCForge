@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace DCAccelerate.PyParity
+namespace DCAutomate.PyParity
 {
     /// <summary>
     /// The case helpers the generated half of this class (PyIronCases.g.cs, from
@@ -24,10 +24,10 @@ namespace DCAccelerate.PyParity
             try { got = actual(); }
             catch (Exception ex)
             {
-                f.Add(x + "\n    IronPython:   " + Show(expected) + "\n    DCAccelerate: threw " + ex.GetType().Name + ": " + ex.Message);
+                f.Add(x + "\n    IronPython:   " + Show(expected) + "\n    DCAutomate: threw " + ex.GetType().Name + ": " + ex.Message);
                 return;
             }
-            if (got != expected) f.Add(x + "\n    IronPython:   " + Show(expected) + "\n    DCAccelerate: " + Show(got));
+            if (got != expected) f.Add(x + "\n    IronPython:   " + Show(expected) + "\n    DCAutomate: " + Show(got));
         }
 
         private static void E<T>(List<string> f, string x, Func<string> actual) where T : Exception
@@ -36,12 +36,12 @@ namespace DCAccelerate.PyParity
             try
             {
                 var got = actual();
-                f.Add(x + "\n    IronPython:   raises " + typeof(T).Name + "\n    DCAccelerate: " + Show(got));
+                f.Add(x + "\n    IronPython:   raises " + typeof(T).Name + "\n    DCAutomate: " + Show(got));
             }
             catch (T) { }
             catch (Exception ex)
             {
-                f.Add(x + "\n    IronPython:   raises " + typeof(T).Name + "\n    DCAccelerate: threw " + ex.GetType().Name + ": " + ex.Message);
+                f.Add(x + "\n    IronPython:   raises " + typeof(T).Name + "\n    DCAutomate: threw " + ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -53,7 +53,7 @@ namespace DCAccelerate.PyParity
 
     /// <summary>
     /// PyParityCheck [--cases &lt;PyIronCases.g.cs&gt; --baseline &lt;PyIronGeneratedTests.cs&gt;]
-    /// runs every case and ends with one summary line; exit code 1 when DCAccelerate
+    /// runs every case and ends with one summary line; exit code 1 when DCAutomate
     /// differs from IronPython anywhere. With --cases and --baseline it also says how
     /// many expected texts differ from the checked-in ones (IronPython on .NET 8) -
     /// IronPython's own difference between the runtimes, for information only.
@@ -91,7 +91,7 @@ namespace DCAccelerate.PyParity
             if (f.Count > 0)
             {
                 Console.WriteLine();
-                Console.WriteLine("Differences (case, expected by IronPython, got from DCAccelerate)"
+                Console.WriteLine("Differences (case, expected by IronPython, got from DCAutomate)"
                     + (f.Count > Shown ? ", the first " + Shown + ":" : ":"));
                 for (int i = 0; i < f.Count && i < Shown; i++) Console.WriteLine(f[i]);
                 Console.WriteLine();

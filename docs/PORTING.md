@@ -1,6 +1,6 @@
-# Porting guide: pyMEP (IronPython / pyRevit) to DCAccelerate (C#)
+# Porting guide: pyMEP (IronPython / pyRevit) to DCAutomate (C#)
 
-DCAccelerate is pyMEP rebuilt as a native Revit add-in. The goal of every port
+DCAutomate is pyMEP rebuilt as a native Revit add-in. The goal of every port
 is **the same tool**: same ribbon button, same dialogs, same prompts in the
 same order, same messages, same transaction names, same numbers, same files
 on disk. Nothing is redesigned, "improved" or simplified on the way. When
@@ -8,7 +8,7 @@ the Python does something odd, the C# does the same odd thing (add a
 comment if it looks like a bug - do not fix it silently; section 13.3
 says what happens to it then).
 
-Where DCAccelerate does differ - on purpose, or because a pyMEP bug is fixed
+Where DCAutomate does differ - on purpose, or because a pyMEP bug is fixed
 here at the owner's word - section 13 lists it.
 
 The Python sources are the specification:
@@ -31,23 +31,23 @@ content/                                 shipped next to the DLLs
   ribbon.json                            the whole ribbon: panels, buttons, tooltips, classes
   icons/<PanelKey>/<Name>.png            button icons (+ .dark.png)
   dashboard/  bridge/  ProjectSetup/     bundled HTML / JSON
-src/DCAccelerate.Core/                   PURE logic - no Revit, no WPF (netstandard2.0)
+src/DCAutomate.Core/                     PURE logic - no Revit, no WPF (netstandard2.0)
   Py.cs  Json.cs  Config.cs ...          Python semantics, JSON, settings
   Lib/<Class>.cs                         pure halves of the lib modules
-src/DCAccelerate/                        the add-in (one assembly per Revit year)
+src/DCAutomate/                          the add-in (one assembly per Revit year)
   Framework/                             the pyRevit-equivalent layer (commands, forms, output, ribbon)
   Lib/<Class>.Revit.cs                   Revit halves of the lib modules
   UI/<Name>Window.xaml(.cs)              dialogs
   Commands/<PanelKey>/<Name>Command.cs   one file per ribbon button
-src/DCAccelerate.Loader/                 the small DLL Revit starts; it starts the installed version (section 12)
-src/DCAccelerate.Handover/               what a copy installed as DCForge starts instead; it starts the add-in (section 12)
-installer/                               the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
-tests/DCAccelerate.Tests/                xUnit tests of the pure logic
+src/DCAutomate.Loader/                   the small DLL Revit starts; it starts the installed version (section 12)
+src/DCAutomate.Handover/                 what a copy installed as DCForge starts instead; it starts the add-in (section 12)
+installer/                               the setup: DCAutomate.iss, build.ps1, trial.ps1, Revit's manifest
+tests/DCAutomate.Tests/                  xUnit tests of the pure logic
 tools/check.sh                           build every Revit year + run the tests
 tools/dev-install.ps1                    point one Revit at a local build
 ```
 
-`src/DCAccelerate` compiles every file under `src/DCAccelerate.Core` straight into
+`src/DCAutomate` compiles every file under `src/DCAutomate.Core` straight into
 the add-in (one DLL ships). The separate Core project exists only so the
 pure logic can be unit-tested anywhere. New `.cs` / `.xaml` files are picked
 up automatically - no project file needs editing.
@@ -57,8 +57,8 @@ up automatically - no project file needs editing.
 ```
 tools/check.sh                 # all six Revit years + tests  (about 15 s warm)
 tools/check.sh 2024 2026       # two years + tests
-dotnet build src/DCAccelerate -p:RevitYear=2026 -v q -nologo
-dotnet test tests/DCAccelerate.Tests -v q -nologo
+dotnet build src/DCAutomate -p:RevitYear=2026 -v q -nologo
+dotnet test tests/DCAutomate.Tests -v q -nologo
 ```
 
 Revit 2022-2024 build for .NET Framework 4.8, 2025-2026 for .NET 8, 2027
@@ -81,13 +81,13 @@ Symbols per year: `REVIT2022` ... `REVIT2027` and `REVIT2022_OR_GREATER` ...
 
 ## 3. Names
 
-**Modules** become static classes in namespace `DCAccelerate.Lib`:
+**Modules** become static classes in namespace `DCAutomate.Lib`:
 
 | pymep_ module | class | | pymep_ module | class |
 | --- | --- | --- | --- | --- |
 | annotate | `Annotate` | | lines_custom_ui | `LinesCustomUi` |
 | bridge | `Bridge` | | lines_to_pipes | `LinesToPipes` |
-| bridge_dialog | `BridgeDialog` | | log | `DCAccelerate.Framework.Logger` |
+| bridge_dialog | `BridgeDialog` | | log | `DCAutomate.Framework.Logger` |
 | bridge_revit | `BridgeRevit` | | manhole_export | `ManholeExport` |
 | bridge_sync | `BridgeSync` | | merge_pipes | `MergePipes` |
 | build | `Build` | | mesh | `MeshLib` |
@@ -95,16 +95,16 @@ Symbols per year: `REVIT2022` ... `REVIT2027` and `REVIT2022_OR_GREATER` ...
 | cad_lines | `CadLines` | | nodes_track | `NodesTrack` |
 | chamber_links | `ChamberLinks` | | param_rw | `ParamRw` |
 | chamber_sections | `ChamberSections` | | path | `PathLib` |
-| cobie | `Cobie` | | pickui | `DCAccelerate.Framework.EnterFinishesPick` |
+| cobie | `Cobie` | | pickui | `DCAutomate.Framework.EnterFinishesPick` |
 | cobie_revit | `CobieRevit` | | pile_sequence | `PileSequence` |
 | cobie_ui | `CobieUi` | | pipe_to_family | `PipeToFamily` |
 | conduit | `ConduitLib` | | pipesizes | `PipeSizes` |
-| config | `DCAccelerate.Core.Config` | | place_coords | `PlaceCoords` |
+| config | `DCAutomate.Core.Config` | | place_coords | `PlaceCoords` |
 | connect | `Connect` | | project_data_ui | `ProjectDataUi` |
 | connect_fixtures | `ConnectFixtures` | | project_files | `ProjectFiles` |
-| csv | `DCAccelerate.Core.Csv` | | replace_structure | `ReplaceStructure` |
+| csv | `DCAutomate.Core.Csv` | | replace_structure | `ReplaceStructure` |
 | csv_params | `CsvParams` | | revit | `RevitUtil` |
-| dashboard | `Dashboard` | | ribbon | `DCAccelerate.Core.RibbonPanels` |
+| dashboard | `Dashboard` | | ribbon | `DCAutomate.Core.RibbonPanels` |
 | dashboard_launch | `DashboardLaunch` | | section_cut | `SectionCut` |
 | dashboard_pipes | `DashboardPipes` | | sheet_setup | `SheetSetup` |
 | dim_rules_ui | `DimRulesUi` | | structures_place | `StructuresPlace` |
@@ -113,7 +113,7 @@ Symbols per year: `REVIT2022` ... `REVIT2027` and `REVIT2022_OR_GREATER` ...
 | fence | `Fence` | | update | `Updater` |
 | fence_revit | `FenceRevit` | | vt_compat | `VtCompat` |
 | gully_connect | `GullyConnect` | | vt_deserialize | `VtDeserialize` |
-| json | `DCAccelerate.Core.Json` | | vt_schema | `VtSchema` |
+| json | `DCAutomate.Core.Json` | | vt_schema | `VtSchema` |
 | kerb_run | `KerbRun` | | vt_serialize | `VtSerialize` |
 | landxml_place2 | `LandXmlPlace2` | | | |
 
@@ -123,19 +123,19 @@ Symbols per year: `REVIT2022` ... `REVIT2027` and `REVIT2022_OR_GREATER` ...
   `DEFAULT_SPACING_MM`). A class defined in a module keeps its name, nested
   in or next to the module's class.
 * **Pure code** (no Revit, no WPF type anywhere in the signature or body)
-  goes to `src/DCAccelerate.Core/Lib/<Class>.cs`. **Revit-facing code** goes to
-  `src/DCAccelerate/Lib/<Class>.Revit.cs`. A module with both is one
+  goes to `src/DCAutomate.Core/Lib/<Class>.cs`. **Revit-facing code** goes to
+  `src/DCAutomate/Lib/<Class>.Revit.cs`. A module with both is one
   `public static partial class` split over the two files. Everything a
   Python test exercises MUST land in the Core half (see section 9).
-* **Commands** live in ONE flat namespace: `DCAccelerate.Commands.<Name>Command`
-  in `src/DCAccelerate/Commands/<PanelKey>/<Name>Command.cs` - the exact class
+* **Commands** live in ONE flat namespace: `DCAutomate.Commands.<Name>Command`
+  in `src/DCAutomate/Commands/<PanelKey>/<Name>Command.cs` - the exact class
   and folder are given by `content/ribbon.json`. Helper classes and
   functions of a script are nested inside its command class (the namespace
   is shared by 61 commands - nothing but the command class may sit in it).
   A big script may be split into `partial` files
   (`ChamberPlansCommand.Geometry.cs`).
-* **Dialogs**: `pymep_merge_pipes.xaml` -> `src/DCAccelerate/UI/MergePipesWindow.xaml`
-  with `x:Class="DCAccelerate.UI.MergePipesWindow"` and a code-behind
+* **Dialogs**: `pymep_merge_pipes.xaml` -> `src/DCAutomate/UI/MergePipesWindow.xaml`
+  with `x:Class="DCAutomate.UI.MergePipesWindow"` and a code-behind
   `MergePipesWindow.xaml.cs`.
 
 ## 4. A command
@@ -149,11 +149,11 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Plumbing;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
-using DCAccelerate.Core;
-using DCAccelerate.Framework;
-using DCAccelerate.Lib;
+using DCAutomate.Core;
+using DCAutomate.Framework;
+using DCAutomate.Lib;
 
-namespace DCAccelerate.Commands
+namespace DCAutomate.Commands
 {
     /// <summary>Modelling > Quick Merge (port of 02b_QuickMerge.pushbutton/script.py).</summary>
     [Transaction(TransactionMode.Manual)]
@@ -192,7 +192,7 @@ How a run ends, exactly as under pyRevit: `Run()` returning = succeeded;
 `throw Script.Exit();` (= `script.exit()`) = cancelled, silently; any other
 exception = traceback in the output window + cancelled.
 
-## 5. pyRevit -> DCAccelerate
+## 5. pyRevit -> DCAutomate
 
 | pyRevit / Python | C# |
 | --- | --- |
@@ -251,7 +251,7 @@ Copy the XAML **verbatim**, add `x:Class`, keep every `x:Name` and every
 handler name (snake_case and all):
 
 ```xml
-<Window x:Class="DCAccelerate.UI.MergePipesWindow"
+<Window x:Class="DCAutomate.UI.MergePipesWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ...>
 ```
@@ -260,12 +260,12 @@ handler name (snake_case and all):
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using DCAccelerate.Core;
-using DCAccelerate.Framework;
+using DCAutomate.Core;
+using DCAutomate.Framework;
 using Document = Autodesk.Revit.DB.Document;      // aliases - see below
 using ElementId = Autodesk.Revit.DB.ElementId;
 
-namespace DCAccelerate.UI
+namespace DCAutomate.UI
 {
     public partial class MergePipesWindow : Window
     {
@@ -309,7 +309,7 @@ namespace DCAccelerate.UI
 
 ## 7. Python semantics (the part that silently changes numbers)
 
-pyMEP ran on **IronPython 2.7**. `DCAccelerate.Core.Py` reproduces it:
+pyMEP ran on **IronPython 2.7**. `DCAutomate.Core.Py` reproduces it:
 
 | Python 2 | C# | note |
 | --- | --- | --- |
@@ -333,7 +333,7 @@ pyMEP ran on **IronPython 2.7**. `DCAccelerate.Core.Py` reproduces it:
 | `sorted(xs, key=f)`, `xs.sort(key=f, reverse=True)` | `Py.Sorted(xs, f)`, `Py.Sort(xs, f, reverse: true)` | STABLE; strings ordinal; a key may be a value tuple. Never `List.Sort` (unstable) |
 | `min(xs, key=f)`, `max(xs, key=f)` | `Py.MinBy(xs, f)`, `Py.MaxBy(xs, f)` | first winner on ties |
 | `if x:` | `Py.Truthy(x)` or the explicit test | `None`, `0`, `0.0`, `""`, empty containers are false |
-| `raise ValueError(..)`, `KeyError`, `RuntimeError`, `TypeError`, `AttributeError`, `IndexError`, `OverflowError`, `ZeroDivisionError` | `throw new ValueError(..)` ... | classes in `DCAccelerate.Core` - do not nest private copies |
+| `raise ValueError(..)`, `KeyError`, `RuntimeError`, `TypeError`, `AttributeError`, `IndexError`, `OverflowError`, `ZeroDivisionError` | `throw new ValueError(..)` ... | classes in `DCAutomate.Core` - do not nest private copies |
 | `except Exception:` | `catch (Exception)` - **but** see below | |
 | `math.degrees`, `radians`, `hypot`, `copysign` | `Py.Degrees`, `Py.Radians`, `Py.Hypot`, `Py.CopySign` | IronPython's arithmetic: `r / (pi / 180)`, `d * (pi / 180)` |
 
@@ -386,11 +386,11 @@ More rules:
 `Py.Str`, `Py.Repr`, `Py.Fmt`, `Py.Pct`, `Py.Round`, `Py.Int`, `Py.Float`,
 the math helpers, `Py.Strip` / `Split` / `SplitLines`, `Json.Dumps` and
 `PyCsv.FormatRow` are ports of IronPython 2.7.12's own code
-(`src/DCAccelerate.Core/PyIron.cs`: `DoubleOps`, `Int32Ops`, `BigIntegerOps`,
+(`src/DCAutomate.Core/PyIron.cs`: `DoubleOps`, `Int32Ops`, `BigIntegerOps`,
 `StringFormatter`, `NewStringFormatter`, `StringFormatSpec`, `MathUtils`,
 the `csv` writer; Apache 2.0) calling the same .NET methods, so they print
 what pyRevit printed on the same runtime (.NET Framework 4.8 for Revit
-2022-2024, .NET 8 for 2025+). `tests/DCAccelerate.Tests/PyIronGeneratedTests.cs`
+2022-2024, .NET 8 for 2025+). `tests/DCAutomate.Tests/PyIronGeneratedTests.cs`
 holds about 40,000 cases whose expected text IronPython 2.7.12 computed on
 .NET 8, and `tools/pyparity.ps1` (section 9) runs the same cases against
 IronPython on either runtime.
@@ -409,7 +409,7 @@ looked at, both found by the parity check:
 - `"%c"` of a long goes through the runtime's own `BigInteger` to `char`
   operator. .NET 7 and later have one; .NET Framework has none, and there
   IronPython refuses a long with a `TypeError`. `PyIron` asks the runtime
-  which it is. (A long that fits 32 bits is an int to DCAccelerate - see the
+  which it is. (A long that fits 32 bits is an int to DCAutomate - see the
   table of deliberate differences - so only larger values show it.)
 
 **Never "correct" these towards CPython.** What looks like a bug is what
@@ -460,7 +460,7 @@ Rules that follow from it:
   `Py.Hypot` / `Py.Radians` / `Py.Degrees`, never a private copy: the shared
   ones follow IronPython's formulas to the last bit (`x * (pi / 180)`, not
   `x * pi / 180`) and raise its `OverflowError` where it does.
-- `tests/DCAccelerate.Tests/JsonWritersTests.cs` holds every JSON file layout
+- `tests/DCAutomate.Tests/JsonWritersTests.cs` holds every JSON file layout
   byte for byte as IronPython wrote it; a new writer gets its case there.
 - A .NET enum never equals an int in IronPython (`c.Shape == 0` is always
   False; `int(c.Shape) == 0` works), and only the int 0 converts into an
@@ -484,7 +484,7 @@ Rules that follow from it:
   `Name` again with a setter only, so the plain read raises
   `AttributeError` and `getattr(el, "Name", d)` gives `d`. Where the
   Python reads `.Name` bare on something that can be one of them, pyMEP
-  got the error or the fallback; DCAccelerate reads the name. Section 13.3
+  got the error or the fallback; DCAutomate reads the name. Section 13.3
   lists the places and what a real name changed in each - reading it is
   not always the whole fix (a wall instance's `Name` is its type's name,
   families share type names). `Element.Name.GetValue(el)` and
@@ -492,13 +492,13 @@ Rules that follow from it:
 - A Python long - a whole number past 32 bits - handed to a .NET method
   with an `int` and a `double` overload goes to the double one:
   `Parameter.Set(int(v))` becomes `Set(double)` there, which Revit refuses
-  on an Integer parameter. DCAccelerate refuses such a number with its reason
+  on an Integer parameter. DCAutomate refuses such a number with its reason
   before the write (section 13.3).
 
-Deliberate differences - the only places DCAccelerate does not follow
+Deliberate differences - the only places DCAutomate does not follow
 IronPython:
 
-| case | IronPython | DCAccelerate | why |
+| case | IronPython | DCAutomate | why |
 | --- | --- | --- | --- |
 | an int or long with a float presentation and a precision: `"{:.3f}".format(5)` | `ValueError: Precision not allowed in integer format specifier` | `5.000` (formats `float(n)`; `{:.2d}` still raises) | a C# argument typed `int` may have been a float in pyMEP; the two pyMEP cases that hit it (Place Pipes' rescue dialog and Place Structures' "No georeference" alert, whole-number origin) are bugs nobody wants kept |
 | JSON with `ensure_ascii=True` and non-ASCII text | crashes | escapes `\uXXXX` as CPython / `pymep_json` do | pyMEP's own writer (`pymep_json`) already works around the crash |
@@ -513,9 +513,9 @@ IronPython:
 (shortest round-trip repr, half-even rounding) - only for code ported from
 CPython 3 scripts (`conduit_analysis/`), never for IronPython code.
 
-## 8. Names on screen: pyMEP -> DCAccelerate
+## 8. Names on screen: pyMEP -> DCAutomate
 
-The product is called **DCAccelerate** on screen; **data keeps its pyMEP
+The product is called **DCAutomate** on screen; **data keeps its pyMEP
 names** so an existing project carries on without migration.
 
 * Keep the ported strings as they are (`"pyMEP - Merge Pipes"`). The
@@ -539,16 +539,16 @@ names** so an existing project carries on without migration.
 * Two wordings keep the name pyMEP because they mean the other product:
   "older pyMEP" (a model or file made by an earlier pyMEP has no recorded
   original, a different layout, ...) and "pyMEP v1.2.3" - a three-part
-  version is pyMEP's, DCAccelerate's have two parts (the import log names the
+  version is pyMEP's, DCAutomate's have two parts (the import log names the
   version that wrote the file). `Brand.Text` leaves both alone;
-  `tests/DCAccelerate.Tests/FrameworkCoreTests.cs` holds the cases.
+  `tests/DCAutomate.Tests/FrameworkCoreTests.cs` holds the cases.
 
 ## 9. Tests
 
 * Port every test of the matching `tests/test_*.py` one to one into
-  `tests/DCAccelerate.Tests/<Class>Tests.cs` (xUnit; same cases, same expected
+  `tests/DCAutomate.Tests/<Class>Tests.cs` (xUnit; same cases, same expected
   values, test names carried over in PascalCase or snake_case). The code
-  under test therefore has to live in `src/DCAccelerate.Core`.
+  under test therefore has to live in `src/DCAutomate.Core`.
 * Two of pyMEP's test files have no counterpart because the compiler does
   their job here: `test_defined_names.py` (a name used but defined nowhere
   is a build error in C#) and `test_wpf_imports.py` (the order in which a
@@ -556,11 +556,11 @@ names** so an existing project carries on without migration.
 * Many Python tests pull pure functions out of Revit-importing modules /
   scripts by AST. Port those functions into the Core half of the module;
   for helpers that live in a *script*, create
-  `src/DCAccelerate.Core/Lib/<Name>Logic.cs` (`public static class <Name>Logic`,
-  namespace `DCAccelerate.Lib`) and have the command call it.
+  `src/DCAutomate.Core/Lib/<Name>Logic.cs` (`public static class <Name>Logic`,
+  namespace `DCAutomate.Lib`) and have the command call it.
 * Where a Python test drives Revit-facing logic through a fake object
   (duck typing), write that logic against a small interface in Core, give
-  it a thin Revit adapter in `src/DCAccelerate`, and port the test with a fake
+  it a thin Revit adapter in `src/DCAutomate`, and port the test with a fake
   implementation.
 * `python3` (with numpy) is installed and the Python sources import fine
   outside Revit for the pure modules: use them to produce golden values
@@ -568,7 +568,7 @@ names** so an existing project carries on without migration.
   Remember CPython 3 differs from IronPython 2.7 (`round`, `/`, `str` of
   floats) - the port follows IronPython.
 * **Golden doubles**: compare a computed double with a golden value through
-  `Ulp.Same(expected, actual)` / `Ulp.IsSame` (tests/DCAccelerate.Tests/Ulp.cs),
+  `Ulp.Same(expected, actual)` / `Ulp.IsSame` (tests/DCAutomate.Tests/Ulp.cs),
   never by comparing bits yourself. `sin`, `cos`, `atan2`, `pow` and their
   relatives come from the platform's maths library, and Windows and Linux
   disagree in the last digit for some inputs; the tests run on both. The
@@ -586,11 +586,11 @@ names** so an existing project carries on without migration.
   N cases, M differences" and fails unless M is 0. net8.0 runs anywhere
   (`pwsh tools/pyparity.ps1 -Framework net8.0`); net48 needs Windows, and
   the build server runs both on every push. A new case goes into `gen.py`;
-  `PyParityHost gen.py tests/DCAccelerate.Tests/PyIronGeneratedTests.cs --xunit`
+  `PyParityHost gen.py tests/DCAutomate.Tests/PyIronGeneratedTests.cs --xunit`
   on .NET 8 then rewrites the checked-in tests. IronPython is restored for
   these two programs only - nothing of it ships.
 * **Dialogs** have a check of their own on Windows, `tools\uismoke.ps1`
-  (the build server runs it): `tests/DCAccelerate.UiSmoke` loads each year's
+  (the build server runs it): `tests/DCAutomate.UiSmoke` loads each year's
   built add-in the way the loader does and brings up the layout of every
   dialog on that year's runtime - base class constructed, the dialog's own
   constructor skipped, `InitializeComponent()`, measure and arrange. It
@@ -627,7 +627,7 @@ authority, not this table.
 Several people (or agents) port at once, each in their own worktree:
 
 * Create only the files of your own package. **Do not edit shared files**:
-  anything under `Framework/`, `src/DCAccelerate.Core/*.cs` (the top level),
+  anything under `Framework/`, `src/DCAutomate.Core/*.cs` (the top level),
   the project files, `content/ribbon.json`, existing tests. If the
   framework lacks something or has a bug, say so in your report instead of
   patching around it - a private workaround in 20 places is worse than one
@@ -645,11 +645,11 @@ reloaded. A compiled add-in cannot work that way - Revit locks the DLL it
 has loaded and asks about every unsigned DLL it has not seen. So:
 
 * Each version lives in a folder of its own,
-  `%APPDATA%\DCAccelerate\versions\<name>`, and
-  `%APPDATA%\DCAccelerate\current.txt` names the one Revit starts.
-* Revit's manifest names `DCAccelerate.Loader.dll` (`src/DCAccelerate.Loader`), which
-  reads that file, loads `bin\R<year>\DCAccelerate.<version>.dll` from the
-  version folder and calls `DCAccelerate.Framework.App`. If that version does not
+  `%APPDATA%\DCAutomate\versions\<name>`, and
+  `%APPDATA%\DCAutomate\current.txt` names the one Revit starts.
+* Revit's manifest names `DCAutomate.Loader.dll` (`src/DCAutomate.Loader`), which
+  reads that file, loads `bin\R<year>\DCAutomate.<version>.dll` from the
+  version folder and calls `DCAutomate.Framework.App`. If that version does not
   start it tries the others, newest first.
 * `Updater` (the port of `pymep_update`) keeps pyMEP's flow and messages -
   resolve the newest release, download, verify, deploy - but "deploy" means
@@ -661,13 +661,13 @@ has loaded and asks about every unsigned DLL it has not seen. So:
   that name is carried across rather than left behind. Its loader only
   starts `bin\R<year>\DCForge.<version>.dll` with the class
   `DCForge.Framework.App`, so every package holds that assembly beside the
-  add-in (`src/DCAccelerate.Handover`: it starts the DCAccelerate build next to it,
+  add-in (`src/DCAutomate.Handover`: it starts the DCAutomate build next to it,
   nothing else), and its Install Update only sees a release that carries
   `DCForge.zip`, so every release carries the package under that name as
   well. A copy that came across this way runs from DCForge's folder;
   `Updater.RunningFrom` is told so at start-up and the updater then
   installs later versions there too. The setup removes DCForge and puts
-  everything under DCAccelerate's own names. `CLAUDE.md`, "The name before this
+  everything under DCAutomate's own names. `CLAUDE.md`, "The name before this
   one", says what has to be kept for this to go on working.
 
 `installer/README.md` describes the setup and the build; `CLAUDE.md` the
@@ -706,7 +706,7 @@ are the only ones without a C# counterpart.
   similar. Where the Python's `try` / `hasattr` chose per year, the C#
   chooses at compile time (section 10).
 * pyMEP's `test_defined_names.py` and `test_wpf_imports.py` (section 9).
-* The startup hook (`startup.py`, `_reorder_pymep_panels`). DCAccelerate builds
+* The startup hook (`startup.py`, `_reorder_pymep_panels`). DCAutomate builds
   the tab in the hook's order directly; its other job, turning named stack
   buttons into big icon-only ones, is `RibbonBuilder.DressIconOnly` at the
   first idle. `RibbonBuilder.ReorderPanels` runs only after an update has
@@ -737,15 +737,15 @@ are the only ones without a C# counterpart.
 
 **All tools**
 
-* Product name. pyMEP shows "pyMEP"; DCAccelerate shows "DCAccelerate" in the tab,
+* Product name. pyMEP shows "pyMEP"; DCAutomate shows "DCAutomate" in the tab,
   captions, messages, the output window, the log and transaction names
-  ("pyMEP: Bulk change ..." reads "DCAccelerate: Bulk change ..."), through
+  ("pyMEP: Bulk change ..." reads "DCAutomate: Bulk change ..."), through
   `Brand.Text` (section 8). Data names stay pyMEP's so both products work
   on the same models and files. The consequence for text that meant the
   real pyMEP is in 13.4.
 * The windows pyRevit provided. The alert, the list picker, the option
   switch, the text prompt, the progress bar and the output window are
-  DCAccelerate's own (`Forms`, `Output`, section 5): pyRevit is GPL and none of
+  DCAutomate's own (`Forms`, `Output`, section 5): pyRevit is GPL and none of
   its code, layouts or style sheets is copied. They take the same
   arguments, show the same texts and return the same values. Their look
   follows pyRevit's without being a pixel copy - most visibly the output
@@ -753,12 +753,12 @@ are the only ones without a C# counterpart.
   links with WPF text instead of an HTML page, so fonts and spacing differ
   a little. The tools' own dialogs are pyMEP's XAML unchanged.
 * Seven tooltips are reworded because the original would now be untrue:
-  Settings (no Python executable), Install Update (the DCAccelerate package and
+  Settings (no Python executable), Install Update (the DCAutomate package and
   releases), Encasement (no external `.py`, no "Requires Python 3 with
   numpy"), Quick Merge ("the output report"), Angled Kerb and Flat Kerb (no
   "IronPython 2.7", years up to 2027), Chamber Plans (no XAML file name,
   no IronPython ASCII note).
-* Where pyMEP crashed with a traceback on a value it formatted, DCAccelerate may
+* Where pyMEP crashed with a traceback on a value it formatted, DCAutomate may
   show the alert instead: an integer formatted with a precision prints as a
   float (section 7.1). Visible in Place Pipes' "No usable survey transform"
   rescue dialog and Place Structures' "No georeference" alert when the
@@ -780,9 +780,9 @@ are the only ones without a C# counterpart.
 
 * Install Update. pyMEP downloaded a zip of the repository (latest
   release, else the newest tag, else the default branch) over its
-  extension folder and reloaded pyRevit. DCAccelerate installs the newest
-  release that carries `DCAccelerate.zip` into a version folder of its own
-  (`%APPDATA%\DCAccelerate\versions\<name>`), moves the pointer Revit's loader
+  extension folder and reloaded pyRevit. DCAutomate installs the newest
+  release that carries `DCAutomate.zip` into a version folder of its own
+  (`%APPDATA%\DCAutomate\versions\<name>`), moves the pointer Revit's loader
   follows, and switches the running session over, or the next Revit start
   does (section 12). There is no default-branch fallback: a branch holds
   sources, not a build. A compiled DLL cannot be replaced while Revit has
@@ -790,10 +790,10 @@ are the only ones without a C# counterpart.
   start for the running Revit is refused before anything is changed
   ("this version has no build for Revit <year>").
 * The update repository is read from the settings key
-  `dcaccelerate_github_repo` (`Config.GITHUB_REPO_KEY`), not pyMEP's
+  `dcautomate_github_repo` (`Config.GITHUB_REPO_KEY`), not pyMEP's
   `github_repo`: the settings file is shared and the two products update
   from different repositories. A saved value naming pyMEP's repositories
-  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAccelerate's default, and so does
+  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAutomate's default, and so does
   the address the repository had while the product was called DCForge.
   A value saved under that time's key, `dcforge_github_repo`, is read
   while the new key is not set. When the built-in address does not answer,
@@ -831,11 +831,11 @@ are the only ones without a C# counterpart.
   extension.
 * Place Pipes: layers are sorted by their text in lower case; a layer that
   is not text (`"layer": 5`) sorts by its `str()` where pyMEP crashed. The
-  Coordinates combo shows "DCAccelerate Settings offsets ..." as Place
+  Coordinates combo shows "DCAutomate Settings offsets ..." as Place
   Structures' does.
 * Place Structures: a layer that is not text is held as its `str()`
   (pyMEP crashed on `.lower()` later); a description that is not text is
-  not written to Comments. The Coordinates combo shows "DCAccelerate Settings
+  not written to Comments. The Coordinates combo shows "DCAutomate Settings
   offsets ..." but saves pyMEP's text in `place_structs_defaults.coords`,
   so the remembered choice stays shared.
 
@@ -860,11 +860,11 @@ are the only ones without a C# counterpart.
 **Fencing**
 
 * Fence Configs: "this is not a pyMEP fence settings export" (a file
-  without the `_pymep` marker) reads "... DCAccelerate fence settings export";
+  without the `_pymep` marker) reads "... DCAutomate fence settings export";
   the marker itself is data and unchanged.
 * Place New Fence / Update Fence / Fence Network: equations (top of
   concrete, parameter assignments) are evaluated by a Python 2 expression
-  interpreter written for DCAccelerate (`Fence.PyExpr`) instead of Python's
+  interpreter written for DCAutomate (`Fence.PyExpr`) instead of Python's
   `eval`; see 13.4 for its limits.
 
 **Chamber Drawing Setup**
@@ -876,7 +876,7 @@ are the only ones without a C# counterpart.
   resolve to a view is dropped; pyMEP passed it on to Dimension Section.
   The ids always are views.
 * Sheets Full Pipeline: were a step ever to leave its own transaction
-  open, DCAccelerate would roll back that transaction and keep the pipeline's
+  open, DCAutomate would roll back that transaction and keep the pipeline's
   transaction group; pyMEP lost the whole group. No step does.
 
 **Parameters**
@@ -894,13 +894,13 @@ are the only ones without a C# counterpart.
 **Project Data Transfer**
 
 * Export Project Data: `pymep_version` (the key name is data) holds
-  DCAccelerate's version (`Config.GetLocalVersion()`), and is left out when that
+  DCAutomate's version (`Config.GetLocalVersion()`), and is left out when that
   is empty, as pyMEP left it out when its `version.txt` could not be read.
   Only `schema_version` is checked on import, so both products read each
   other's files.
 * Import Project Data: an empty file is refused with "... (re-export it
   with pyMEP)" (`ImportProjectDataLogic.EMPTY_FILE`) instead of "re-export
-  with pyMEP v1.145.0 or newer", which would show a DCAccelerate version that
+  with pyMEP v1.145.0 or newer", which would show a DCAutomate version that
   never existed.
 * Import Project Data: the inner transactions are disposed, so an
   exception mid-import rolls the open transaction back and the group
@@ -923,16 +923,16 @@ are the only ones without a C# counterpart.
 **Bridges**
 
 * Code that called plain `json.dumps` on non-ASCII text crashed in pyMEP;
-  DCAccelerate escapes it (section 7.1).
+  DCAutomate escapes it (section 7.1).
 
 ### 13.3 pyMEP bugs fixed here
 
-pyMEP has each of these bugs today. DCAccelerate v1.0 reproduced them on
-purpose; v1.1 fixed them at the owner's word, in DCAccelerate only, so here the
-two products differ by design. Each entry says what DCAccelerate does, what
+pyMEP has each of these bugs today. DCAutomate v1.0 reproduced them on
+purpose; v1.1 fixed them at the owner's word, in DCAutomate only, so here the
+two products differ by design. Each entry says what DCAutomate does, what
 pyMEP does, and where the code is. Where a fix needed something the Python
 gives no answer for - a rule, a wording - the entry says so: that part is
-DCAccelerate's own and has no script to be compared with.
+DCAutomate's own and has no script to be compared with.
 
 A bug found in pyMEP later is still not fixed silently. Reproduce it, list
 it at the end of this section under "Kept as pyMEP has it" and leave the
@@ -945,7 +945,7 @@ decision to the owner.
   5-argument `MEPSize` constructor and retried with three arguments, a
   constructor no Revit year has, so the line always read "FAILED -
   MEPSize() takes exactly 5 arguments (3 given)". `PipeSizes.MakeMepsize`
-  (`src/DCAccelerate/Lib/PipeSizes.Revit.cs`).
+  (`src/DCAutomate/Lib/PipeSizes.Revit.cs`).
 * Create Pipe Sizes: the picker opens with every size ticked, as the log
   line before it says ("All are pre-selected in the picker"). pyMEP shows
   them unticked. `CreatePipeSizesCommand.Run`.
@@ -973,7 +973,7 @@ decision to the owner.
 
 * Cut Toposolid on Revit 2022 and 2023 stops, once the selection has
   passed its checks, with the alert "This version of Revit has no
-  Toposolids. / Cut Toposolid works in Revit 2024 and later." - DCAccelerate's
+  Toposolids. / Cut Toposolid works in Revit 2024 and later." - DCAutomate's
   wording. pyMEP on 2022 stops with the traceback "'type' object has no
   attribute 'OST_Toposolid'"; on 2023, where the category exists and the
   element does not, it asks for a Toposolid to be picked and refuses
@@ -1013,7 +1013,7 @@ decision to the owner.
 * Update Fence: a network row planned as "SUPERSEDED" is processed as
   superseded (`Row.Superseded`). pyMEP tests `row.get("superseded_by")` for
   truth, so when the record kept has id 0 or none the stacked network is
-  rebuilt a second time. DCAccelerate's own addition, for registries only a
+  rebuilt a second time. DCAutomate's own addition, for registries only a
   hand edit can produce: a superseded record that shares its id with the
   record kept is not dropped by that id, which would take the kept record
   with it (`UpdateFenceLogic.DropSuperseded`).
@@ -1035,7 +1035,7 @@ decision to the owner.
     dimension through them gives the extent, and the report note says
     "probe".
 
-  None of this code had ever run, and three things in it are DCAccelerate's
+  None of this code had ever run, and three things in it are DCAutomate's
   own, because the Python as written would have given wrong strings:
   * segments are put in order along the dimension line before they are
     chained (`ChamberSections.PositionsFromSegments`); the Python takes
@@ -1064,7 +1064,7 @@ decision to the owner.
 * Bulk Change and CSV to Parameter: a whole number outside 32 bits for an
   Integer parameter is refused before anything is written, with "too
   large for an Integer parameter" or "too small for an Integer parameter"
-  (DCAccelerate's wording) in the CSV preview and the cell check. pyMEP
+  (DCAutomate's wording) in the CSV preview and the cell check. pyMEP
   attempts the write and reports "Set refused": `int(v)` is a long there,
   IronPython hands a long to `Parameter.Set(double)`, and Revit refuses a
   double on an Integer parameter. `CsvParams.ToInteger`.
@@ -1081,7 +1081,7 @@ decision to the owner.
   `el.Name` (section 7.1). `VtSerialize.ElementRef`,
   `VtDeserialize.ResolveElementRef`. With real names the Python's lookup
   as written would pick wrong elements - a wall carries its type's name,
-  families share type names - so the rest is DCAccelerate's own:
+  families share type names - so the rest is DCAutomate's own:
   * a reference to a type also carries `"family"`, the type's family name
     (`VtSerialize.ElementRefOf`). The key is new; references to anything
     else are written as before, and pyMEP ignores a key it does not know;
@@ -1138,7 +1138,7 @@ decision to the owner.
   snaps the conduits to the nearest existing one; behind that, `AddSize`
   returns nothing, so even a working constructor would be reported
   "refused (AddSize returned False)". The sixth argument is the bend
-  radius, which the script never names, so the rule for it is DCAccelerate's
+  radius, which the script never names, so the rule for it is DCAutomate's
   own: the bend radius of the standard's size with the nearest outer
   diameter (the smaller on a tie), scaled by the ratio of the outer
   diameters; six times the outer diameter when the standard has no size
@@ -1157,7 +1157,7 @@ decision to the owner.
 * COBie Uniclass: a parameter name with a character above U+00FF gets a
   stable GUID too. pyMEP hashes a name one byte per character and cannot
   hash such a name; the error is swallowed and Revit picks a GUID that
-  differs from project to project. The derivation is DCAccelerate's own: the
+  differs from project to project. The derivation is DCAutomate's own: the
   lower-cased name as UTF-8, hashed in a second namespace,
   `uuid5(namespace, "utf-8")`, which cannot repeat a GUID of the first.
   Every other name keeps exactly the GUID pyMEP gives it. A shared
@@ -1165,7 +1165,7 @@ decision to the owner.
   `Cobie.ParamGuid`.
 * COBie: a whole number outside 32 bits for an Integer parameter fails
   with "'<value>' is too large for an Integer parameter" (or "too
-  small"; DCAccelerate's wording). pyMEP reports a bare "Set refused", for the
+  small"; DCAutomate's wording). pyMEP reports a bare "Set refused", for the
   reason given under Parameters. `CobieRevit.WriteText`.
 
 **Site**
@@ -1183,7 +1183,7 @@ decision to the owner.
   `doc.Create.NewSlopedFloor`, which no built year has, and reports
   "'Document' object has no attribute 'NewSlopedFloor'". Should
   `Floor.Create` return nothing without failing, the message is "Revit
-  made no deck floor" (DCAccelerate's wording). `BridgeRevit.CreateDeck`.
+  made no deck floor" (DCAutomate's wording). `BridgeRevit.CreateDeck`.
 
 **Kept as pyMEP has it**
 
@@ -1200,7 +1200,7 @@ decision to the owner.
 
 **All tools**
 
-* Error text. Where pyMEP printed `str(ex)` of an exception, DCAccelerate
+* Error text. Where pyMEP printed `str(ex)` of an exception, DCAutomate
   prints `ex.Message`. For Revit and .NET exceptions that is the same
   text. It differs where the Python raised a Python-native error on bad
   data (`AttributeError`, `TypeError`, IronPython's `IOError` "[Errno 2]"
@@ -1216,7 +1216,7 @@ decision to the owner.
   `MergePipes.IpyKeyOrder`), and the routing sizes a diameter snaps to
   are walked in the set's order (`LandXmlPlace2.SetOrder`: Place Pipes,
   Gully to MH, Connect Fixtures and the tools built on them); everywhere
-  else DCAccelerate uses first-seen order. Visible only in ties:
+  else DCAutomate uses first-seen order. Visible only in ties:
   * names equal apart from letter case, in a list sorted by lower case
     (Family at Pipe Top's categories and families, Connect Inflow's
     workset list, Align to Topo's types, Bulk Change's families / types /

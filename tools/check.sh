@@ -22,7 +22,7 @@ for y in "${years[@]}"; do
   warn=0
   # the add-in, the small loader Revit's manifest points at, and what the
   # loader of a copy installed under the former name starts instead
-  for project in src/DCAccelerate src/DCAccelerate.Loader src/DCAccelerate.Handover; do
+  for project in src/DCAutomate src/DCAutomate.Loader src/DCAutomate.Handover; do
     out=$(dotnet build "$project" -c "$config" -p:RevitYear="$y" -v q -nologo 2>&1)
     if echo "$out" | grep -q "Build succeeded"; then
       warn=$((warn + $(echo "$out" | grep -cE "warning (CS|MC|XAML)[0-9]+" || true)))
@@ -47,18 +47,18 @@ else
   fail=1
 fi
 if [ -z "${NO_TESTS:-}" ]; then
-  out=$(dotnet test tests/DCAccelerate.Tests -v q -nologo 2>&1)
+  out=$(dotnet test tests/DCAutomate.Tests -v q -nologo 2>&1)
   echo "$out" | grep -E "^(Passed!|Failed!)|error|\[FAIL\]" | sort -u | head -80
   if ! echo "$out" | grep -q "^Passed!"; then
     fail=1
     flag "The unit tests do not pass - $(echo "$out" | grep -E "\[FAIL\]|^Failed!|error" | sort -u | head -5 | tr '\n' ' ')"
   fi
   # the dialog check runs on Windows only (tools/uismoke.ps1); here it just has to compile
-  out=$(dotnet build tests/DCAccelerate.UiSmoke -v q -nologo 2>&1)
+  out=$(dotnet build tests/DCAutomate.UiSmoke -v q -nologo 2>&1)
   if ! echo "$out" | grep -q "Build succeeded"; then
     echo "Dialog check program: BUILD FAILED"
     echo "$out" | grep -E "error" | sort -u | head -20
-    flag "tests/DCAccelerate.UiSmoke does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
+    flag "tests/DCAutomate.UiSmoke does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
     fail=1
   fi
 fi

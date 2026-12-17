@@ -9,7 +9,7 @@ name: build
 #   package  runs the tests again on Windows, compares the number and text
 #            helpers with IronPython 2.7.12 hosted on .NET Framework 4.8 and
 #            .NET 8 (tools\pyparity.ps1), builds what a release carries
-#            (installer\build.ps1: DCAccelerate.zip, DCAccelerate-Setup.exe and
+#            (installer\build.ps1: DCAutomate.zip, DCAutomate-Setup.exe and
 #            DCForge.zip, the package once more under the name copies
 #            installed as DCForge look for), loads every dialog of each
 #            year's build on the runtime that Revit year uses
@@ -108,10 +108,10 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: DCAccelerate-${{ github.sha }}
+          name: DCAutomate-${{ github.sha }}
           path: |
-            dist/DCAccelerate.zip
-            dist/DCAccelerate-Setup.exe
+            dist/DCAutomate.zip
+            dist/DCAutomate-Setup.exe
             dist/DCForge.zip
           if-no-files-found: error
 
@@ -128,7 +128,7 @@ jobs:
       - name: Fetch the builds of this run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCAccelerate-$GITHUB_SHA" --dir dist
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCAutomate-$GITHUB_SHA" --dir dist
 
       - name: Go through the release without publishing it
         env:
@@ -148,7 +148,7 @@ jobs:
       - name: Fetch the builds of this run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCAccelerate-$GITHUB_SHA" --dir dist
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCAutomate-$GITHUB_SHA" --dir dist
 
       - name: Publish the release
         env:

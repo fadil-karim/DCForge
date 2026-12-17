@@ -13,7 +13,7 @@
       writes it into the address of every compiled dialog layout and, on
       .NET Framework (Revit 2022-2024), finds the add-in again only when it
       matches the loaded assembly's version part for part. With fewer parts
-      no dialog opens there: "Could not load file or assembly DCAccelerate.1.4,
+      no dialog opens there: "Could not load file or assembly DCAutomate.1.4,
       Version=1.4.0". tools\uismoke.ps1 is the check that catches it.
     -->
     <DcaVersionParts>$(DcaVersion.Split('.').Length)</DcaVersionParts>
@@ -26,7 +26,7 @@
     <InformationalVersion>$(DcaVersionTag)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Glent Group</Company>
-    <Product>Accelerated Digital Construction</Product>
+    <Product>Digital Construction Automation</Product>
     <Copyright>Copyright (c) 2026 OttomanAI</Copyright>
 
     <LangVersion>12.0</LangVersion>
@@ -49,11 +49,11 @@
   <!--
     The add-in, its loader and the hand-over for copies installed under the
     former name are built once per Revit year:
-        dotnet build src/DCAccelerate -p:RevitYear=2025
+        dotnet build src/DCAutomate -p:RevitYear=2025
     Each year gets its own obj/ and bin/ folder so the builds never share
     restore or intermediate state.
   -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAccelerate' or '$(MSBuildProjectName)' == 'DCAccelerate.Loader' or '$(MSBuildProjectName)' == 'DCAccelerate.Handover'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAutomate' or '$(MSBuildProjectName)' == 'DCAutomate.Loader' or '$(MSBuildProjectName)' == 'DCAutomate.Handover'">
     <RevitYear Condition="'$(RevitYear)' == ''">2024</RevitYear>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/R$(RevitYear)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/R$(RevitYear)/</BaseOutputPath>

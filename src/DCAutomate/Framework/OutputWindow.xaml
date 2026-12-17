@@ -1,0 +1,76 @@
+<Window x:Class="DCAutomate.Framework.OutputWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="" Width="900" Height="600" MinWidth="700" MinHeight="120"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="White"
+        UseLayoutRounding="True" StateChanged="window_state_changed">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Dialogs/DialogStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="CaptionButton" TargetType="Button">
+                <Setter Property="Width" Value="44"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource DcaDarkHoverBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border x:Name="frame" BorderBrush="{StaticResource DcaDarkBrush}" BorderThickness="1">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Height="32" Background="{StaticResource DcaDarkBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="title_tb" Grid.Column="0" Foreground="White" FontSize="13" Margin="12,0,0,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Style="{StaticResource CaptionButton}" Click="copy_all" ToolTip="Copy the whole report">
+                        <Path Stroke="White" StrokeThickness="1" Data="M 3,0 H 10 V 9 H 3 Z M 0,3 H 7 V 12 H 0 Z"/>
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="minimize_window" ToolTip="Minimize">
+                        <Path Stroke="White" StrokeThickness="1" Data="M 0,5 H 10"/>
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="maximize_window" ToolTip="Maximize / restore">
+                        <Path Stroke="White" StrokeThickness="1" Data="M 0,0 H 10 V 10 H 0 Z"/>
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="close_window" ToolTip="Close">
+                        <Path Stroke="White" StrokeThickness="1" Data="M 0,0 L 10,10 M 10,0 L 0,10"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <ProgressBar x:Name="progress_pb" DockPanel.Dock="Top" Height="4" Minimum="0" Maximum="1" Value="0"
+                         BorderThickness="0" Background="#E5E8EA" Foreground="{StaticResource DcaAccentBrush}"
+                         Visibility="Collapsed"/>
+            <FlowDocumentScrollViewer x:Name="viewer" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" IsToolBarVisible="False"
+                                      Background="White" BorderThickness="0">
+                <FlowDocument x:Name="document" FontFamily="Segoe UI" FontSize="13" PagePadding="18,10,18,18"
+                              TextAlignment="Left" Foreground="#202428" IsOptimalParagraphEnabled="False"
+                              IsHyphenationEnabled="False"/>
+            </FlowDocumentScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>

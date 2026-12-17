@@ -13,7 +13,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net48;net8.0</TargetFrameworks>
-    <RootNamespace>DCAccelerate.PyParity</RootNamespace>
+    <RootNamespace>DCAutomate.PyParity</RootNamespace>
     <AssemblyName>PyParityHost</AssemblyName>
     <IsPackable>false</IsPackable>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

@@ -935,7 +935,7 @@ function saveDesign(pickAgain){
   var d = designText();
   if (!window.showSaveFilePicker){ downloadDesign(d); return; }
   var getHandle = (saveHandle && !pickAgain) ? Promise.resolve(saveHandle)
-    : window.showSaveFilePicker({suggestedName:d.name, startIn:"downloads", types:[{description:"DCAccelerate bridge design", accept:{"application/json":[".json"]}}]});
+    : window.showSaveFilePicker({suggestedName:d.name, startIn:"downloads", types:[{description:"DCAutomate bridge design", accept:{"application/json":[".json"]}}]});
   getHandle.then(function(h){
     saveHandle = h;
     return h.createWritable().then(function(w){ return w.write(d.text).then(function(){ return w.close(); }); }).then(function(){

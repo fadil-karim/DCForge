@@ -1,11 +1,11 @@
-# DCAccelerate - working agreements
+# DCAutomate - working agreements
 
 Native C# Revit add-in: pyMEP (github.com/fadil-karim/pyMEP, a pyRevit
 extension) rebuilt so it installs without pyRevit. Same ribbon, same tools,
 same dialogs and messages, same settings and project data.
 
-DCAccelerate is the short name - the ribbon tab, the files, the code. The long
-name, and the repository's, is Accelerated Digital Construction. Up to v1.2
+DCAutomate is the short name - the ribbon tab, the files, the code. The long
+name, and the repository's, is Digital Construction Automation. Up to v1.2
 the product was called DCForge; see "The name before this one".
 
 - `docs/PORTING.md` is the rulebook for the code: which pyMEP module became
@@ -20,11 +20,11 @@ the product was called DCForge; see "The name before this one".
 - Data identifiers never change, whatever the product is called: the
   settings file (`%APPDATA%\pyRevit\pyMEP_settings.json`), the exports
   folder, shared-parameter, schema, family and type names stay pyMEP's, so
-  both tools work on the same models. Only what the user reads says DCAccelerate
+  both tools work on the same models. Only what the user reads says DCAutomate
   (`Brand.Text`). The one settings key that is the product's own,
-  `dcaccelerate_github_repo`, still reads a value saved under its former name.
+  `dcautomate_github_repo`, still reads a value saved under its former name.
 - No runtime NuGet dependencies, and nothing copied from pyRevit (GPL):
-  DCAccelerate is MIT.
+  DCAutomate is MIT.
 
 ## Build and test
 
@@ -83,7 +83,7 @@ was verified by build and tests and what still needs a look in Revit.
 - The push to `main` publishes itself. When its `build` run has passed, the
   run's `publish` job creates the GitHub release: the tag on that commit,
   title and description from `release.txt`, and the three files that run
-  built and tried out - `DCAccelerate-Setup.exe`, `DCAccelerate.zip` and
+  built and tried out - `DCAutomate-Setup.exe`, `DCAutomate.zip` and
   `DCForge.zip` (the package once more; see "The name before this one").
   Wait for the run, then say in the reply that the release is out with its
   three files - or what went wrong. On the working branch the `rehearse`
@@ -95,24 +95,24 @@ was verified by build and tests and what still needs a look in Revit.
   the owner can publish by hand from the text in the reply: the `release`
   workflow then builds the files from the tag and attaches them. It
   refuses a tag that disagrees with `version.txt` at that commit.
-- `DCAccelerate > Install Update` installs the newest release that carries
-  `DCAccelerate.zip`, so `version.txt`, the tag and the file names are what make
+- `DCAutomate > Install Update` installs the newest release that carries
+  `DCAutomate.zip`, so `version.txt`, the tag and the file names are what make
   self-update work. Do not rename the files.
 
 ## The loader stays as it is
 
-Revit's manifest names `DCAccelerate.Loader.dll`, which starts the version named
-in `%APPDATA%\DCAccelerate\current.txt` (see `installer/README.md`). Revit asks
+Revit's manifest names `DCAutomate.Loader.dll`, which starts the version named
+in `%APPDATA%\DCAutomate\current.txt` (see `installer/README.md`). Revit asks
 "load this add-in?" again whenever that DLL changes, so do not touch
-`src/DCAccelerate.Loader/` unless there is no other way. If it must change, raise
+`src/DCAutomate.Loader/` unless there is no other way. If it must change, raise
 `LoaderVersion` in its project file and update the pinned hash in
-`tests/DCAccelerate.Tests/LoaderTests.cs`; the test that guards this fails until
+`tests/DCAutomate.Tests/LoaderTests.cs`; the test that guards this fails until
 both are done.
 
 What every future build has to keep, because the installed loaders look for
-it: a version folder holds `bin\R<year>\DCAccelerate.<version>.dll` (the name goes
-on with a digit after `DCAccelerate.`; a DLL shipped beside it must not), and
-that assembly has the class `DCAccelerate.Framework.App`.
+it: a version folder holds `bin\R<year>\DCAutomate.<version>.dll` (the name goes
+on with a digit after `DCAutomate.`; a DLL shipped beside it must not), and
+that assembly has the class `DCAutomate.Framework.App`.
 
 ## The name before this one
 
@@ -121,22 +121,22 @@ Copies installed under that name are still out there, and two things in
 every release exist only for them:
 
 - `bin\R<year>\DCForge.<version>.dll` beside the add-in in every package:
-  `src/DCAccelerate.Handover`, a few lines with the class
-  `DCForge.Framework.App` that start the DCAccelerate build next to it. DCForge's
+  `src/DCAutomate.Handover`, a few lines with the class
+  `DCForge.Framework.App` that start the DCAutomate build next to it. DCForge's
   loader starts nothing else, and DCForge's Install Update looks for it.
-- `DCForge.zip` on every release: `DCAccelerate.zip` once more, byte for byte.
+- `DCForge.zip` on every release: `DCAutomate.zip` once more, byte for byte.
   DCForge's Install Update only sees a release that carries it.
 
-A copy that came across through DCForge's Install Update runs DCAccelerate out
+A copy that came across through DCForge's Install Update runs DCAutomate out
 of `%APPDATA%\DCForge` and goes on updating itself there
-(`Updater.RunningFrom`). `DCAccelerate-Setup.exe` moves it to DCAccelerate's own
+(`Updater.RunningFrom`). `DCAutomate-Setup.exe` moves it to DCAutomate's own
 folders and removes DCForge; both setups share one application id.
 
 The old spelling that is left in the code is there on purpose - in
 `Brand.Former*`, `Updater.Former*`, `Config.FORMER_GITHUB_REPO_KEY`, the
 hand-over project, the installer, the release scripts and the tests of all
-this (`tests/DCAccelerate.Tests/FormerNameTests.cs`). Do not finish the rename
-there. `tests/DCAccelerate.Tests/Former/DCForgeLocator.cs` is DCForge v1.2's own
+this (`tests/DCAutomate.Tests/FormerNameTests.cs`). Do not finish the rename
+there. `tests/DCAutomate.Tests/Former/DCForgeLocator.cs` is DCForge v1.2's own
 loader code, kept byte for byte so the tests can ask it what it would
 start; a test pins its hash.
 
@@ -147,7 +147,7 @@ the update and asks for the setup to be run.
 
 The build server tries the way across on every push: it fetches
 `DCForge-Setup.exe` from the v1.2 release, installs it, lets DCForge's own
-updater and loader take the new package and runs the DCAccelerate setup over it
+updater and loader take the new package and runs the DCAutomate setup over it
 (`installer/trial.ps1 -FormerSetup`). The v1.2 release therefore has to stay
 where it is, files included.
 

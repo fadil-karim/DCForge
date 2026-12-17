@@ -1,11 +1,11 @@
-# DCAccelerate - tool guide
+# DCAutomate - tool guide
 
 A native Revit add-in for MEP BIM workflows: Civil 3D LandXML conversion
 (3D dashboard review, chamber + pipe placement), duct-encasement analysis
 and rebuild, gully connections, toposolid cutting, annotation and chamber
 detailing.
 
-DCAccelerate - Accelerated Digital Construction in full - is
+DCAutomate - Digital Construction Automation in full - is
 [pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
 same ribbon tab, the same tools, the same dialogs and messages, with nothing
 to install first - no pyRevit, no Python. It reads and writes the same
@@ -14,38 +14,38 @@ a model started with one carries on in the other.
 
 ## Install
 
-Download `DCAccelerate-Setup.exe` from the newest
+Download `DCAutomate-Setup.exe` from the newest
 [GitHub Release](../../../releases) (the
 version > Assets) and run it. Per user, no admin rights, nothing else
 needed - no pyRevit, no Python. Works with Revit 2022, 2023, 2024, 2025,
 2026 and 2027. The setup:
 
-1. copies the build to `%APPDATA%\DCAccelerate\versions\v<version>` - the folder
+1. copies the build to `%APPDATA%\DCAutomate\versions\v<version>` - the folder
    **Install Update** installs into as well. A version that is already
    there is replaced; one that a running Revit has loaded is left alone and
    the install lands beside it (`v<version>_<date>_<time>`);
-2. writes `%APPDATA%\DCAccelerate\current.txt`: one line, the name of the
+2. writes `%APPDATA%\DCAutomate\current.txt`: one line, the name of the
    version folder Revit starts from now on;
-3. registers DCAccelerate with every supported Revit year: `DCAccelerate.addin` and
+3. registers DCAutomate with every supported Revit year: `DCAutomate.addin` and
    the small loader it names go to `%APPDATA%\Autodesk\Revit\Addins\<year>\`
-   (the loader in a `DCAccelerate` subfolder);
+   (the loader in a `DCAutomate` subfolder);
 4. takes out a copy installed under the former name, DCForge, if there is
    one (see [Coming from DCForge](#coming-from-dcforge)).
 
-Restart Revit afterwards: DCAccelerate appears as its own ribbon tab. Revit asks
+Restart Revit afterwards: DCAutomate appears as its own ribbon tab. Revit asks
 once per Revit version whether to load the add-in - choose **Always Load**.
 Nothing is signed, so Windows SmartScreen may also warn about the setup the
 first time it is run ("More info" > "Run anyway").
 
 Silent install, for an IT rollout:
-`DCAccelerate-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES`.
+`DCAutomate-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES`.
 
-Uninstall (Windows Settings > Apps > DCAccelerate) removes every installed
-version, the pointer and DCAccelerate's manifest and loader from every Revit.
+Uninstall (Windows Settings > Apps > DCAutomate) removes every installed
+version, the pointer and DCAutomate's manifest and loader from every Revit.
 
 Settings and project data are not the installer's: they stay where pyMEP
 keeps them (`%APPDATA%\pyRevit\pyMEP_settings.json`,
-`%APPDATA%\pyRevit\pyMEP_exports\`), so DCAccelerate and pyMEP read the same
+`%APPDATA%\pyRevit\pyMEP_exports\`), so DCAutomate and pyMEP read the same
 settings and the same data, and an uninstall leaves both alone. Coming from
 pyMEP there is nothing to migrate, and both can be installed at the same
 time.
@@ -60,27 +60,27 @@ content/                     shipped next to the DLLs in every version folder
   dashboard/                 the utilities and drainage 3D dashboards (self-contained HTML apps)
   bridge/                    the Bridge Builder page
   ProjectSetup/configs/      Project Setup's bundled default.json
-src/DCAccelerate/            the add-in (one assembly per Revit year): ribbon, commands, dialogs
+src/DCAutomate/              the add-in (one assembly per Revit year): ribbon, commands, dialogs
   Framework/                 commands, dialogs, output window, ribbon building
   Commands/<PanelKey>/       one <Name>Command.cs per ribbon button
   UI/                        dialogs: <Name>Window.xaml + <Name>Window.xaml.cs
   Lib/                       the Revit-facing halves of the shared modules (<Class>.Revit.cs)
-src/DCAccelerate.Core/       the logic that needs no Revit (geometry, parsing, file formats)
+src/DCAutomate.Core/         the logic that needs no Revit (geometry, parsing, file formats)
   Lib/                       the pure halves of the shared modules (<Class>.cs)
-src/DCAccelerate.Loader/     the small DLL Revit starts; it starts the installed DCAccelerate version
-src/DCAccelerate.Handover/   what lets a copy installed as DCForge start DCAccelerate (see Updating)
-installer/                   the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
-tests/DCAccelerate.Tests/    unit tests of the pure logic
+src/DCAutomate.Loader/       the small DLL Revit starts; it starts the installed DCAutomate version
+src/DCAutomate.Handover/     what lets a copy installed as DCForge start DCAutomate (see Updating)
+installer/                   the setup: DCAutomate.iss, build.ps1, trial.ps1, Revit's manifest
+tests/DCAutomate.Tests/      unit tests of the pure logic
 tools/                       check.sh (build every Revit year + run the tests), dev-install.ps1
 ```
 
 A tool lives in three places: its ribbon entry in `content/ribbon.json`
 (caption, tooltip, icon and the command class it runs), its command in
-`src/DCAccelerate/Commands/<PanelKey>/<Name>Command.cs`, and - when it has one -
-its dialog in `src/DCAccelerate/UI/<Name>Window.xaml(.cs)`. Logic shared between
-tools sits in the `DCAccelerate.Lib` classes listed under [Lib modules](#lib-modules):
-the part that needs no Revit in `src/DCAccelerate.Core/Lib/<Class>.cs` (unit
-tested), the part that talks to Revit in `src/DCAccelerate/Lib/<Class>.Revit.cs`.
+`src/DCAutomate/Commands/<PanelKey>/<Name>Command.cs`, and - when it has one -
+its dialog in `src/DCAutomate/UI/<Name>Window.xaml(.cs)`. Logic shared between
+tools sits in the `DCAutomate.Lib` classes listed under [Lib modules](#lib-modules):
+the part that needs no Revit in `src/DCAutomate.Core/Lib/<Class>.cs` (unit
+tested), the part that talks to Revit in `src/DCAutomate/Lib/<Class>.Revit.cs`.
 [`docs/PORTING.md`](PORTING.md) maps every pyMEP script and module onto
 these files.
 
@@ -88,7 +88,7 @@ The tab, in ribbon order:
 
 | panel | buttons |
 | --- | --- |
-| DCAccelerate v<x> (setup) | Project Files, Project Setup; stacked: Settings + Install Update |
+| DCAutomate v<x> (setup) | Project Files, Project Setup; stacked: Settings + Install Update |
 | Civil 3D Conversion | Civil 3D LandXML Dashboard (split: Open Project Data / New Data), Place Structures, Place Pipes; big icon-only: Create Pipe Sizes + Structure to Pipe (stack) and Family at Pipe Top (own slot) |
 | Electrical | Encasement (shown before Drainage on the ribbon) |
 | Drainage | Gully to MH, Merge Pipes, Quick Merge, Connect Fixtures |
@@ -111,9 +111,9 @@ The tab, in ribbon order:
 
 ## Panels
 
-### DCAccelerate (setup)
+### DCAutomate (setup)
 
-The panel title carries the installed version (e.g. `DCAccelerate v1.0`), read
+The panel title carries the installed version (e.g. `DCAutomate v1.0`), read
 from the installed version's `version.txt`.
 
 **Settings** - central configuration for every other button, in one
@@ -126,28 +126,28 @@ export folder override, *Open* for the active export folder and the
 output-window toggles (close each command's window when it finishes;
 never show it at all); Updates shows the installed version and holds the
 GitHub repo/token and the install-any-version picker. Ribbon Panels has a
-checkbox per DCAccelerate panel - untick one to HIDE it from the tab: applied
+checkbox per DCAutomate panel - untick one to HIDE it from the tab: applied
 the moment you hit OK / Apply (no restart), re-applied on every Revit
 start, and - because the settings file lives outside the add-in's install
 folder - the choice SURVIVES update installations. The checkboxes are
 built from the ribbon's own panel list, so every panel - the newest
 included - can be turned off and on; a test keeps the list and the
-ribbon's panels in step. The DCAccelerate setup panel itself cannot be hidden.
+ribbon's panels in step. The DCAutomate setup panel itself cannot be hidden.
 
-**Install Update** - downloads the newest published DCAccelerate release from
+**Install Update** - downloads the newest published DCAutomate release from
 GitHub and installs it in one go. The newest release that carries the
-`DCAccelerate.zip` build is taken (a release made by hand has no build until
+`DCAutomate.zip` build is taken (a release made by hand has no build until
 the release workflow has attached it), else the newest version tag;
 a repository renamed or moved on GitHub is followed to its new address.
 When the installed version is already the newest it asks before
-reinstalling it. The build is downloaded into `Downloads\DCAccelerate.zip`
+reinstalling it. The build is downloaded into `Downloads\DCAutomate.zip`
 (staged write - a failed download never leaves a truncated zip; if the
-download fails an existing `DCAccelerate.zip` in Downloads is offered instead,
+download fails an existing `DCAutomate.zip` in Downloads is offered instead,
 and the output window lists every address tried with its error). After one
 confirmation the zip is unpacked into a version folder of its own,
-`%APPDATA%\DCAccelerate\versions\<version>`, checked to be a DCAccelerate build with
+`%APPDATA%\DCAutomate\versions\<version>`, checked to be a DCAutomate build with
 something in it for the running Revit, and
-`%APPDATA%\DCAccelerate\current.txt` is pointed at it - the version Revit starts
+`%APPDATA%\DCAutomate\current.txt` is pointed at it - the version Revit starts
 from now on. The running version's folder is never touched (Revit has its
 DLL open), so reinstalling the same version lands beside it. Any failure
 changes nothing. On success the zip is deleted and the previous version's
@@ -162,7 +162,7 @@ existing stacked column only appears after a full Revit restart - Install
 Update says so in its report. Revit's add-in manifest and the loader are
 never touched by an update. A copy that was installed as DCForge keeps its
 versions in `%APPDATA%\DCForge` instead and says so in the report (see
-[Coming from DCForge](#coming-from-dcforge)). Uses the `dcaccelerate_github_repo` /
+[Coming from DCForge](#coming-from-dcforge)). Uses the `dcautomate_github_repo` /
 `github_token` / `update_downloads_folder` settings keys.
 
 The Settings window's Updates section holds the **install a specific
@@ -334,7 +334,7 @@ ITS OWN gradient, read from its line style name: 'Pipe 1-80' runs at
 with no number uses the dialog's default gradient. Lines on a 'Slope
 Custom' style open a clickable plan of the whole network first: custom
 lines show orange, click one, type its 1:n, Apply - it turns green and
-the next pending one is selected; OK needs every custom line answered (invert convention as everywhere in DCAccelerate: centreline =
+the next pending one is selected; OK needs every custom line answered (invert convention as everywhere in DCAutomate: centreline =
 invert + dia/2). Where a line crosses or ends on another, the branch
 is teed into the through run at that run's level; where two lines meet
 end to end they are elbowed. The solver is built for real drawings: a
@@ -433,7 +433,7 @@ BOTTOM end's level stays exactly as it is (the other end's Z derives
 over the plan run; XY never moves) - or untick to keep both extreme
 endpoints exactly. Runs with a gap larger than a
 coupling are flagged in the report; selected pipes that line up
-with nothing are left untouched. Everything is reported in the DCAccelerate
+with nothing are left untouched. Everything is reported in the DCAutomate
 output window - no popup at the end.
 
 **Quick Merge** - Merge Pipes without the dialog and without any
@@ -534,7 +534,7 @@ what's already stamped or tracked, so numbers stay stable). Everything
 a collector owns - nodes, branch pipes, fittings (including the
 couplings Revit inserts by itself) and the collector's pieces -
 carries that name in a **`pyMEP_Network`** instance parameter (a
-shared parameter DCAccelerate binds automatically, under Identity Data). Nodes to
+shared parameter DCAutomate binds automatically, under Identity Data). Nodes to
 Main, Sync Input Nodes and Apply Edits stamp it on everything they build;
 the dashboard launch backfills older models from the tracking
 registry. The parameter IS the network map: schedule it, filter views
@@ -826,7 +826,7 @@ one button:
 
 1. *With a selection* (pipes/conduits + fittings): prompts for concrete cover,
    exports the pipework CSVs, runs the offline conduit analysis (built into
-   DCAccelerate - no Python needed), and opens the 3D / plan HTML views
+   DCAutomate - no Python needed), and opens the 3D / plan HTML views
    for review. Then one confirm - "Build ducts + connections now?" - places the
    rectangular ducts from the fresh `duct_centrelines_<TS>.csv` and inserts the
    elbow fittings from `plan_bend_outlines_<TS>.csv` (exact same-run timestamp,
@@ -978,7 +978,7 @@ stiffeners and railings.
 
 **Bridge Builder** - once a bridge has been built in the model it is
 kept as a bridge, so the button first opens the Bridges dialog (the
-same window style as the other DCAccelerate dialogs): a grid of the
+same window style as the other DCAutomate dialogs): a grid of the
 bridges built here with their posts, member count, last build and a
 status against the posts as they are now (unchanged, posts moved,
 posts moved / levels changed, or which post is gone and how many of
@@ -1219,7 +1219,7 @@ moved onto their new lines.
 **Update Bridges** - after the posts move or the design changes: opens
 the same Bridges dialog with a tick box per bridge and its status
 (including "newer design saved" when Bridge Builder saved changes that
-are not built yet, and "layout updated in DCAccelerate" when the bridge was
+are not built yet, and "layout updated in DCAutomate" when the bridge was
 built by an older pyMEP whose layout gives different members for the
 same design - updating redraws it with the current one), then for the ticked ones reads the posts again and
 takes the newest design file saved for that bridge, then brings the
@@ -1256,7 +1256,7 @@ it; any member still off is listed as "STILL OFF THEIR LINES". Posts
 picked again for a built bridge (in Bridge Builder or Build Bridge)
 keep the bridge's start at the same end whatever order they are picked
 in, so its typed end levels, chord pieces and members stay where they
-were. Bridges built before this show "layout updated in DCAccelerate" in
+were. Bridges built before this show "layout updated in DCAutomate" in
 Update Bridges, which redraws them with the check.
 
 Build, Update and Delete all touch only a bridge's own elements: a
@@ -1316,23 +1316,23 @@ Written by the Settings dialog to `%APPDATA%\pyRevit\pyMEP_settings.json`
 | `chamber_dim_pairs` | reference-plane name pairs dimensioned by Dimension Section |
 | `gully_downpipe_length_mm` / `gully_invert_offset_mm` / `gully_slope_ratio` | remembered by the Gully to MH prompts (not in the Settings dialog) |
 | `networks_filter` / `networks_edits_folder` / `networks_confirm_apply` | Networks dashboard: input-node filter word, edits-file folder (blank = Downloads), ask-before-apply |
-| `dcaccelerate_github_repo` | DCAccelerate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/Accelerated-Digital-Construction`). A blank value, one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`) or the repository's former address (`fadil-karim/DCForge`) reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated. A value saved under the key's former name, `dcforge_github_repo`, is still read while this key is not set |
+| `dcautomate_github_repo` | DCAutomate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/digital-construction-automation`). A blank value, one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`) or the repository's former address (`fadil-karim/DCForge`) reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated. A value saved under the key's former name, `dcforge_github_repo`, is still read while this key is not set |
 | `github_token` | optional GitHub personal-access token (private repo / rate limits; Settings > Updates) |
 | `update_downloads_folder` | override the Downloads folder used by Install Update |
 | `auto_close_output` | close each command's output window when it finishes (error reports stay open) - ON by default |
 | `hide_output` | never show the output window: it is hidden while the command runs and closed at the end (an error or traceback pops it open) |
-| `hidden_panels` | DCAccelerate ribbon panels hidden from the tab (display-title prefixes; Settings > Ribbon Panels; applied live + on every start) |
+| `hidden_panels` | DCAutomate ribbon panels hidden from the tab (display-title prefixes; Settings > Ribbon Panels; applied live + on every start) |
 | `topfam_label` / `topfam_delete` | Family at Pipe Top: last family type used, and whether the original is deleted afterwards |
 | `lines_*` | Lines to Pipes dialog memory (style, workset, segment, dia, default gradient, invert, types) |
 
-DCAccelerate does not read pyMEP's `github_repo` key: the settings file is
+DCAutomate does not read pyMEP's `github_repo` key: the settings file is
 shared with a pyMEP install, and the two products update from different
 repositories. pyMEP's `script_folder` and `python_exe` keys are not used
-either: DCAccelerate needs no external Python.
+either: DCAutomate needs no external Python.
 
 ## Ribbon order
 
-DCAccelerate builds its tab at every Revit start from `content\ribbon.json` in
+DCAutomate builds its tab at every Revit start from `content\ribbon.json` in
 the installed version: the panels in the file's order, each with its
 buttons, stacks and split button, captions, tooltips and icons. Every
 icon has a light and a dark version; from Revit 2024 on the set follows
@@ -1362,17 +1362,17 @@ report.
 ## Lib modules
 
 The shared modules of pyMEP became static classes in namespace
-`DCAccelerate.Lib` (or the framework, where noted): the part that needs no
-Revit in `src/DCAccelerate.Core/Lib/<Class>.cs`, the part that talks to Revit
-in `src/DCAccelerate/Lib/<Class>.Revit.cs`.
+`DCAutomate.Lib` (or the framework, where noted): the part that needs no
+Revit in `src/DCAutomate.Core/Lib/<Class>.cs`, the part that talks to Revit
+in `src/DCAutomate/Lib/<Class>.Revit.cs`.
 
-| pyMEP module | DCAccelerate class | purpose |
+| pyMEP module | DCAutomate class | purpose |
 | --- | --- | --- |
-| `pymep_config.py` | `DCAccelerate.Core.Config` | settings, paths, defaults |
+| `pymep_config.py` | `DCAutomate.Core.Config` | settings, paths, defaults |
 | `pymep_cad_lines.py` | `CadLines` | Copy CAD Lines: layer list and search, line styles, laying lines flat, report |
-| `pymep_csv.py` | `DCAccelerate.Core.Csv` | CSV read/write helpers |
+| `pymep_csv.py` | `DCAutomate.Core.Csv` | CSV read/write helpers |
 | `pymep_revit.py` | `RevitUtil` | unit conversions, element/connector helpers |
-| `pymep_log.py` | `DCAccelerate.Framework.Logger` | tee logging to the output window + log file (`%APPDATA%\pyRevit\Logs`) |
+| `pymep_log.py` | `DCAutomate.Framework.Logger` | tee logging to the output window + log file (`%APPDATA%\pyRevit\Logs`) |
 | `pymep_export.py` | `Export` | export pipework data from the active document |
 | `pymep_build.py` | `Build` | build ducts from a centrelines CSV |
 | `pymep_connect.py` | `Connect` | build elbow connections between ducts |
@@ -1385,7 +1385,7 @@ in `src/DCAccelerate/Lib/<Class>.Revit.cs`.
 | `pymep_topo_align.py` | `TopoAlign` | align family instances to a surface top |
 | `pymep_dashboard.py` | `Dashboard` | place chambers from a utilities-dashboard JSON export |
 | `pymep_dashboard_pipes.py` | `DashboardPipes` | read dashboard pipes exports for the LandXML pipe placer |
-| `pymep_ribbon.py` | `DCAccelerate.Core.RibbonPanels` + `DCAccelerate.Framework.RibbonBuilder` | hideable panels, panel visibility |
+| `pymep_ribbon.py` | `DCAutomate.Core.RibbonPanels` + `DCAutomate.Framework.RibbonBuilder` | hideable panels, panel visibility |
 | `pymep_update.py` | `Updater` | GitHub download + deploy for Install Update and Settings > Updates |
 
 [`docs/PORTING.md`](PORTING.md) has the full module -> class table.
@@ -1393,41 +1393,41 @@ in `src/DCAccelerate/Lib/<Class>.Revit.cs`.
 ## Updating
 
 Installed copies are updated from the GitHub releases of
-`fadil-karim/Accelerated-Digital-Construction` (or the repository in
-`dcaccelerate_github_repo`). A repository GitHub has moved is followed to its new
+`fadil-karim/digital-construction-automation` (or the repository in
+`dcautomate_github_repo`). A repository GitHub has moved is followed to its new
 address, and when the built-in address does not answer the repository is
 looked up under the name it had before, `fadil-karim/DCForge`, which GitHub
 keeps answering for. Every release carries three files:
-`DCAccelerate-Setup.exe`, the installer; `DCAccelerate.zip`, the same build as a
+`DCAutomate-Setup.exe`, the installer; `DCAutomate.zip`, the same build as a
 package; and `DCForge.zip`, that package once more for copies installed as
 DCForge (below).
 
-**Install Update** (DCAccelerate setup panel) downloads the newest release's
-`DCAccelerate.zip`, installs it as a version folder of its own and switches the
+**Install Update** (DCAutomate setup panel) downloads the newest release's
+`DCAutomate.zip`, installs it as a version folder of its own and switches the
 running session over to it (see the setup panel above). Any released
 version - an older one too - can be put back from *Settings > Updates >
-Install a specific version*. Running a newer `DCAccelerate-Setup.exe` updates
+Install a specific version*. Running a newer `DCAutomate-Setup.exe` updates
 as well.
 
 Versions sit side by side, and an update is one new folder and one changed
 line:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate.addin                     never changes
-%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate\DCAccelerate.Loader.dll   never changes
-%APPDATA%\DCAccelerate\current.txt                                            "v1.7"
-%APPDATA%\DCAccelerate\versions\v1.7\                                         version.txt, LICENSE.txt,
-                                                                              THIRD-PARTY-NOTICES.txt, content\,
-                                                                              bin\R<year>\DCAccelerate.1.7.dll
-                                                                              bin\R<year>\DCForge.1.7.dll (below)
+%APPDATA%\Autodesk\Revit\Addins\<year>\DCAutomate.addin                   never changes
+%APPDATA%\Autodesk\Revit\Addins\<year>\DCAutomate\DCAutomate.Loader.dll   never changes
+%APPDATA%\DCAutomate\current.txt                                          "v1.7"
+%APPDATA%\DCAutomate\versions\v1.7\                                       version.txt, LICENSE.txt,
+                                                                          THIRD-PARTY-NOTICES.txt, content\,
+                                                                          bin\R<year>\DCAutomate.1.7.dll
+                                                                          bin\R<year>\DCForge.1.7.dll (below)
 ```
 
-Revit's manifest names the small loader, never a DCAccelerate DLL, because
+Revit's manifest names the small loader, never a DCAutomate DLL, because
 Revit asks "load this add-in?" again for every add-in DLL it has not seen
-before. The loader reads `current.txt` and starts the DCAccelerate build for
+before. The loader reads `current.txt` and starts the DCAutomate build for
 the running Revit from that version folder. If that version cannot start,
 the loader starts the newest installed version that can and says which one
-is running, so a bad update never leaves Revit without DCAccelerate. Old
+is running, so a bad update never leaves Revit without DCAutomate. Old
 version folders are cleared out at the next Revit start, never one a
 running Revit still has loaded.
 
@@ -1440,15 +1440,15 @@ Updates.
 Up to v1.2 the add-in was called DCForge. Nothing has to be done by hand to
 come across, and settings and project data are untouched either way:
 
-- **DCForge > Install Update** installs DCAccelerate like any other update. The
+- **DCForge > Install Update** installs DCAutomate like any other update. The
   running Revit keeps its DCForge tab and says why - a ribbon tab cannot
   change its name while Revit runs - and from the next Revit start the tab
-  is DCAccelerate. Such a copy stays where DCForge was installed
+  is DCAutomate. Such a copy stays where DCForge was installed
   (`%APPDATA%\DCForge`), started by DCForge's loader through the small
-  `DCForge.<version>.dll` that sits beside every DCAccelerate build, and keeps
+  `DCForge.<version>.dll` that sits beside every DCAutomate build, and keeps
   updating itself there; Install Update says so in its report.
-- **`DCAccelerate-Setup.exe`** installs DCAccelerate in its own folders
-  (`%APPDATA%\DCAccelerate`) and removes DCForge: its versions, its entry in
+- **`DCAutomate-Setup.exe`** installs DCAutomate in its own folders
+  (`%APPDATA%\DCAutomate`) and removes DCForge: its versions, its entry in
   Windows' list of apps, and its manifest and loader from every Revit.
   Close Revit first - the setup asks. Revit then asks once more per Revit
   version whether to load the add-in, because the loader has a new name.
@@ -1458,8 +1458,8 @@ a button's keyboard shortcut and its Quick Access Toolbar entry under the
 tab's name, so expect the ones that were assigned to DCForge's buttons to
 need assigning again.
 
-Releases v1.0 to v1.2 carry no `DCAccelerate.zip`, so *Settings > Updates >
+Releases v1.0 to v1.2 carry no `DCAutomate.zip`, so *Settings > Updates >
 Install a specific version* does not list them. Going back that far means
-uninstalling DCAccelerate first and then running that version's
-`DCForge-Setup.exe` - not the old setup on top of DCAccelerate: both register
+uninstalling DCAutomate first and then running that version's
+`DCForge-Setup.exe` - not the old setup on top of DCAutomate: both register
 with Revit under one add-in id.

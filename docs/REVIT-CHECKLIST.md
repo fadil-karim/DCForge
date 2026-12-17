@@ -11,43 +11,43 @@ differences from pyMEP are in `docs/PORTING.md` section 13.
 
 Use a copy of a real project. Unless a point says otherwise, compare with
 what pyMEP does on the same model. Where a point says what pyMEP does in
-brackets, DCAccelerate differs on purpose: those are the pyMEP bugs fixed in
+brackets, DCAutomate differs on purpose: those are the pyMEP bugs fixed in
 v1.1 (`docs/PORTING.md` 13.3), none of which has been seen working in
 Revit yet.
 
 ## General pass
 
-- [ ] Run `DCAccelerate-Setup.exe` on a machine with one Revit of 2022-2024 and one of 2025+; both start with no load warning beyond the first "load this add-in?" question.
-- [ ] The DCAccelerate tab shows the 20 panels in pyMEP's order, the Setup panel titled "DCAccelerate v<version>".
-- [ ] The name is longer than pyMEP's and nothing was laid out again for it: the Setup panel's title is not cut off, and neither is any window title, group heading or button that carries the name (Settings is the densest: "DCAccelerate Settings", "Panels shown on the DCAccelerate tab").
+- [ ] Run `DCAutomate-Setup.exe` on a machine with one Revit of 2022-2024 and one of 2025+; both start with no load warning beyond the first "load this add-in?" question.
+- [ ] The DCAutomate tab shows the 20 panels in pyMEP's order, the Setup panel titled "DCAutomate v<version>".
+- [ ] The name is longer than pyMEP's and nothing was laid out again for it: the Setup panel's title is not cut off, and neither is any window title, group heading or button that carries the name (Settings is the densest: "DCAutomate Settings", "Panels shown on the DCAutomate tab").
 - [ ] Every button has its icon in the light theme and, on 2024+, after switching to the dark theme; Angled Kerb, Flat Kerb and Pipes to Conduits have none (as in pyMEP) - check they still look acceptable.
 - [ ] The stacked buttons named icon-only (Apply Edits, Network Settings, Create Pipe Sizes, Structure to Pipe, Family at Pipe Top) show as big icons without labels.
 - [ ] Settings: every category opens; change a value, Apply, reopen - it is kept in `%APPDATA%\pyRevit\pyMEP_settings.json`; hiding a panel under Ribbon hides it.
 - [ ] Settings > Updates: the version list loads; "Install a specific version" installs an older one.
-- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start. No update has been watched in Revit yet; the first one from v1.3 on is the first between two versions called DCAccelerate.
+- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start. No update has been watched in Revit yet; the first one from v1.3 on is the first between two versions called DCAutomate.
 - [ ] Open one dialog-heavy tool (Merge Pipes, Bulk Change) on 2022-2024 and on 2025+: layout, fonts, Esc closes, the window sits over Revit.
 - [ ] A tool's error shows a traceback in the output window and leaves the model unchanged; a cancelled pick ends silently.
 - [ ] A German (or other comma-decimal) Windows prints `1.5`, not `1,5`, in an output table.
-- [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCAccelerate follows it on each.
+- [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCAutomate follows it on each.
 
 ## Coming from DCForge
 
-Up to v1.2 the add-in was called DCForge; v1.3 is the first DCAccelerate. On
+Up to v1.2 the add-in was called DCForge; v1.3 is the first DCAutomate. On
 every push the build server installs the real DCForge v1.2 setup, lets
-DCForge's own updater and loader take the new package, and runs the DCAccelerate
+DCForge's own updater and loader take the new package, and runs the DCAutomate
 setup over it - but it has no Revit, so none of the following has been
 seen.
 
 - [ ] On a machine with DCForge v1.2, DCForge > Install Update offers the newest version and installs it. The message afterwards says the ribbon only takes the new name when Revit starts; the session carries on as DCForge v1.2 and its tools still work.
-- [ ] Restart Revit: no "load this add-in?" question, one tab, called DCAccelerate, the Setup panel titled "DCAccelerate v<version>", every button runs. `%APPDATA%\DCForge\versions` holds only the new version after that start.
+- [ ] Restart Revit: no "load this add-in?" question, one tab, called DCAutomate, the Setup panel titled "DCAutomate v<version>", every button runs. `%APPDATA%\DCForge\versions` holds only the new version after that start.
 - [ ] In that copy, Install Update's report carries the note that it was installed as DCForge. When the next version is out, Install Update installs it into `%APPDATA%\DCForge\versions`, the session switches over without a restart, and the next Revit start runs it.
 - [ ] In that copy, Settings > Updates lists v1.3 and later only.
-- [ ] Run `DCAccelerate-Setup.exe` with Revit closed on a machine with DCForge (v1.2, or a copy that came across through Install Update): Windows' list of apps shows DCAccelerate once and DCForge not at all; `%APPDATA%\DCForge` and the `DCForge.addin` manifests are gone; Revit asks once per Revit version whether to load the add-in and then shows one tab, DCAccelerate.
-- [ ] Run `DCAccelerate-Setup.exe` while Revit runs with DCForge loaded: the setup asks to close Revit first. Going on anyway and restarting Revit gives one DCAccelerate tab and no "could not start" message; whatever was left in `%APPDATA%\DCForge` goes with the next run of a setup or with the uninstall.
-- [ ] `DCAccelerate-Setup.exe` on a machine that never had DCForge installs as before and asks nothing about DCForge.
+- [ ] Run `DCAutomate-Setup.exe` with Revit closed on a machine with DCForge (v1.2, or a copy that came across through Install Update): Windows' list of apps shows DCAutomate once and DCForge not at all; `%APPDATA%\DCForge` and the `DCForge.addin` manifests are gone; Revit asks once per Revit version whether to load the add-in and then shows one tab, DCAutomate.
+- [ ] Run `DCAutomate-Setup.exe` while Revit runs with DCForge loaded: the setup asks to close Revit first. Going on anyway and restarting Revit gives one DCAutomate tab and no "could not start" message; whatever was left in `%APPDATA%\DCForge` goes with the next run of a setup or with the uninstall.
+- [ ] `DCAutomate-Setup.exe` on a machine that never had DCForge installs as before and asks nothing about DCForge.
 - [ ] After either way across: settings, hidden panels and per-model exports are as they were.
 - [ ] A keyboard shortcut and a Quick Access Toolbar entry assigned to a DCForge button. Expected: gone, because Revit files them under the tab's name; assigning them again works. Say so if Revit keeps them after all - the guide says to expect otherwise.
-- [ ] Uninstall DCAccelerate: no tab in any Revit, `%APPDATA%\DCAccelerate` and `%APPDATA%\DCForge` gone, settings and exports still there.
+- [ ] Uninstall DCAutomate: no tab in any Revit, `%APPDATA%\DCAutomate` and `%APPDATA%\DCForge` gone, settings and exports still there.
 
 ## Setup
 
@@ -66,7 +66,7 @@ seen.
 - [ ] See the general pass.
 
 ### Install Update
-- [ ] See the general pass; also with a `DCAccelerate.zip` already in Downloads and no network.
+- [ ] See the general pass; also with a `DCAutomate.zip` already in Downloads and no network.
 
 ## Civil 3D Conversion
 

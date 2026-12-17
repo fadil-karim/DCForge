@@ -1,7 +1,7 @@
 using System;
-using DCAccelerate.Lib;
+using DCAutomate.Lib;
 
-namespace DCAccelerate.Tools
+namespace DCAutomate.Tools
 {
     internal static class Program
     {

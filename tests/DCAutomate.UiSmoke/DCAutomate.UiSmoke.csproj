@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A Windows-only check of the built add-in's dialogs: it loads
+    DCAutomate.<version>.dll the way the loader does and brings up the layout of
+    every window, on the same runtime that Revit year uses (.NET Framework 4.8
+    for 2022-2024, .NET 8 for 2025-2026, .NET 10 for 2027). Run it with
+    tools\uismoke.ps1 after a Release build; it compiles on any OS.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>DCAutomate.UiSmoke</RootNamespace>
+    <AssemblyName>DCAutomate.UiSmoke</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

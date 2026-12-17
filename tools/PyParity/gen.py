@@ -4,7 +4,7 @@
 # it runs on (.NET Framework 4.8 or .NET 8).
 #
 #   gen.py <out.cs>            the cases for tools/PyParity/Check (tools/pyparity.ps1)
-#   gen.py <out.cs> --xunit    tests/DCAccelerate.Tests/PyIronGeneratedTests.cs (run on .NET 8)
+#   gen.py <out.cs> --xunit    tests/DCAutomate.Tests/PyIronGeneratedTests.cs (run on .NET 8)
 #
 # Inputs never depend on the runtime: every double reaches C# from its 64 bits, and
 # the text that names it (the case label, the xunit literal, JSON sources) is the
@@ -231,7 +231,7 @@ for v in I + [True, False]:
             add("FmtInt", "Py.Fmt(%s, %s)" % (csstr(fmt), cs(v)), lambda: fmt.format(v))
         else:
             # deliberate difference (docs/PORTING.md section 7): IronPython raises
-            # "Precision not allowed in integer format specifier"; DCAccelerate formats float(n)
+            # "Precision not allowed in integer format specifier"; DCAutomate formats float(n)
             try:
                 fmt.format(v); raise Exception("expected IronPython to refuse " + fmt)
             except ValueError as ex:
@@ -359,7 +359,7 @@ for r in ROWS:
 CATS = [("StrRepr", "str() and repr() of floats, ints, longs, bools, None, strings and nested lists, tuples and dicts"),
         ("FmtFloat", "str.format of floats with every presentation type, width, fill, align, sign, comma and precision pyMEP uses, plus error cases"),
         ("FmtInt", "str.format of ints, longs and bools (bools with a precision included), plus error cases"),
-        ("FmtIntPrecision", "ints and longs with a float presentation and a precision: IronPython refuses them, DCAccelerate formats float(n) (deliberate difference)"),
+        ("FmtIntPrecision", "ints and longs with a float presentation and a precision: IronPython refuses them, DCAutomate formats float(n) (deliberate difference)"),
         ("FmtStr", "str.format of strings, None and containers"),
         ("FmtMisc", "field numbering, nested specs, conversions, accessors, braces and the Bulk Change sort key"),
         ("PctFloat", "the % operator on floats with flags, widths and precisions"),
@@ -389,10 +389,10 @@ if XUNIT:
     o.append("// </auto-generated>")
     o.append("using System;")
     o.append("using System.Collections.Generic;")
-    o.append("using DCAccelerate.Core;")
+    o.append("using DCAutomate.Core;")
     o.append("using Xunit;")
     o.append("")
-    o.append("namespace DCAccelerate.Tests")
+    o.append("namespace DCAutomate.Tests")
     o.append("{")
     o.append("    public class PyIronGeneratedTests")
     o.append("    {")
@@ -438,9 +438,9 @@ else:
     o.append("// </auto-generated>")
     o.append("using System;")
     o.append("using System.Collections.Generic;")
-    o.append("using DCAccelerate.Core;")
+    o.append("using DCAutomate.Core;")
     o.append("")
-    o.append("namespace DCAccelerate.PyParity")
+    o.append("namespace DCAutomate.PyParity")
     o.append("{")
     o.append("    internal static partial class Cases")
     o.append("    {")

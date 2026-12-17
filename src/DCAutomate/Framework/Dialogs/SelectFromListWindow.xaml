@@ -1,0 +1,63 @@
+<Window x:Class="DCAutomate.Framework.Dialogs.SelectFromListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="" Width="500" Height="600" MinWidth="320" MinHeight="300"
+        ShowInTaskbar="False" WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResizeWithGrip" Background="White">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DialogStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="CheckItem">
+                <CheckBox IsChecked="{Binding State, Mode=TwoWay}" Margin="2,3"
+                          Checked="check_selected" Unchecked="uncheck_selected">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                </CheckBox>
+            </DataTemplate>
+            <DataTemplate x:Key="PlainItem">
+                <TextBlock Text="{Binding Name}" Margin="2,3" TextTrimming="CharacterEllipsis"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <Border DockPanel.Dock="Top" Height="26" Margin="0,0,0,10" CornerRadius="3"
+                BorderThickness="1" BorderBrush="{StaticResource DcaBorderBrush}" Background="White">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="26"/>
+                </Grid.ColumnDefinitions>
+                <Path Grid.Column="0" Stroke="{StaticResource DcaMutedBrush}" StrokeThickness="1.5"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Data="M 9,9 L 13,13 M 10,5.5 A 4.5,4.5 0 1 1 1,5.5 A 4.5,4.5 0 1 1 10,5.5"/>
+                <TextBox x:Name="search_tb" Grid.Column="1" BorderThickness="0" Background="Transparent"
+                         VerticalContentAlignment="Center" TextChanged="search_txt_changed"/>
+                <Button x:Name="clrsearch_b" Grid.Column="2" Style="{StaticResource DcaGlyphButton}"
+                        Click="clear_search" ToolTip="Clear the search" Visibility="Collapsed">
+                    <Path Stroke="{StaticResource DcaMutedBrush}" StrokeThickness="1.5" Data="M 0,0 L 8,8 M 8,0 L 0,8"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom">
+            <Grid x:Name="checkboxbuttons_g" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="checkall_b" Grid.Column="0" Content="Check All" Style="{StaticResource DcaFlatButton}" Click="check_all"/>
+                <Button x:Name="uncheckall_b" Grid.Column="2" Content="Uncheck All" Style="{StaticResource DcaFlatButton}" Click="uncheck_all"/>
+                <Button x:Name="toggleall_b" Grid.Column="4" Content="Toggle All" Style="{StaticResource DcaFlatButton}" Click="toggle_all"/>
+            </Grid>
+            <Button x:Name="select_b" Content="Select" Margin="0,10,0,0" Style="{StaticResource DcaFlatButton}"
+                    Click="button_select" IsDefault="True"/>
+        </StackPanel>
+        <ListBox x:Name="list_lb" BorderBrush="{StaticResource DcaBorderBrush}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 MouseDoubleClick="list_double_click"/>
+    </DockPanel>
+</Window>

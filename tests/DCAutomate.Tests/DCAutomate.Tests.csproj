@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>DCAutomate.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DCAutomate.Core\DCAutomate.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the loader's file-system logic is plain C#: test the very file Revit runs -->
+    <Compile Include="..\..\src\DCAutomate.Loader\Locator.cs" Link="Loader\Locator.cs" />
+    <!-- likewise the names the hand-over for copies installed as DCForge lives by.
+         Former\DCForgeLocator.cs (picked up like every file in this folder) is
+         the loader file exactly as it shipped in DCForge v1.0 to v1.2: what the
+         loaders already installed run. FormerNameTests pins it; never edit it. -->
+    <Compile Include="..\..\src\DCAutomate.Handover\Beside.cs" Link="Handover\Beside.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- repository files some tests read (ribbon manifest, bundled content) -->
+    <None Include="..\..\content\ribbon.json" Link="content\ribbon.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\version.txt" Link="version.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Prata&display=swap" rel="stylesheet">
 <style>
 /* ════════════════════════════════════════════════════════════
-   DCAccelerate · Drainage Networks 3D — same design system as the
+   DCAutomate · Drainage Networks 3D — same design system as the
    LandXML dashboard: black on white, exact inverse in dark.
    ════════════════════════════════════════════════════════════ */
 @font-face{
@@ -150,10 +150,10 @@ input:focus,select:focus{ border-color:var(--ink); outline:none; }
   <aside id="side" aria-label="Drainage networks">
     <div class="title-strip">
       <span class="the">the</span><span class="name">Drainage Networks</span>
-      <div class="code" id="srcCode">DCAccelerate · node families · 3D</div>
+      <div class="code" id="srcCode">DCAutomate · node families · 3D</div>
     </div>
     <div class="settings-bar">
-      <button id="saveBtn" disabled title="Write every pending change into the pymep_network_edits.json file - pick where it lives once (Chrome/Edge keep writing to the same file), then hit 'Apply Edits' in DCAccelerate to adapt the model. Browsers without that support download a copy instead.">Save changes for Revit</button>
+      <button id="saveBtn" disabled title="Write every pending change into the pymep_network_edits.json file - pick where it lives once (Chrome/Edge keep writing to the same file), then hit 'Apply Edits' in DCAutomate to adapt the model. Browsers without that support download a copy instead.">Save changes for Revit</button>
       <button id="undoBtn" disabled title="Undo the last dashboard edit (field change, preview or revert)">Undo</button>
       <button id="themeToggle" aria-pressed="false" title="Toggle light / dark">
         <span class="th-dot" aria-hidden="true"></span><span id="themeLabel">Dark</span>
@@ -198,7 +198,7 @@ input:focus,select:focus{ border-color:var(--ink); outline:none; }
       <div class="eNote">Preview redraws this network here. Save changes for
         Revit writes every pending edit into one pymep_network_edits.json
         (picked once, then kept up to date on every change) - apply it with
-        DCAccelerate &gt; Networks &gt; Apply Edits.</div>
+        DCAutomate &gt; Networks &gt; Apply Edits.</div>
       <div class="eBtns">
         <button class="solid" id="ePrev">Preview</button>
         <button class="ghost" id="eRevert">Revert</button>
@@ -210,8 +210,8 @@ input:focus,select:focus{ border-color:var(--ink); outline:none; }
 <div id="land">
   <div class="box">
     <h1>Drainage Networks</h1>
-    <div class="code">DCAccelerate · 3D review &amp; edit</div>
-    <p>Launched from DCAccelerate this opens straight into the model's networks.
+    <div class="code">DCAutomate · 3D review &amp; edit</div>
+    <p>Launched from DCAutomate this opens straight into the model's networks.
        Standalone, drop the project's <em>drainage_networks.json</em> here.</p>
     <div id="drop">Drop the JSON here</div>
     <button id="browse">Browse…</button>
@@ -235,14 +235,14 @@ input:focus,select:focus{ border-color:var(--ink); outline:none; }
 <script>
 "use strict";
 /* ============================================================
-   Drainage Networks 3D — data comes preloaded from DCAccelerate
+   Drainage Networks 3D — data comes preloaded from DCAutomate
    (window.__OL_PRELOAD__) or from a dropped drainage_networks.json.
    Edits are collected per network and download as
-   pymep_network_edits.json for DCAccelerate's Apply Dashboard Edits.
+   pymep_network_edits.json for DCAutomate's Apply Dashboard Edits.
    ============================================================ */
 (function(){
 
-/* ---------- shared geometry (ports of the DCAccelerate geometry code) ---------- */
+/* ---------- shared geometry (ports of the DCAutomate geometry code) ---------- */
 function planDistToSeg(p, a, b){
   var dx=b[0]-a[0], dy=b[1]-a[1], dd=dx*dx+dy*dy, t=0;
   if (dd>1e-12){ t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/dd; t=Math.max(0,Math.min(1,t)); }
@@ -304,7 +304,7 @@ function fail(m){ statusEl.textContent=m; statusEl.style.color="#b00020"; }
 function parseData(text){
   var d=JSON.parse(text);
   if (!d || d.kind!=="pymep-drainage" || !Array.isArray(d.networks))
-    throw new Error("Not a DCAccelerate drainage_networks.json.");
+    throw new Error("Not a DCAutomate drainage_networks.json.");
   if (!d.networks.length)
     throw new Error("No networks in the file - place some node families and run the button again.");
   return d;
@@ -690,7 +690,7 @@ function boot(DATA){
   /* ---------- save: keep ONE edits file documented ----------
      With the File System Access API (Chrome/Edge) the first Save asks
      where pymep_network_edits.json lives; from then on EVERY change is
-     written into that same file automatically, so Apply Edits in DCAccelerate
+     written into that same file automatically, so Apply Edits in DCAutomate
      is a genuine one-click update. Elsewhere, Save downloads a copy
      (Apply Edits reads the newest from Downloads). */
   var saveBtn=document.getElementById("saveBtn");
@@ -775,7 +775,7 @@ function boot(DATA){
     if (!interactive||!window.showSaveFilePicker) return null;
     var h=await window.showSaveFilePicker({
       suggestedName:"pymep_network_edits.json",
-      types:[{description:"DCAccelerate network edits",
+      types:[{description:"DCAutomate network edits",
               accept:{"application/json":[".json"]}}]});
     fsHandle=h;
     try { idbSetHandle(h); } catch(e){}
@@ -806,16 +806,16 @@ function boot(DATA){
       if (ok){
         note("Edits written to your pymep_network_edits.json at "+clock()+
              " - every further change keeps it up to date. Hit Apply "+
-             "Edits in DCAccelerate.");
+             "Edits in DCAutomate.");
       } else {
         downloadPayload(payload);
-        note("Edits downloaded at "+clock()+" - Apply Edits in DCAccelerate "+
+        note("Edits downloaded at "+clock()+" - Apply Edits in DCAutomate "+
              "reads the newest copy from Downloads.");
       }
       updateList(); updateSave();
     }).catch(function(){
       downloadPayload(payload);
-      note("Edits downloaded at "+clock()+" - Apply Edits in DCAccelerate "+
+      note("Edits downloaded at "+clock()+" - Apply Edits in DCAutomate "+
            "reads the newest copy from Downloads.");
     });
   };
@@ -1007,7 +1007,7 @@ function boot(DATA){
   })();
 }
 
-/* preloaded from DCAccelerate? */
+/* preloaded from DCAutomate? */
 var pre=window.__OL_PRELOAD__;
 if (pre&&pre.text){
   statusEl.textContent="Loading "+(pre.name||"project data")+" …";
