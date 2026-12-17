@@ -8,11 +8,11 @@ name: release
 # v<major>.<minor> on the default branch, with the title and description
 # that came with the push - and for building the files of an existing
 # release again. It checks out the tagged commit, makes sure version.txt
-# there agrees with the tag, builds DCForge.zip and DCForge-Setup.exe on a
+# there agrees with the tag, builds DCAccelerate.zip and DCAccelerate-Setup.exe on a
 # Windows runner, loads every dialog of each build, tries the installer out
 # and uploads both files to that release.
 #
-# DCForge > Install Update only offers releases that carry DCForge.zip, so a
+# DCAccelerate > Install Update only offers releases that carry DCAccelerate.zip, so a
 # release made by hand stays invisible to it for the few minutes this takes -
 # nobody can update to a version whose build is not there yet.
 #
@@ -82,5 +82,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload $env:TAG dist/DCForge.zip dist/DCForge-Setup.exe --clobber --repo $env:GITHUB_REPOSITORY
+          gh release upload $env:TAG dist/DCAccelerate.zip dist/DCAccelerate-Setup.exe --clobber --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

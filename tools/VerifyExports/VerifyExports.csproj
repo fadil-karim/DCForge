@@ -11,17 +11,17 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>DCForge.Tools</RootNamespace>
+    <RootNamespace>DCAccelerate.Tools</RootNamespace>
     <AssemblyName>VerifyExports</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="..\..\src\DCForge.Core\Lib\VerifyExports.cs" Link="Core\VerifyExports.cs" />
-    <Compile Include="..\..\src\DCForge.Core\Lib\ConduitAnalysis.Num.cs" Link="Core\ConduitAnalysis.Num.cs" />
-    <Compile Include="..\..\src\DCForge.Core\Json.cs" Link="Core\Json.cs" />
-    <Compile Include="..\..\src\DCForge.Core\Py.cs" Link="Core\Py.cs" />
-    <Compile Include="..\..\src\DCForge.Core\PyIron.cs" Link="Core\PyIron.cs" />
-    <Compile Include="..\..\src\DCForge.Core\PyExc.cs" Link="Core\PyExc.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\Lib\VerifyExports.cs" Link="Core\VerifyExports.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\Lib\ConduitAnalysis.Num.cs" Link="Core\ConduitAnalysis.Num.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\Json.cs" Link="Core\Json.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\Py.cs" Link="Core\Py.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\PyIron.cs" Link="Core\PyIron.cs" />
+    <Compile Include="..\..\src\DCAccelerate.Core\PyExc.cs" Link="Core\PyExc.cs" />
   </ItemGroup>
 </Project>

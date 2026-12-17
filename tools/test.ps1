@@ -11,7 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $results = Join-Path $root "TestResults"
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 
-& dotnet test (Join-Path $root (Join-Path "tests" "DCForge.Tests")) --nologo --logger "trx;LogFileName=tests.trx" --results-directory $results
+& dotnet test (Join-Path $root (Join-Path "tests" "DCAccelerate.Tests")) --nologo --logger "trx;LogFileName=tests.trx" --results-directory $results
 $code = $LASTEXITCODE
 
 $trxPath = Join-Path $results "tests.trx"

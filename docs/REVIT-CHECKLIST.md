@@ -11,14 +11,14 @@ differences from pyMEP are in `docs/PORTING.md` section 13.
 
 Use a copy of a real project. Unless a point says otherwise, compare with
 what pyMEP does on the same model. Where a point says what pyMEP does in
-brackets, DCForge differs on purpose: those are the pyMEP bugs fixed in
+brackets, DCAccelerate differs on purpose: those are the pyMEP bugs fixed in
 v1.1 (`docs/PORTING.md` 13.3), none of which has been seen working in
 Revit yet.
 
 ## General pass
 
-- [ ] Run `DCForge-Setup.exe` on a machine with one Revit of 2022-2024 and one of 2025+; both start with no load warning beyond the first "load this add-in?" question.
-- [ ] The DCForge tab shows the 20 panels in pyMEP's order, the Setup panel titled "DCForge v<version>".
+- [ ] Run `DCAccelerate-Setup.exe` on a machine with one Revit of 2022-2024 and one of 2025+; both start with no load warning beyond the first "load this add-in?" question.
+- [ ] The DCAccelerate tab shows the 20 panels in pyMEP's order, the Setup panel titled "DCAccelerate v<version>".
 - [ ] Every button has its icon in the light theme and, on 2024+, after switching to the dark theme; Angled Kerb, Flat Kerb and Pipes to Conduits have none (as in pyMEP) - check they still look acceptable.
 - [ ] The stacked buttons named icon-only (Apply Edits, Network Settings, Create Pipe Sizes, Structure to Pipe, Family at Pipe Top) show as big icons without labels.
 - [ ] Settings: every category opens; change a value, Apply, reopen - it is kept in `%APPDATA%\pyRevit\pyMEP_settings.json`; hiding a panel under Ribbon hides it.
@@ -27,7 +27,7 @@ Revit yet.
 - [ ] Open one dialog-heavy tool (Merge Pipes, Bulk Change) on 2022-2024 and on 2025+: layout, fonts, Esc closes, the window sits over Revit.
 - [ ] A tool's error shows a traceback in the output window and leaves the model unchanged; a cancelled pick ends silently.
 - [ ] A German (or other comma-decimal) Windows prints `1.5`, not `1,5`, in an output table.
-- [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCForge follows it on each.
+- [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCAccelerate follows it on each.
 
 ## Setup
 
@@ -46,7 +46,7 @@ Revit yet.
 - [ ] See the general pass.
 
 ### Install Update
-- [ ] See the general pass; also with a `DCForge.zip` already in Downloads and no network.
+- [ ] See the general pass; also with a `DCAccelerate.zip` already in Downloads and no network.
 
 ## Civil 3D Conversion
 

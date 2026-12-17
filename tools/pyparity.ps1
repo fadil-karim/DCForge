@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Compares DCForge's number and text helpers with IronPython 2.7.12 on one
+  Compares DCAccelerate's number and text helpers with IronPython 2.7.12 on one
   runtime: .NET Framework 4.8 (Revit 2022-2024) or .NET 8 (Revit 2025+).
 
 .DESCRIPTION
@@ -20,7 +20,7 @@
   It ends with "IronPython parity on <framework>: <n> cases, <m> differences"
   and fails when m is not 0, after listing the first 60 differences. It also
   says how many expected texts differ from the checked-in
-  tests\DCForge.Tests\PyIronGeneratedTests.cs (IronPython on .NET 8): on
+  tests\DCAccelerate.Tests\PyIronGeneratedTests.cs (IronPython on .NET 8): on
   net48 that is IronPython's own difference between the two runtimes -
   information, not a failure.
 
@@ -53,7 +53,7 @@ $checkProject = Join-Path $parity "Check"
 $generator = Join-Path $parity "gen.py"
 $casesDir = Join-Path (Join-Path (Join-Path $checkProject "obj") "cases") $Framework
 $cases = Join-Path $casesDir "PyIronCases.g.cs"
-$baseline = Join-Path (Join-Path (Join-Path $root "tests") "DCForge.Tests") "PyIronGeneratedTests.cs"
+$baseline = Join-Path (Join-Path (Join-Path $root "tests") "DCAccelerate.Tests") "PyIronGeneratedTests.cs"
 
 function Fail([string]$message) {
     if ($env:GITHUB_ACTIONS -eq "true") { Write-Host "::error::$message" }
@@ -89,5 +89,5 @@ if ($LASTEXITCODE -ne 0) { Fail "tools\PyParity\Check does not build for $Framew
 Invoke-Built $checkProject "PyParityCheck" @("--cases", $cases, "--baseline", $baseline)
 $code = $LASTEXITCODE
 Write-Host ("({0:0} s)" -f $clock.Elapsed.TotalSeconds)
-if ($code -ne 0) { Fail "DCForge's number text differs from IronPython 2.7.12 on $Framework (see the differences listed above)" }
+if ($code -ne 0) { Fail "DCAccelerate's number text differs from IronPython 2.7.12 on $Framework (see the differences listed above)" }
 exit 0

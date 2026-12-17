@@ -989,7 +989,7 @@ document.getElementById("isoOff").onclick = exitIso;
 addEventListener("keydown", e=>{ if (e.key==="Escape") select(null); });
 document.getElementById("themeToggle").onclick = ()=>{ st.dark=!st.dark; applyTheme(); };
 
-/* ---------------- dashboard export (for the DCForge Dashboard panel) ------ */
+/* ---------------- dashboard export (for the DCAccelerate Dashboard panel) ------ */
 const SOURCE_CODE = String(M.src || "LandXML");
 function shownInScene(m){
   let o=m, on=true;
@@ -1162,7 +1162,7 @@ applyTheme(); update(); tick();
     <div style="margin:.5rem 0 1rem;color:#666;font-size:.78rem;line-height:1.5;">
       Give each Revit workset the layer names that belong on it. The map is
       saved in this browser and embedded in every <b>Export model</b> file -
-      the DCForge placement buttons read it and pre-fill their
+      the DCAccelerate placement buttons read it and pre-fill their
       layer&nbsp;&rarr;&nbsp;workset mapping.
     </div>
     <div id="wsChips" style="margin:0 0 .8rem;font-size:.72rem;color:#666;"></div>
@@ -1725,7 +1725,7 @@ applyTheme(); update(); tick();
     e.preventDefault(); drop.style.borderColor = "";
     handle(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
-  /* launched from DCForge with the project's stored data file: the
+  /* launched from DCAccelerate with the project's stored data file: the
      launcher injects window.__OL_PRELOAD__ = {name, text} into a launch
      copy - same pipeline as a browsed/dropped file, no clicks needed */
   var pre = window.__OL_PRELOAD__;

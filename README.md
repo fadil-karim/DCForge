@@ -1,8 +1,8 @@
-# DCForge
+# DCAccelerate
 
 Automation kit for MEP modelling in Revit - a native Revit add-in.
 
-DCForge is [pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
+DCAccelerate is [pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
 same ribbon tab, the same tools, the same dialogs and messages, with nothing
 to install first. No pyRevit, no Python. It reads and writes the same
 settings and project data as pyMEP, so the two can be used side by side and a
@@ -11,9 +11,9 @@ model started with one carries on in the other.
 | path | what it is |
 | --- | --- |
 | [`docs/GUIDE.md`](docs/GUIDE.md) | the full tool guide - every panel and button |
-| [`src/DCForge/`](src/DCForge/) | the add-in: ribbon, commands, dialogs, everything that talks to Revit |
-| [`src/DCForge.Core/`](src/DCForge.Core/) | the logic that needs no Revit (geometry, parsing, file formats), unit-tested |
-| [`src/DCForge.Loader/`](src/DCForge.Loader/) | the small DLL Revit starts; it starts the installed DCForge version |
+| [`src/DCAccelerate/`](src/DCAccelerate/) | the add-in: ribbon, commands, dialogs, everything that talks to Revit |
+| [`src/DCAccelerate.Core/`](src/DCAccelerate.Core/) | the logic that needs no Revit (geometry, parsing, file formats), unit-tested |
+| [`src/DCAccelerate.Loader/`](src/DCAccelerate.Loader/) | the small DLL Revit starts; it starts the installed DCAccelerate version |
 | [`content/`](content/) | the ribbon layout, icons, dashboards and bundled data files |
 | [`installer/`](installer/) | the setup and how it is built - see its [README](installer/README.md) |
 | [`tests/`](tests/) | the unit tests |
@@ -21,24 +21,24 @@ model started with one carries on in the other.
 
 ## Install
 
-Download `DCForge-Setup.exe` from the newest
-[GitHub Release](https://github.com/fadil-karim/DCForge/releases) and run it.
+Download `DCAccelerate-Setup.exe` from the newest
+[GitHub Release](https://github.com/fadil-karim/Accelerated-Digital-Construction/releases) and run it.
 Per user, no admin rights, nothing else needed. Restart Revit afterwards:
-DCForge appears as its own ribbon tab. Revit asks once whether to load the
+DCAccelerate appears as its own ribbon tab. Revit asks once whether to load the
 add-in - choose **Always Load**.
 
 Works with Revit 2022, 2023, 2024, 2025, 2026 and 2027.
 
 ## Update
 
-Use **DCForge > Install Update** in the ribbon to download and install the
-newest release in one go, or run a newer `DCForge-Setup.exe`. Any earlier
+Use **DCAccelerate > Install Update** in the ribbon to download and install the
+newest release in one go, or run a newer `DCAccelerate-Setup.exe`. Any earlier
 release can be put back from
 **Settings > Updates > Install a specific version**.
 
 ## Coming from pyMEP
 
-Nothing to migrate. DCForge keeps its settings in
+Nothing to migrate. DCAccelerate keeps its settings in
 `%APPDATA%\pyRevit\pyMEP_settings.json` and its per-model data under
 `%APPDATA%\pyRevit\pyMEP_exports\`, exactly where pyMEP keeps them, and the
 names it writes into a model (shared parameters, schemas, family and type
@@ -58,8 +58,8 @@ Linux or macOS.
 ```
 tools/check.sh                # every Revit year + the unit tests
 tools/check.sh 2025           # one Revit year + the unit tests
-dotnet build src/DCForge -c Release -p:RevitYear=2025
-dotnet test tests/DCForge.Tests
+dotnet build src/DCAccelerate -c Release -p:RevitYear=2025
+dotnet test tests/DCAccelerate.Tests
 ```
 
 To run a local build in Revit without the installer:
@@ -74,7 +74,7 @@ for 2025 and 2026, .NET 10 for 2027.
 **Checking number text against IronPython.** pyMEP runs on IronPython, and
 IronPython prints some numbers differently on .NET Framework (Revit 2022 -
 2024) than on .NET 8 and later. `tools/pyparity.ps1` runs some 40,000
-formatting cases through IronPython 2.7.12 itself and through DCForge on the
+formatting cases through IronPython 2.7.12 itself and through DCAccelerate on the
 runtime named, and fails on any difference; the build workflow runs it on
 both:
 
@@ -101,7 +101,7 @@ Every check prints a PASS or FAIL line. The exit code is 0 when all pass,
 Every push to `main` is a release, numbered `v1.0`, `v1.1`, `v1.2` ...
 (`version.txt`). Once the push has built and tested green, the `build`
 workflow publishes the GitHub release itself: the tag, the words in
-`release.txt`, and `DCForge-Setup.exe` and `DCForge.zip`. **Install
+`release.txt`, and `DCAccelerate-Setup.exe` and `DCAccelerate.zip`. **Install
 Update** offers a release as soon as those files are there.
 
 ## License

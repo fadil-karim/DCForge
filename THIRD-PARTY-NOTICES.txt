@@ -1,20 +1,20 @@
 THIRD-PARTY NOTICES
 
-DCForge is released under the MIT License (see LICENSE). It loads no
+DCAccelerate is released under the MIT License (see LICENSE). It loads no
 third-party library at run time. What follows is about source code that
-some of DCForge's own code was derived from.
+some of DCAccelerate's own code was derived from.
 
 
 IronPython 2.7.12
 =================
 
-pyMEP, the tool DCForge rebuilds, runs under IronPython 2.7. So that DCForge
+pyMEP, the tool DCAccelerate rebuilds, runs under IronPython 2.7. So that DCAccelerate
 prints numbers and writes files exactly as pyMEP does, it carries C# code
 derived from the parts of IronPython 2.7.12 that turn numbers into text and
 text into numbers. That code was taken out of the interpreter and changed
 to work on plain .NET values:
 
-  src/DCForge.Core/PyIron.cs
+  src/DCAccelerate.Core/PyIron.cs
       float, int and long formatting (str, repr, format), the % operator,
       str.format, float() parsing, round and hypot. Derived from
       IronPython's FloatOps.cs, IntOps.cs, BigIntegerOps.cs, BoolOps.cs,
@@ -22,10 +22,10 @@ to work on plain .NET values:
       StringFormatSpec.cs, FormattingHelper.cs, LiteralParser.cs and
       math.cs, and from MathUtils.cs of the Dynamic Language Runtime.
 
-  src/DCForge.Core/Py.cs (parts)
+  src/DCAccelerate.Core/Py.cs (parts)
       modulo, degrees, radians, hypot and the float-to-int conversion.
 
-  src/DCForge.Core/Csv.cs (parts)
+  src/DCAccelerate.Core/Csv.cs (parts)
       the csv writer's quoting rules, derived from IronPython's _csv.cs.
 
 IronPython      https://github.com/IronLanguages/ironpython2

@@ -5,28 +5,28 @@
     name, the ribbon's setup panel and the installer all read it.
   -->
   <PropertyGroup>
-    <DcfVersionTag>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</DcfVersionTag>
-    <DcfVersion>$(DcfVersionTag.TrimStart('vV'))</DcfVersion>
-    <Version>$(DcfVersion)</Version>
+    <DcaVersionTag>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</DcaVersionTag>
+    <DcaVersion>$(DcaVersionTag.TrimStart('vV'))</DcaVersion>
+    <Version>$(DcaVersion)</Version>
     <!--
       The assembly version always has four parts ("1.4" -> "1.4.0.0"). WPF
       writes it into the address of every compiled dialog layout and, on
       .NET Framework (Revit 2022-2024), finds the add-in again only when it
       matches the loaded assembly's version part for part. With fewer parts
-      no dialog opens there: "Could not load file or assembly DCForge.1.4,
+      no dialog opens there: "Could not load file or assembly DCAccelerate.1.4,
       Version=1.4.0". tools\uismoke.ps1 is the check that catches it.
     -->
-    <DcfVersionParts>$(DcfVersion.Split('.').Length)</DcfVersionParts>
-    <DcfVersion4 Condition="'$(DcfVersionParts)' == '1'">$(DcfVersion).0.0.0</DcfVersion4>
-    <DcfVersion4 Condition="'$(DcfVersionParts)' == '2'">$(DcfVersion).0.0</DcfVersion4>
-    <DcfVersion4 Condition="'$(DcfVersionParts)' == '3'">$(DcfVersion).0</DcfVersion4>
-    <DcfVersion4 Condition="'$(DcfVersionParts)' == '4'">$(DcfVersion)</DcfVersion4>
-    <AssemblyVersion>$(DcfVersion4)</AssemblyVersion>
-    <FileVersion>$(DcfVersion4)</FileVersion>
-    <InformationalVersion>$(DcfVersionTag)</InformationalVersion>
+    <DcaVersionParts>$(DcaVersion.Split('.').Length)</DcaVersionParts>
+    <DcaVersion4 Condition="'$(DcaVersionParts)' == '1'">$(DcaVersion).0.0.0</DcaVersion4>
+    <DcaVersion4 Condition="'$(DcaVersionParts)' == '2'">$(DcaVersion).0.0</DcaVersion4>
+    <DcaVersion4 Condition="'$(DcaVersionParts)' == '3'">$(DcaVersion).0</DcaVersion4>
+    <DcaVersion4 Condition="'$(DcaVersionParts)' == '4'">$(DcaVersion)</DcaVersion4>
+    <AssemblyVersion>$(DcaVersion4)</AssemblyVersion>
+    <FileVersion>$(DcaVersion4)</FileVersion>
+    <InformationalVersion>$(DcaVersionTag)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Glent Group</Company>
-    <Product>DCForge</Product>
+    <Product>Accelerated Digital Construction</Product>
     <Copyright>Copyright (c) 2026 OttomanAI</Copyright>
 
     <LangVersion>12.0</LangVersion>
@@ -48,11 +48,11 @@
 
   <!--
     The add-in and its loader are built once per Revit year:
-        dotnet build src/DCForge -p:RevitYear=2025
+        dotnet build src/DCAccelerate -p:RevitYear=2025
     Each year gets its own obj/ and bin/ folder so the builds never share
     restore or intermediate state.
   -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCForge' or '$(MSBuildProjectName)' == 'DCForge.Loader'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAccelerate' or '$(MSBuildProjectName)' == 'DCAccelerate.Loader'">
     <RevitYear Condition="'$(RevitYear)' == ''">2024</RevitYear>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/R$(RevitYear)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/R$(RevitYear)/</BaseOutputPath>

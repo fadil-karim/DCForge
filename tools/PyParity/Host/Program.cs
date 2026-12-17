@@ -4,7 +4,7 @@ using System.IO;
 using IronPython.Hosting;
 using Microsoft.Scripting.Hosting;
 
-namespace DCForge.PyParity
+namespace DCAccelerate.PyParity
 {
     /// <summary>
     /// Runs a script under IronPython 2.7.12 on the runtime this program was

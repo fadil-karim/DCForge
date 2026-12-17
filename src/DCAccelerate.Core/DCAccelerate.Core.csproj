@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Pure logic: everything that needs neither Revit nor WPF. These sources
+    are ALSO compiled straight into the add-in assembly (src/DCAccelerate links
+    this folder), so the add-in ships as one DLL; this project only exists
+    so the logic can be unit-tested on any OS with plain `dotnet test`.
+    netstandard2.0 keeps the code inside the API surface that .NET
+    Framework 4.8 (Revit 2022-2024) also has.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>DCAccelerate.Core</RootNamespace>
+    <AssemblyName>DCAccelerate.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

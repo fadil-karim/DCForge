@@ -1,7 +1,7 @@
 using System;
-using DCForge.Lib;
+using DCAccelerate.Lib;
 
-namespace DCForge.Tools
+namespace DCAccelerate.Tools
 {
     internal static class Program
     {

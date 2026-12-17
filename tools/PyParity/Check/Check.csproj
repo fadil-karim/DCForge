@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The IronPython parity check: DCForge's number and text helpers (the Core
+    The IronPython parity check: DCAccelerate's number and text helpers (the Core
     sources, compiled straight in) against expected texts that IronPython
     2.7.12 computed on the same runtime - .NET Framework 4.8 (Revit 2022-2024)
     or .NET 8 (Revit 2025+). The cases are build output, written by
@@ -10,7 +10,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net48;net8.0</TargetFrameworks>
-    <RootNamespace>DCForge.PyParity</RootNamespace>
+    <RootNamespace>DCAccelerate.PyParity</RootNamespace>
     <AssemblyName>PyParityCheck</AssemblyName>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
@@ -19,7 +19,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="$(PyParityCases)" Link="PyIronCases.g.cs" />
-    <Compile Include="..\..\..\src\DCForge.Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\..\..\src\DCAccelerate.Core\*.cs" Link="Core\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />

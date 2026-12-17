@@ -1,4 +1,4 @@
-# DCForge - working agreements
+# DCAccelerate - working agreements
 
 Native C# Revit add-in: pyMEP (github.com/fadil-karim/pyMEP, a pyRevit
 extension) rebuilt so it installs without pyRevit. Same ribbon, same tools,
@@ -16,10 +16,10 @@ same dialogs and messages, same settings and project data.
 - Data identifiers never change, whatever the product is called: the
   settings file (`%APPDATA%\pyRevit\pyMEP_settings.json`), the exports
   folder, shared-parameter, schema, family and type names stay pyMEP's, so
-  both tools work on the same models. Only what the user reads says DCForge
+  both tools work on the same models. Only what the user reads says DCAccelerate
   (`Brand.Text`).
 - No runtime NuGet dependencies, and nothing copied from pyRevit (GPL):
-  DCForge is MIT.
+  DCAccelerate is MIT.
 
 ## Build and test
 
@@ -74,8 +74,8 @@ was verified by build and tests and what still needs a look in Revit.
   in `version.txt`.
 - The push to `main` publishes itself. When its `build` run has passed, the
   run's `publish` job creates the GitHub release: the tag on that commit,
-  title and description from `release.txt`, and the `DCForge-Setup.exe` and
-  `DCForge.zip` that run built and tried out. Wait for the run, then say in
+  title and description from `release.txt`, and the `DCAccelerate-Setup.exe` and
+  `DCAccelerate.zip` that run built and tried out. Wait for the run, then say in
   the reply that the release is out with both files - or what went wrong.
   On the working branch the `rehearse` job goes through the same steps
   without publishing; read its log before moving `main`.
@@ -85,24 +85,24 @@ was verified by build and tests and what still needs a look in Revit.
   the owner can publish by hand from the text in the reply: the `release`
   workflow then builds both files from the tag and attaches them. It
   refuses a tag that disagrees with `version.txt` at that commit.
-- `DCForge > Install Update` installs the newest release that carries
-  `DCForge.zip`, so `version.txt`, the tag and those two file names are what
+- `DCAccelerate > Install Update` installs the newest release that carries
+  `DCAccelerate.zip`, so `version.txt`, the tag and those two file names are what
   make self-update work. Do not rename the files.
 
 ## The loader stays as it is
 
-Revit's manifest names `DCForge.Loader.dll`, which starts the version named
-in `%APPDATA%\DCForge\current.txt` (see `installer/README.md`). Revit asks
+Revit's manifest names `DCAccelerate.Loader.dll`, which starts the version named
+in `%APPDATA%\DCAccelerate\current.txt` (see `installer/README.md`). Revit asks
 "load this add-in?" again whenever that DLL changes, so do not touch
-`src/DCForge.Loader/` unless there is no other way. If it must change, raise
+`src/DCAccelerate.Loader/` unless there is no other way. If it must change, raise
 `LoaderVersion` in its project file and update the pinned hash in
-`tests/DCForge.Tests/LoaderTests.cs`; the test that guards this fails until
+`tests/DCAccelerate.Tests/LoaderTests.cs`; the test that guards this fails until
 both are done.
 
 What every future build has to keep, because the installed loaders look for
-it: a version folder holds `bin\R<year>\DCForge.<version>.dll` (the name goes
-on with a digit after `DCForge.`; a DLL shipped beside it must not), and
-that assembly has the class `DCForge.Framework.App`.
+it: a version folder holds `bin\R<year>\DCAccelerate.<version>.dll` (the name goes
+on with a digit after `DCAccelerate.`; a DLL shipped beside it must not), and
+that assembly has the class `DCAccelerate.Framework.App`.
 
 ## Prompt archive
 

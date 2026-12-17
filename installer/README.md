@@ -1,9 +1,9 @@
-# DCForge installer
+# DCAccelerate installer
 
-`DCForge-Setup.exe` gives colleagues one install with nothing to install
-first: no pyRevit, no Python, no admin rights. It puts DCForge in the user's
+`DCAccelerate-Setup.exe` gives colleagues one install with nothing to install
+first: no pyRevit, no Python, no admin rights. It puts DCAccelerate in the user's
 profile and registers it with every supported Revit (2022 - 2027). Restart
-Revit and DCForge is there as its own ribbon tab.
+Revit and DCAccelerate is there as its own ribbon tab.
 
 ## Getting one
 
@@ -11,8 +11,8 @@ Every GitHub release carries two files (Releases page > the version > Assets):
 
 | File | What it is for |
 | --- | --- |
-| `DCForge-Setup.exe` | The installer. Send colleagues this file. |
-| `DCForge.zip` | The same build as a package. **DCForge > Install Update** downloads it; nobody needs to open it by hand. |
+| `DCAccelerate-Setup.exe` | The installer. Send colleagues this file. |
+| `DCAccelerate.zip` | The same build as a package. **DCAccelerate > Install Update** downloads it; nobody needs to open it by hand. |
 
 The `build` workflow builds both on a Windows runner for every push and
 tries the installer out; for a push to `main` it then publishes the release
@@ -26,55 +26,55 @@ before it is released.
 
 ## What the installer does, step by step
 
-1. Copies the build to `%APPDATA%\DCForge\versions\v<version>` - the folder
+1. Copies the build to `%APPDATA%\DCAccelerate\versions\v<version>` - the folder
    **Install Update** installs into as well. A version that is already there
    is replaced; one that a running Revit has loaded is left alone and the
    install lands beside it (`v<version>_<date>_<time>`).
-2. Writes `%APPDATA%\DCForge\current.txt`: one line, the name of the version
+2. Writes `%APPDATA%\DCAccelerate\current.txt`: one line, the name of the version
    folder Revit starts from now on.
-3. Registers DCForge with every supported Revit year: `DCForge.addin` and the
+3. Registers DCAccelerate with every supported Revit year: `DCAccelerate.addin` and the
    small loader it names go to
-   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (the loader in a `DCForge`
+   `%APPDATA%\Autodesk\Revit\Addins\<year>\` (the loader in a `DCAccelerate`
    subfolder).
-4. Says so. After a Revit restart DCForge appears as its own tab. Revit asks
+4. Says so. After a Revit restart DCAccelerate appears as its own tab. Revit asks
    once per Revit version whether to load the add-in - choose **Always Load**.
 
 Settings and project data are not the installer's: they stay where pyMEP
 keeps them (`%APPDATA%\pyRevit\pyMEP_settings.json`,
-`%APPDATA%\pyRevit\pyMEP_exports\`), so DCForge and pyMEP read the same
+`%APPDATA%\pyRevit\pyMEP_exports\`), so DCAccelerate and pyMEP read the same
 settings and the same data, and an uninstall leaves both alone.
 
-Silent install, for an IT rollout: `DCForge-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES`.
+Silent install, for an IT rollout: `DCAccelerate-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES`.
 
-Uninstall (Windows Settings > Apps > DCForge) removes every installed
-version, the pointer and DCForge's manifest and loader from every Revit.
+Uninstall (Windows Settings > Apps > DCAccelerate) removes every installed
+version, the pointer and DCAccelerate's manifest and loader from every Revit.
 
 ## Why a loader
 
 Revit asks "load this unsigned add-in?" again for every add-in DLL it has
-not seen before, and the DCForge DLL is new with every release. So Revit's
-manifest does not name the DCForge DLL. It names `DCForge.Loader.dll`, a few
-hundred lines that read `current.txt`, load the DCForge build for the
+not seen before, and the DCAccelerate DLL is new with every release. So Revit's
+manifest does not name the DCAccelerate DLL. It names `DCAccelerate.Loader.dll`, a few
+hundred lines that read `current.txt`, load the DCAccelerate build for the
 running Revit from that version folder and hand over to it.
 
 That makes an update one new folder and one changed line:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\<year>\DCForge.addin            never changes
-%APPDATA%\Autodesk\Revit\Addins\<year>\DCForge\DCForge.Loader.dll   never changes
-%APPDATA%\DCForge\current.txt                                   "v1.7"
-%APPDATA%\DCForge\versions\v1.7\                                version.txt, LICENSE.txt,
+%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate.addin            never changes
+%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate\DCAccelerate.Loader.dll   never changes
+%APPDATA%\DCAccelerate\current.txt                                   "v1.7"
+%APPDATA%\DCAccelerate\versions\v1.7\                                version.txt, LICENSE.txt,
                                                                 THIRD-PARTY-NOTICES.txt, content\,
-                                                                bin\R<year>\DCForge.1.7.dll
+                                                                bin\R<year>\DCAccelerate.1.7.dll
 ```
 
 If the version `current.txt` names cannot start, the loader starts the
 newest installed version that can and says which one is running, so a bad
-update never leaves Revit without DCForge. Old version folders are cleared
+update never leaves Revit without DCAccelerate. Old version folders are cleared
 out at the next Revit start, never one a running Revit still has loaded.
 
 **The loader only changes together with its own version number**
-(`LoaderVersion` in `src/DCForge.Loader/DCForge.Loader.csproj`). The setup
+(`LoaderVersion` in `src/DCAccelerate.Loader/DCAccelerate.Loader.csproj`). The setup
 replaces an installed loader only with a newer one, so an unchanged loader
 keeps Revit quiet; a test fails when the loader's sources change without the
 version being raised. Change it only when there is no other way: every user
@@ -91,8 +91,8 @@ powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 The script builds the add-in and the loader for every Revit year, stages
-them under `installer\stage\`, zips the package to `dist\DCForge.zip` and
-compiles `DCForge.iss` into `dist\DCForge-Setup.exe`.
+them under `installer\stage\`, zips the package to `dist\DCAccelerate.zip` and
+compiles `DCAccelerate.iss` into `dist\DCAccelerate-Setup.exe`.
 
 | Switch | Effect |
 | --- | --- |
@@ -103,7 +103,7 @@ compiles `DCForge.iss` into `dist\DCForge-Setup.exe`.
 `installer\trial.ps1` tries the finished setup out for real - install,
 reinstall beside a loaded version, plain reinstall, uninstall - and checks
 the result on disk each time. The build server runs it on every push. It
-uninstalls DCForge at the end, so it refuses to run anywhere else without
+uninstalls DCAccelerate at the end, so it refuses to run anywhere else without
 `-Force`.
 
 ## Trying a build without the installer
@@ -113,9 +113,9 @@ powershell -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Year 2025
 powershell -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Year 2025 -Remove
 ```
 
-The first builds `src\DCForge` for that Revit year and points Revit straight
+The first builds `src\DCAccelerate` for that Revit year and points Revit straight
 at the built DLL; the second takes it out again (and brings an installed
-DCForge back). Close Revit before rebuilding - it keeps the DLL open.
+DCAccelerate back). Close Revit before rebuilding - it keeps the DLL open.
 
 ## Signing
 

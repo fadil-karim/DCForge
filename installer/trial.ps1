@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-  Tries dist\DCForge-Setup.exe out for real: installs it, checks what it put
+  Tries dist\DCAccelerate-Setup.exe out for real: installs it, checks what it put
   where, reinstalls it twice, then uninstalls it and checks nothing is left.
 
 .DESCRIPTION
   Made for the build server (.github/workflows), where the user profile is
   thrown away afterwards. It refuses to run anywhere else unless -Force is
-  given, because the uninstall at the end removes EVERY DCForge version of
-  the current user and takes DCForge out of every Revit.
+  given, because the uninstall at the end removes EVERY DCAccelerate version of
+  the current user and takes DCAccelerate out of every Revit.
 
   What it proves:
-    1. A silent install puts the version in %APPDATA%\DCForge\versions\v<version>,
+    1. A silent install puts the version in %APPDATA%\DCAccelerate\versions\v<version>,
        points current.txt at it and gives every Revit year its manifest and
        loader.
     2. A reinstall while a Revit session has that version loaded leaves the
@@ -22,7 +22,7 @@
 
 .PARAMETER Force
   Run outside the build server, on a machine where losing the installed
-  DCForge versions is fine.
+  DCAccelerate versions is fine.
 
 .PARAMETER Years
   The Revit years the setup was built for. Defaults to every supported one.
@@ -42,24 +42,24 @@ $repo = Split-Path -Parent $here
 $onServer = ($env:GITHUB_ACTIONS -eq "true")
 
 if (-not $onServer -and -not $Force) {
-    throw "This installs and then UNINSTALLS DCForge for the current user. It is meant for the build server; pass -Force to run it here."
+    throw "This installs and then UNINSTALLS DCAccelerate for the current user. It is meant for the build server; pass -Force to run it here."
 }
 if (-not $env:APPDATA) { throw "No APPDATA folder - this needs Windows." }
 
-$setup = Join-Path $repo "dist\DCForge-Setup.exe"
+$setup = Join-Path $repo "dist\DCAccelerate-Setup.exe"
 if (-not (Test-Path $setup)) { throw "No $setup - run installer\build.ps1 first." }
 
 $tag = (Get-Content (Join-Path $repo "version.txt") -Raw).Trim()
 $number = $tag.TrimStart("v", "V")
-$root = Join-Path $env:APPDATA "DCForge"
+$root = Join-Path $env:APPDATA "DCAccelerate"
 $versions = Join-Path $root "versions"
 $pointerPath = Join-Path $root "current.txt"
 $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins"
-$logDir = Join-Path ([System.IO.Path]::GetTempPath()) "dcforge-trial"
+$logDir = Join-Path ([System.IO.Path]::GetTempPath()) "dcaccelerate-trial"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
 if ((Test-Path $root) -and -not $Force) {
-    throw "$root exists already - DCForge is installed for this user. The trial would remove it; pass -Force if that is fine."
+    throw "$root exists already - DCAccelerate is installed for this user. The trial would remove it; pass -Force if that is fine."
 }
 
 $script:failures = 0
@@ -108,24 +108,24 @@ function Test-VersionFolder([string]$folder) {
     if (Test-Path $versionFile) { $said = (Get-Content $versionFile -Raw).Trim() }
     Check ($said -eq $tag) "$folder\version.txt says $tag (it says '$said')"
     foreach ($year in $Years) {
-        Check (Test-Path (Join-Path $dir "bin\R$year\DCForge.$number.dll")) "$folder carries the Revit $year build"
+        Check (Test-Path (Join-Path $dir "bin\R$year\DCAccelerate.$number.dll")) "$folder carries the Revit $year build"
     }
 }
 
 function Test-RevitSide() {
     foreach ($year in $Years) {
-        $manifest = Join-Path $addinsRoot "$year\DCForge.addin"
-        if (-not (Test-Path $manifest)) { Fail "Revit $year has no DCForge.addin"; continue }
+        $manifest = Join-Path $addinsRoot "$year\DCAccelerate.addin"
+        if (-not (Test-Path $manifest)) { Fail "Revit $year has no DCAccelerate.addin"; continue }
         [xml]$xml = Get-Content $manifest -Raw
         $addin = $xml.RevitAddIns.AddIn
         $assembly = Join-Path (Split-Path -Parent $manifest) ([string]$addin.Assembly)
         Check (Test-Path $assembly) "Revit $($year): the manifest's assembly is in place ($($addin.Assembly))"
-        Check ([string]$addin.FullClassName -eq "DCForge.Loader.Startup") "Revit $($year): the manifest starts the loader"
+        Check ([string]$addin.FullClassName -eq "DCAccelerate.Loader.Startup") "Revit $($year): the manifest starts the loader"
     }
 }
 
 function Loader([int]$year) {
-    return (Join-Path $addinsRoot "$year\DCForge\DCForge.Loader.dll")
+    return (Join-Path $addinsRoot "$year\DCAccelerate\DCAccelerate.Loader.dll")
 }
 
 Write-Host "Trying $setup ($tag)"
@@ -150,7 +150,7 @@ foreach ($year in $Years) {
     }
 }
 # what a Revit session does to the version it runs: it keeps its DLL open
-$loaded = Join-Path $versions "$tag\bin\R$($Years[0])\DCForge.$number.dll"
+$loaded = Join-Path $versions "$tag\bin\R$($Years[0])\DCAccelerate.$number.dll"
 $before = (Get-FileHash -LiteralPath $loaded -Algorithm SHA256).Hash
 $held = [System.IO.File]::Open($loaded, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
 try {
@@ -189,8 +189,8 @@ if (Test-Path $uninstaller) {
     while ((Test-Path $root) -and ((Get-Date) -lt $deadline)) { Start-Sleep -Milliseconds 500 }
     Check (-not (Test-Path $root)) "nothing is left under $root"
     foreach ($year in $Years) {
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge.addin"))) "Revit $year no longer has DCForge.addin"
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge"))) "Revit $year no longer has the loader"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCAccelerate.addin"))) "Revit $year no longer has DCAccelerate.addin"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCAccelerate"))) "Revit $year no longer has the loader"
     }
 }
 else {
