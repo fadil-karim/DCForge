@@ -122,18 +122,20 @@ namespace DCForge.Commands
             }
         }
 
-        /// <summary>Every Toposolid in the model.</summary>
+        /// <summary>
+        /// Every Toposolid in the model; null on a Revit version without
+        /// Toposolids (2022 has no Toposolid category, 2023 the category but no
+        /// Toposolid elements).
+        /// </summary>
         private static IList<Element> AllToposolids(Document doc)
         {
-#if REVIT2023_OR_GREATER
+#if REVIT2024_OR_GREATER
             return new FilteredElementCollector(doc)
                 .OfCategory(BuiltInCategory.OST_Toposolid)
                 .WhereElementIsNotElementType()
                 .ToElements();
 #else
-            // Revit 2022 has no BuiltInCategory.OST_Toposolid: the script stopped on this line
-            // with this error (its traceback in the output window).
-            throw new AttributeError("'type' object has no attribute 'OST_Toposolid'");
+            return null;
 #endif
         }
 
@@ -210,7 +212,16 @@ namespace DCForge.Commands
             // ---------------------------------------------------------------
             // If exactly one Toposolid exists in the model, offer to use it directly;
             // otherwise (or if the user prefers) pick interactively.
-            var allTopo = new List<Element>(AllToposolids(doc));
+            IList<Element> found = AllToposolids(doc);
+            if (found == null)
+            {
+                Forms.Alert(
+                    "This version of Revit has no Toposolids.\n\n" +
+                    "Cut Toposolid works in Revit 2024 and later.",
+                    title: "Cut Toposolid", exitscript: true);
+                throw Script.Exit();
+            }
+            var allTopo = new List<Element>(found);
 
             Element toposolid = null;
             if (allTopo.Count == 1)
