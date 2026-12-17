@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Autodesk.Revit.DB;
 using DCForge.Core;
 
@@ -190,7 +189,7 @@ namespace DCForge.Lib
                 if (st == "Integer")
                 {
                     bool ok;
-                    BigInteger? v;
+                    int? v;
                     string why;
                     if (info.Yesno)
                     {
@@ -204,17 +203,7 @@ namespace DCForge.Lib
                     }
                     if (!ok)
                         return (false, why);
-                    // int(v) past Int32 is a long, and IronPython hands a long to Set(double): Revit refuses
-                    // that on an Integer parameter ("Set refused") - kept as pyMEP behaved. A long past the
-                    // double range raised OverflowError in that conversion.
-                    if (v.Value < int.MinValue || v.Value > int.MaxValue)
-                    {
-                        double d = (double)v.Value;
-                        if (double.IsInfinity(d))
-                            throw new OverflowException("Value was either too large or too small for a Double.");
-                        return p.Set(d) ? (true, "") : (false, "Set refused");
-                    }
-                    return p.Set((int)v.Value) ? (true, "") : (false, "Set refused");
+                    return p.Set(v.Value) ? (true, "") : (false, "Set refused");
                 }
                 if (st == "Double")
                 {

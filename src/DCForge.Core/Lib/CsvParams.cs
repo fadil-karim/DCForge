@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using DCForge.Core;
@@ -455,11 +454,12 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// (ok, value, why) for a whole-number parameter. The value is a
-        /// Python int: as large as the cell says ("1e20"), hence a BigInteger.
-        /// An infinite value ("1e400") raises, as int(round(v)) does.
+        /// (ok, value, why) for a whole-number parameter. A Revit Integer
+        /// parameter holds 32 bits, so a whole number outside that range is
+        /// refused with the reason. An infinite value ("1e400") raises, as
+        /// int(round(v)) does.
         /// </summary>
-        public static (bool ok, BigInteger? value, string why) ToInteger(object text)
+        public static (bool ok, int? value, string why) ToInteger(object text)
         {
             double? n = ToNumber(text);
             if (n == null) return (false, null, "not a number");
@@ -467,7 +467,9 @@ namespace DCForge.Lib
             if (Math.Abs(v - Py.Round(v)) > 1e-9) return (false, null, "not a whole number");
             double whole = Py.Round(v);
             if (double.IsInfinity(whole)) throw new OverflowException("cannot convert float infinity to integer");
-            return (true, new BigInteger(whole), "");
+            if (whole > int.MaxValue) return (false, null, "too large for an Integer parameter");
+            if (whole < int.MinValue) return (false, null, "too small for an Integer parameter");
+            return (true, (int)whole, "");
         }
 
         private static readonly string[] YES = { "yes", "y", "true", "t", "1", "on", "x", "checked" };

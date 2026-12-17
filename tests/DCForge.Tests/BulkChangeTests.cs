@@ -205,6 +205,7 @@ namespace DCForge.Tests
             Assert.Equal("", BC.CheckValue(by["Peak Load"], "150 kN"));
             Assert.Equal("type a number", BC.CheckValue(by["Peak Load"], "abc"));
             Assert.Equal("not a whole number", BC.CheckValue(by["Count"], "2.5"));
+            Assert.Equal("too large for an Integer parameter", BC.CheckValue(by["Count"], "3000000000"));
             Assert.Equal("", BC.CheckValue(by["Founded"], "yes"));
             Assert.Equal("not yes/no", BC.CheckValue(by["Founded"], "perhaps"));
             Assert.Contains("read-only", BC.CheckValue(by["Volume"], "1"));

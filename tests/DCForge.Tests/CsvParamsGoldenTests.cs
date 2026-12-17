@@ -72,6 +72,11 @@ namespace DCForge.Tests
         [InlineData("1e3", true, 1000, "")]
         [InlineData("2.0000000001", true, 2, "")]
         [InlineData("", false, null, "not a number")]
+        [InlineData("2147483647", true, 2147483647, "")]
+        [InlineData("-2147483648", true, -2147483648, "")]
+        [InlineData("2147483648", false, null, "too large for an Integer parameter")]
+        [InlineData("1e20", false, null, "too large for an Integer parameter")]
+        [InlineData("-2147483649", false, null, "too small for an Integer parameter")]
         public void To_integer(string text, bool ok, int? value, string why)
         {
             var r = CsvParams.ToInteger(text);

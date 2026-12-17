@@ -410,10 +410,11 @@ namespace DCForge.Lib
                             return (false, Py.Fmt("'{0}' is not yes/no or a number", value));
                         }
                     }
-                    // a whole number past the 32-bit range is a long in IronPython, and a long picks
-                    // Set(double): Revit refuses that on an Integer parameter - kept as pyMEP behaved
-                    if (n < int.MinValue || n > int.MaxValue)
-                        return (param.Set(n), "");
+                    // an Integer parameter holds 32 bits
+                    if (n > int.MaxValue)
+                        return (false, Py.Fmt("'{0}' is too large for an Integer parameter", value));
+                    if (n < int.MinValue)
+                        return (false, Py.Fmt("'{0}' is too small for an Integer parameter", value));
                     return (param.Set((int)n), "");
                 }
                 if (st == StorageType.Double)
