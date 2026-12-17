@@ -148,12 +148,11 @@ namespace DCForge.UI
             _rules = new DimRulesUi.RuleList(this, ChamberSections.DimRules(_d.Settings),
                                              settings: _d.Settings, save: Config.SaveSettings);
 
-            // As in pyMEP the chamber list stays empty until a type is
-            // ticked or the Mark search is typed in: _fill_chambers is not
-            // called here.
+            // No type is ticked yet, so the chamber list opens with every
+            // chamber (FillChambers also syncs the rest of the dialog).
             FillTypes();
             _ready = true;
-            Sync();
+            FillChambers();
         }
 
         /// <summary>
