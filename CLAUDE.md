@@ -108,3 +108,4 @@ leaves the folder as it is.
 
 One line per push to `main`, newest last: tag, prompt number, title.
 
+- v1.0 - prompt 1 - The whole pyMEP toolkit, no pyRevit required

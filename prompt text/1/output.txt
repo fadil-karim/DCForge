@@ -1,0 +1,17 @@
+Three steps:
+
+1. **Publish the release** (yours to do, once per version). Open [the release form](https://github.com/fadil-karim/DCForge/releases/new?tag=v1.0&target=main) - tag `v1.0` and target `main` are already filled in - paste the title and description from the bottom of this message and press **Publish release**. A few minutes later `DCForge-Setup.exe` is listed under that release's **Assets**.
+2. **Run the setup** on the Revit PC: download `DCForge-Setup.exe` from the release and start it. It isn't signed, so the browser and Windows will warn: keep the file, then **More info** > **Run anyway**. No admin rights, no pyRevit, no Python.
+3. **Restart Revit** and choose **Always Load** when it asks. DCForge is its own tab in Revit 2022 to 2027 and can sit beside pyMEP.
+
+After that, new versions come through **DCForge > Install Update** in the ribbon. To remove it: Windows Settings > Apps > DCForge.
+
+To try it before publishing anything: the same setup file is under [Actions > build](https://github.com/fadil-karim/DCForge/actions/workflows/build.yml). Open the newest green run and download the zip under **Artifacts**.
+
+**What I just did.** I read your "Ok" as the go-ahead: the two early commits are now under Fid with the attribution lines removed (content and dates untouched; the working branch was force-pushed, so its commit ids changed), and v1.0 is on `main`.
+
+**Checked on this commit:** it builds for all six Revit years and the 2,298 tests pass, on Linux and on Windows; numbers print exactly as IronPython prints them in 39,735 compared cases, on both runtimes Revit uses; all 43 dialogs load in every build; the setup installed, replaced and removed itself cleanly on a Windows build machine.
+
+**Not checked:** nothing has run inside Revit - no machine here has it. `docs/REVIT-CHECKLIST.md` is the list for the first session (113 points). The step that attaches the setup to a release also runs for the first time when you publish: if `DCForge-Setup.exe` isn't listed under Assets after ten minutes, tell me.
+
+One thing left in GitHub: Settings > General > Default branch, switch it to `main`.
