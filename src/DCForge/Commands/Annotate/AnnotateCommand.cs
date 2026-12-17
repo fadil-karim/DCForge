@@ -466,12 +466,15 @@ namespace DCForge.Commands
                             continue;
                         }
 
-                        // Anchor any leader at the vertical MIDDLE of the text: the Python
-                        // tried note.LeftAttachment / RightAttachment = LeaderAtachement.Midline
-                        // here, but the enum has no member "Midline" (it is Midpoint) and the
-                        // properties are LeaderLeftAttachment / LeaderRightAttachment, so the
-                        // attempt always failed inside its try/except - the attachments stay
-                        // as the text type gives them, exactly as they did.
+                        // Anchor any leader at the vertical MIDDLE of the text.
+                        try
+                        {
+                            note.LeaderLeftAttachment = LeaderAtachement.Midpoint;
+                            note.LeaderRightAttachment = LeaderAtachement.Midpoint;
+                        }
+                        catch (Exception)
+                        {
+                        }
 
                         // Leader from text mid-line back to the bank. Per-leader
                         // failure is swallowed so one bad bank doesn't roll back the lot.
