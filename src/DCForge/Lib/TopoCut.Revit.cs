@@ -346,11 +346,10 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// Save the family doc to a temp .rfa, load it into <paramref name="doc"/>,
-        /// return the loaded Family element. The temp file is removed
-        /// afterwards.
+        /// Save the family doc to a temp .rfa and close it. Returns the file's
+        /// path; LoadSavedFamily loads it and removes it.
         /// </summary>
-        private static Family LoadFamilyDoc(Document doc, Document fdoc, string familyName)
+        private static string SaveFamilyDoc(Document fdoc, string familyName)
         {
             string tmpDir = MkDTemp("pymep_topocut_");
             string rfaPath = Path.Combine(tmpDir, familyName + ".rfa");
@@ -359,9 +358,16 @@ namespace DCForge.Lib
             sao.OverwriteExistingFile = true;
             fdoc.SaveAs(rfaPath, sao);
             fdoc.Close(false);
+            return rfaPath;
+        }
 
-            // The Python loads the family (and FirstSymbol activates its type) with no
-            // transaction open in the model - kept as it is.
+        /// <summary>
+        /// Load the saved .rfa into <paramref name="doc"/> (inside the caller's
+        /// open Transaction), return the loaded Family element. The temp file
+        /// is removed afterwards.
+        /// </summary>
+        private static Family LoadSavedFamily(Document doc, string rfaPath, string familyName)
+        {
             Family loadedFamily;
             bool ok = doc.LoadFamily(rfaPath, out loadedFamily);
             Family fam = ok ? loadedFamily : null;
@@ -372,7 +378,7 @@ namespace DCForge.Lib
                 if (File.Exists(rfaPath))
                 {
                     File.Delete(rfaPath);
-                    Directory.Delete(tmpDir);       // os.rmdir: only an empty folder goes
+                    Directory.Delete(Path.GetDirectoryName(rfaPath));      // os.rmdir: only an empty folder goes
                 }
             }
             catch (Exception) { }
@@ -489,24 +495,14 @@ namespace DCForge.Lib
 
                 string familyName = VoidFamilyName(RevitUtil.IdValue(eid));
 
-                // Build + load the void family for this element.
-                FamilySymbol sym;
+                // Build the void family for this element and save it to disk - the
+                // family document's own transaction; none is open in the model.
+                string rfaPath;
                 try
                 {
                     Document fdoc = BuildVoidFamilyDoc(
                         app, templatePath, loops, minZFt.Value, zTopFt);
-                    Family fam = LoadFamilyDoc(doc, fdoc, familyName);
-                    if (fam == null)
-                    {
-                        result.FamilyFailed.Add(eid);
-                        continue;
-                    }
-                    sym = FirstSymbol(doc, fam);
-                    if (sym == null)
-                    {
-                        result.FamilyFailed.Add(eid);
-                        continue;
-                    }
+                    rfaPath = SaveFamilyDoc(fdoc, familyName);
                 }
                 catch (Exception ex)
                 {
@@ -516,11 +512,34 @@ namespace DCForge.Lib
                     continue;
                 }
 
-                // Place the instance at the origin (void carries world coords) and cut.
+                // One transaction per element: load the family, activate its type,
+                // place the instance at the origin (void carries world coords) and
+                // cut. Any failure rolls all of it back.
                 using (var t = new Transaction(doc, Py.Fmt("Cut Toposolid with element {}",
                                                             RevitUtil.IdValue(eid))))
                 {
                     t.Start();
+                    FamilySymbol sym;
+                    try
+                    {
+                        Family fam = LoadSavedFamily(doc, rfaPath, familyName);
+                        sym = fam != null ? FirstSymbol(doc, fam) : null;
+                    }
+                    catch (Exception ex)
+                    {
+                        t.RollBack();
+                        Say(log, Py.Fmt("  - element {}: family build failed ({})",
+                                        RevitUtil.IdValue(eid), ex.Message));
+                        result.FamilyFailed.Add(eid);
+                        continue;
+                    }
+                    if (sym == null)
+                    {
+                        t.RollBack();
+                        result.FamilyFailed.Add(eid);
+                        continue;
+                    }
+
                     try
                     {
                         // The Python first tries a two-argument NewFamilyInstance(location,
