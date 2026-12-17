@@ -30,13 +30,6 @@ namespace DCForge.Lib
             long v = VtCompat.IdValue(paramId);
             if (v < 0)
             {
-#if REVIT2024_OR_GREATER
-                // pyMEP bug kept: from 2024 id_value() hands IronPython an Int64, which bip_name() does not take
-                // for an int and passes back to id_value() - AttributeError, so every built-in-parameter rule
-                // fails its filter on Revit 2024+. Set KEEP_INT64_BUG to false to export them.
-                if (KEEP_INT64_BUG)
-                    throw new InvalidOperationException("'Int64' object has no attribute 'IntegerValue'");
-#endif
                 string name = VtCompat.BipName(v);
                 if (string.IsNullOrEmpty(name))
                     throw new ValueError(Py.Fmt("built-in parameter id {} has no enum name in this Revit", v));
@@ -51,11 +44,6 @@ namespace DCForge.Lib
                 return new JObj { { "kind", "project" }, { "name", pe.Name } };
             throw new ValueError(Py.Fmt("parameter id {} is neither built-in, shared nor project", v));
         }
-
-#if REVIT2024_OR_GREATER
-        /// <summary>See ParamIdentity: pyMEP's built-in-parameter export failure on Revit 2024+.</summary>
-        private static readonly bool KEEP_INT64_BUG = true;
-#endif
 
         /// <summary>Cross-model reference for an ElementId rule value: category enum name + element name.</summary>
         private static JObj ElementRef(Document doc, ElementId eid)
