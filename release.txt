@@ -1,2 +1,2 @@
-Tag: v1.2  —  Title: New versions now publish themselves
-Description: Nothing changes in the tools themselves. From this version on, a release appears on its own a few minutes after the work is finished, with the installer and the update already attached, so Install Update can offer it straight away.
+Tag: v1.3  —  Title: DCForge becomes DCAccelerate and carries itself over
+Description: The add-in has a new name: DCAccelerate, or Accelerated Digital Construction in full. The ribbon tab, every window and message, the installer and the downloads now carry it. A copy installed as DCForge comes across by itself through Install Update and shows the new tab from the next Revit start, with settings and project data exactly where they were.
