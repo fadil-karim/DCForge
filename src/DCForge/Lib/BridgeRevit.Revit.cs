@@ -1406,7 +1406,8 @@ namespace DCForge.Lib
         /// The sloped deck floor: a rectangle at the level with a slope arrow
         /// from the start station to the end station, then lifted so its top at
         /// the tail sits at the deck top. Floor.Create (Revit 2022+; the
-        /// Python's NewSlopedFloor fallback is for older builds).
+        /// Python's NewSlopedFloor fallback is for older builds): when it
+        /// fails, its own exception reaches the caller.
         /// </summary>
         public static Floor CreateDeck(Document doc, Bridge.Deck deck, Element floorType, Level level)
         {
@@ -1416,26 +1417,13 @@ namespace DCForge.Lib
             var head = new XYZ(MToFt(deck.Head.x), MToFt(deck.Head.y), lz);
             Line arrow = Line.CreateBound(tail, head);
             double slope = deck.Slope;
-            Floor floor = null;
-            try
-            {
-                var loop = new CurveLoop();
-                for (int i = 0; i < 4; i++)
-                    loop.Append(Line.CreateBound(pts[i], pts[(i + 1) % 4]));
-                var loops = new List<CurveLoop> { loop };
-                floor = Floor.Create(doc, loops, floorType.Id, level.Id, true, arrow, slope);
-            }
-            catch (Exception)
-            {
-                floor = null;
-            }
+            var loop = new CurveLoop();
+            for (int i = 0; i < 4; i++)
+                loop.Append(Line.CreateBound(pts[i], pts[(i + 1) % 4]));
+            var loops = new List<CurveLoop> { loop };
+            Floor floor = Floor.Create(doc, loops, floorType.Id, level.Id, true, arrow, slope);
             if (floor == null)
-            {
-                // the Python's fallback for builds before 2022, doc.Create.NewSlopedFloor,
-                // is in none of the Revit versions DCForge builds for (2022+): on them
-                // the Python fails with this AttributeError too
-                throw new MissingMemberException("'Document' object has no attribute 'NewSlopedFloor'");
-            }
+                throw new InvalidOperationException("Revit made no deck floor");
             // the sketch sits at the level; lift the floor so its top at the tail
             // is the deck top there
             try
