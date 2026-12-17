@@ -17,7 +17,15 @@ namespace DCForge.Tests
         [Fact]
         public void Gold_M_load_tables_and_write_report()
         {
-            string[] gold = GOLD["M"];
+            string[] gold = (string[])GOLD["M"].Clone();
+            // pyMEP read the tables one character per byte (UTF-8 titles garbled, a file with a
+            // byte-order mark skipped); here they are decoded as UTF-8, a file that is not UTF-8
+            // (f_ansi) is read one character per byte
+            gold[0] = "load => [{\"EF_3\": \"Three\", \"Pr_1\": \"ignored later title\", \"Pr_2\": \"Two\", "
+                + "\"Pr_5\": \"Caf\\u00e9 \\u2013 x\", \"Pr_6\": \"Six\", \"Pr_7\": \"Caf\\u00e9 st\\u00e5l \\u0096 x\", "
+                + "\"Pr_8\": \"Eight\", \"Ss_1\": \"First ss\", \"Ss_9\": \"Nine\", \"Zz_1\": \"Other\"}, "
+                + "\"6 file(s), 10 code(s) - EF 1, Pr 6, Ss 2, Zz 1 - skipped: d_nohead.csv (no Code / Title columns); "
+                + "e_empty.csv (no Code / Title columns)\"]";
             string tmp = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "cobie_gold_" + Path.GetRandomFileName())).FullName;
             try
             {

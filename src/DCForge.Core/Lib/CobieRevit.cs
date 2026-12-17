@@ -46,15 +46,7 @@ namespace DCForge.Lib
                 List<(string Code, string Title)> entries;
                 try
                 {
-                    // open(path, "rb").read() under IronPython is a str holding one
-                    // character per byte, and that str (not bytes) reaches
-                    // parse_table_csv: no UTF-8 decoding and no BOM stripping, so a
-                    // UTF-8 title arrives as mojibake and a BOM-headed file has no
-                    // 'code' column - kept as pyMEP did it
-                    byte[] data = File.ReadAllBytes(path);
-                    var sb = new StringBuilder(data.Length);
-                    foreach (byte b in data) sb.Append((char)b);
-                    entries = Cobie.ParseTableCsv(sb.ToString());
+                    entries = Cobie.ParseTableCsv(File.ReadAllBytes(path));
                 }
                 catch (Exception ex)
                 {

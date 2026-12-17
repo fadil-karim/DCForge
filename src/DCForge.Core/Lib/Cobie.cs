@@ -754,11 +754,27 @@ namespace DCForge.Lib
             return res;
         }
 
-        /// <summary>The same from the bytes of a file: text.decode("utf-8-sig", "replace") first.</summary>
+        /// <summary>
+        /// The same from the bytes of a file, decoded as UTF-8 (a leading
+        /// byte-order mark dropped). Bytes that are not UTF-8 - an older
+        /// export in a Windows code page - are read one character per byte,
+        /// so their accented titles keep their letters.
+        /// </summary>
         public static List<(string Code, string Title)> ParseTableCsv(byte[] data)
         {
             int skip = (data.Length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF) ? 3 : 0;
-            return ParseTableCsv(new UTF8Encoding(false, false).GetString(data, skip, data.Length - skip));
+            string text;
+            try
+            {
+                text = new UTF8Encoding(false, true).GetString(data, skip, data.Length - skip);
+            }
+            catch (DecoderFallbackException)
+            {
+                var sb = new StringBuilder(data.Length - skip);
+                for (int i = skip; i < data.Length; i++) sb.Append((char)data[i]);
+                text = sb.ToString();
+            }
+            return ParseTableCsv(text);
         }
 
         /// <summary>One {code: title} from several parsed tables (first title wins).</summary>

@@ -873,16 +873,21 @@ namespace DCForge.Tests
         [Fact]
         public void Parse_table_csv_bytes_are_utf8_with_or_without_a_mark()
         {
-            // parse_table_csv(bytes) = decode("utf-8-sig", "replace") first (what the Python test asserts)
+            // the bytes are decoded as UTF-8, a byte-order mark dropped
             var first = Pairs(Cobie.ParseTableCsv(CSVS[0]));
             Assert.Equal(Dump(first), Dump(Pairs(Cobie.ParseTableCsv(Encoding.UTF8.GetBytes(CSVS[0])))));
             string cafe = "Caf" + (char)0xE9, dash = ((char)0x2013).ToString();
             Assert.Equal(new[] { ("Pr_1", cafe + " " + dash + " x") },
                          Cobie.ParseTableCsv(Encoding.UTF8.GetBytes("Code,Title\nPr_1," + cafe + " " + dash + " x\n")));
-            // a byte that is not UTF-8 becomes U+FFFD
+            Assert.Equal(new[] { ("Pr_1", cafe) },
+                         Cobie.ParseTableCsv(new UTF8Encoding(true).GetPreamble()
+                             .Concat(Encoding.UTF8.GetBytes("Code,Title\nPr_1," + cafe + "\n")).ToArray()));
+            // a file that is not UTF-8 (a Windows code page) is read one character per byte
             byte[] latin = Encoding.ASCII.GetBytes("Code,Title\nPr_1,Caf?\n");
             latin[Array.IndexOf(latin, (byte)'?')] = 0xE9;
-            Assert.Equal(new[] { ("Pr_1", "Caf" + (char)0xFFFD) }, Cobie.ParseTableCsv(latin));
+            Assert.Equal(new[] { ("Pr_1", cafe) }, Cobie.ParseTableCsv(latin));
+            byte[] marked = new UTF8Encoding(true).GetPreamble().Concat(latin).ToArray();
+            Assert.Equal(new[] { ("Pr_1", cafe) }, Cobie.ParseTableCsv(marked));
         }
 
         [Fact]
