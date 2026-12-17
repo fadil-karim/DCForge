@@ -1,0 +1,24 @@
+v1.4 is out: the add-in is now **DCAutomate**, Digital Construction Automation in full. The Revit tab, every window and message, the installer and the downloads carry the new name, the repo's new address is built in, and the release published itself like the last two.
+
+I took your message as: DCAutomate for the tab and everything short, and the repo's name spelled out, Digital Construction Automation, as the long one. Say if the long name should read differently.
+
+**Nothing for you to do**, with one rule: never create a new repo called `DCForge` or `Accelerated-Digital-Construction` in your account. Copies installed under the old names still ask there, and a new repo under either name would cut them off from updates.
+
+**Copies installed under an old name.** v1.3 had already gone out as DCAccelerate, so there are two old names now, and v1.4 brings both across either way:
+
+- **Install Update** offers v1.4 as usual and asks for a Revit restart; after it the tab says DCAutomate. That copy stays in its old folder, and Windows still lists it under its old name, until the setup is run once.
+- **`DCAutomate-Setup.exe`** installs DCAutomate and removes DCForge and DCAccelerate. Close Revit first. Revit asks once more whether to load the add-in: Always Load.
+
+Settings and project data are untouched, so models and pyMEP work with it as before.
+
+**Also worth knowing:**
+
+- Every release now has four files: the setup, `DCAutomate.zip`, and the same package again as `DCAccelerate.zip` and `DCForge.zip`, because an installed copy only looks for the file under its own name. v1.3 was the newest release for only a couple of hours, and going by GitHub's download counts two or three copies took it at most. If those were all yours, run the new setup on them, tell me, and I'll drop the DCAccelerate extras; DCForge's once everyone has moved.
+- The v1.2 and v1.3 releases have to stay up. Every build installs their setups to test the move.
+- Settings > Updates lists versions from v1.4 on; the older ones are builds under the old names.
+- Keyboard shortcuts set on the old tab's buttons probably need setting again, because Revit files them under the tab's name.
+- The ribbon presets for data centres, bridges and structures aren't in this. You said later.
+
+**Checked:** it builds for all six Revit years and the 2,341 tests pass, on Linux and on Windows; numbers print as IronPython prints them in 39,735 compared cases; all 43 dialogs load in every build. On a Windows build machine three real installs were brought across: the DCForge v1.2 setup, the same with v1.3 taken on the way, and the DCAccelerate v1.3 setup. Each copy's own updater installed the v1.4 package and its loader chose it for every Revit year; then the DCAutomate setup took its place, reinstalled and uninstalled, and nothing under any of the three names was left. GitHub answers the old DCForge address with a redirect to this repo. v1.4 is tagged on the released commit and carries `DCAutomate-Setup.exe`, `DCAutomate.zip`, `DCAccelerate.zip` and `DCForge.zip`.
+
+**Not checked:** nothing inside Revit, as before: how the name sits on the ribbon, the move-over in a real session, and the shortcuts. `docs/REVIT-CHECKLIST.md` has a "Coming from an earlier name" list for it.

@@ -206,3 +206,4 @@ One line per push to `main`, newest last: tag, prompt number, title.
 - v1.1 - prompt 2 - Twenty-six pyMEP bugs put right
 - v1.2 - prompt 3 - New versions now publish themselves
 - v1.3 - prompt 4 - DCForge becomes DCAccelerate and carries itself over
+- v1.4 - prompt 5 - DCAutomate takes over from DCAccelerate and DCForge
