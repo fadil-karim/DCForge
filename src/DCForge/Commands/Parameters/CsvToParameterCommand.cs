@@ -85,9 +85,7 @@ namespace DCForge.Commands
             catch (Exception) { }
             try
             {
-                // el.Name raised AttributeError under IronPython on rooms, spaces, areas and HVAC zones
-                // (a setter-only Name), so they are labelled "element" - kept as pyMEP behaved.
-                return Py.Fmt("{0}", RevitUtil.IpyName(el));
+                return Py.Fmt("{0}", el.Name);
             }
             catch (Exception)
             {

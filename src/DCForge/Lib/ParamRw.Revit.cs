@@ -111,8 +111,8 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// An element's name - also for family symbols, whose Name property
-        /// IronPython sometimes cannot reach directly.
+        /// An element's name - rooms, spaces, areas and types included; the
+        /// type-name parameters when the name cannot be read.
         /// </summary>
         public static string ElementName(Element el)
         {
@@ -120,9 +120,7 @@ namespace DCForge.Lib
                 return "";
             try
             {
-                // el.Name raised AttributeError under IronPython on types, rooms, spaces and areas (a
-                // setter-only Name): those names come from the type-name parameters or are "" - kept as pyMEP behaved.
-                return U(RevitUtil.IpyName(el));
+                return U(el.Name);
             }
             catch (Exception) { }
             foreach (BuiltInParameter bip in new[] { BuiltInParameter.SYMBOL_NAME_PARAM, BuiltInParameter.ALL_MODEL_TYPE_NAME })
