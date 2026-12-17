@@ -131,13 +131,12 @@ namespace DCForge.Commands
             log.Log(Py.Fmt("Found {} distinct circular size(s) across {} pipe row(s).",
                            sizes.Count, rows.Count));
             log.Log("All are pre-selected in the picker. Deselect any you don't want.");
-            // (the Python passed plain options - pyRevit showed them unticked,
-            // whatever the log line above says; kept as it was)
             List<SizeOption> picked = Forms.SelectManyFromList(
                 opts,
                 title: "Dashboard pipe sizes - pick which to create",
                 buttonName: "Create these sizes",
-                name: o => o.Name);
+                name: o => o.Name,
+                isChecked: o => true);
             if (picked == null || picked.Count == 0)
             {
                 Forms.Alert("No sizes picked - nothing to do.", exitscript: true);
