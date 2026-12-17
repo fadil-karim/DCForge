@@ -83,23 +83,14 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// Construct an MEPSize. Revit's documented ctor is
-        /// MEPSize(nominalDiameter, innerDiameter, outerDiameter,
-        /// usedInSizeLists, usedInSizing). The Python fell back to a 3-arg
-        /// overload when that one threw; no Revit build has one, so that
-        /// fallback always raised IronPython's TypeError - reproduced here so
-        /// the log line reads the same.
+        /// Construct an MEPSize: MEPSize(nominalDiameter, innerDiameter,
+        /// outerDiameter, usedInSizeLists, usedInSizing), the only constructor
+        /// Revit has. When Revit refuses the diameters, its exception goes to
+        /// the caller, whose log line carries the constructor's own message.
         /// </summary>
         private static MEPSize MakeMepsize(double nominalFt, double innerFt, double outerFt)
         {
-            try
-            {
-                return new MEPSize(nominalFt, innerFt, outerFt, true, true);
-            }
-            catch (Exception)
-            {
-            }
-            throw new TypeError("MEPSize() takes exactly 5 arguments (3 given)");
+            return new MEPSize(nominalFt, innerFt, outerFt, true, true);
         }
 
         /// <summary>
