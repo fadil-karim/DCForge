@@ -102,25 +102,6 @@ namespace DCForge.Lib
         }
 
         /// <summary>
-        /// True where IronPython could not read <c>el.Name</c>: ElementType (every type and
-        /// symbol), SpatialElement (rooms, spaces, areas), GenericForm, BaseArray and Zone
-        /// re-declare Name with a setter only, and the plain attribute read raised
-        /// AttributeError ("Name") on them. Element.Name.GetValue / __get__ still worked.
-        /// </summary>
-        public static bool IpyNameUnreadable(Element el)
-        {
-            return el is ElementType || el is SpatialElement || el is GenericForm || el is BaseArray
-                || el is Autodesk.Revit.DB.Mechanical.Zone;
-        }
-
-        /// <summary><c>el.Name</c> as IronPython read it: AttributeError where it could not (see IpyNameUnreadable).</summary>
-        public static string IpyName(Element el)
-        {
-            if (IpyNameUnreadable(el)) throw new AttributeError("Name");
-            return el.Name;
-        }
-
-        /// <summary>
         /// The name of a type or symbol ("" when it has none): the element's
         /// Name, then the type-name parameters.
         /// </summary>

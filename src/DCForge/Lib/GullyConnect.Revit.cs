@@ -102,7 +102,10 @@ namespace DCForge.Lib
             catch (Exception) { return false; }
         }
 
-        /// <summary>The element's name and its family's name, lower-cased, for the keyword tests.</summary>
+        /// <summary>
+        /// The element's name (for a placed family that is its type's name) and its family's name,
+        /// lower-cased, for the keyword tests.
+        /// </summary>
         public static string NameBlob(Element e)
         {
             var parts = new List<string> { RevitUtil.SafeName(e) ?? "" };
@@ -111,8 +114,9 @@ namespace DCForge.Lib
                 parts.Add(((FamilyInstance)e).Symbol.Family.Name);
             }
             catch (Exception) { }
-            // The Python also asked for e.Symbol.Name, but a type's Name cannot be read under IronPython
-            // (AttributeError, swallowed there), so the type's own name never reached the blob.
+            // The Python also asks for e.Symbol.Name, which IronPython could not read (AttributeError,
+            // swallowed there). Nothing is missing for it: a placed family's own name, the first part,
+            // is its type's name. A second copy would only make new matches across the joins.
             return NameBlob(parts);
         }
 
