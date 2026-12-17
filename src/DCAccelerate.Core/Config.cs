@@ -432,6 +432,13 @@ namespace DCAccelerate.Core
         public const string GITHUB_REPO_KEY = "dcaccelerate_github_repo";
 
         /// <summary>
+        /// The key the address was saved under while the product was called
+        /// DCForge (up to v1.2). Read when the key above is not set, never
+        /// written.
+        /// </summary>
+        public const string FORMER_GITHUB_REPO_KEY = "dcforge_github_repo";
+
+        /// <summary>
         /// Addresses that can never update this add-in (pyMEP's own
         /// repositories publish a pyRevit extension, not this add-in); a
         /// saved value naming one of these reads as the default.
@@ -456,23 +463,34 @@ namespace DCAccelerate.Core
 
         /// <summary>
         /// 'owner/repo' out of whatever was typed or saved: a full GitHub URL
-        /// loses its scheme, host and .git; blank, or an address that cannot
-        /// serve this add-in, reads as the default.
+        /// loses its scheme, host and .git; blank, an address that cannot
+        /// serve this add-in, or the name this add-in's own repository had
+        /// before (Brand.FormerGitHubRepo) reads as the default.
         /// </summary>
         public static string NormalizeGitHubRepo(object value)
         {
             string s = Py.Strip(Py.Truthy(value) ? Py.Str(value) : "");
             s = Regex.Replace(s, @"^https?://(www\.)?github\.com/", "", RegexOptions.IgnoreCase).Trim('/');
             if (s.ToLowerInvariant().EndsWith(".git", StringComparison.Ordinal)) s = s.Substring(0, s.Length - 4);
-            if (s.Length == 0 || LEGACY_GITHUB_REPOS.Any(r => r.ToLowerInvariant() == s.ToLowerInvariant()))
+            if (s.Length == 0 || LEGACY_GITHUB_REPOS.Any(r => r.ToLowerInvariant() == s.ToLowerInvariant())
+                || s.ToLowerInvariant() == Brand.FormerGitHubRepo.ToLowerInvariant())
                 return DEFAULT_GITHUB_REPO;
             return s;
+        }
+
+        /// <summary>The saved update repository as it stands in the settings (either key), or null.</summary>
+        public static object SavedGitHubRepo(JObj settings)
+        {
+            if (settings == null) return null;
+            object value = settings.Get(GITHUB_REPO_KEY);
+            if (!Py.Truthy(value)) value = settings.Get(FORMER_GITHUB_REPO_KEY);
+            return Py.Truthy(value) ? value : null;
         }
 
         /// <summary>'owner/repo' the update buttons talk to.</summary>
         public static string GetGitHubRepo()
         {
-            return NormalizeGitHubRepo(LoadSettings().Get(GITHUB_REPO_KEY));
+            return NormalizeGitHubRepo(SavedGitHubRepo(LoadSettings()));
         }
 
         /// <summary>Optional GitHub personal-access token ('github_token') for private repos / API rate limits.</summary>

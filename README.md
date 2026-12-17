@@ -1,6 +1,8 @@
 # DCAccelerate
 
-Automation kit for MEP modelling in Revit - a native Revit add-in.
+**Accelerated Digital Construction** - an automation kit for MEP modelling in
+Revit, as a native Revit add-in. The ribbon tab, the dialogs and the files
+say DCAccelerate for short.
 
 DCAccelerate is [pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
 same ribbon tab, the same tools, the same dialogs and messages, with nothing
@@ -14,6 +16,7 @@ model started with one carries on in the other.
 | [`src/DCAccelerate/`](src/DCAccelerate/) | the add-in: ribbon, commands, dialogs, everything that talks to Revit |
 | [`src/DCAccelerate.Core/`](src/DCAccelerate.Core/) | the logic that needs no Revit (geometry, parsing, file formats), unit-tested |
 | [`src/DCAccelerate.Loader/`](src/DCAccelerate.Loader/) | the small DLL Revit starts; it starts the installed DCAccelerate version |
+| [`src/DCAccelerate.Handover/`](src/DCAccelerate.Handover/) | what lets a copy installed under the former name, DCForge, start DCAccelerate |
 | [`content/`](content/) | the ribbon layout, icons, dashboards and bundled data files |
 | [`installer/`](installer/) | the setup and how it is built - see its [README](installer/README.md) |
 | [`tests/`](tests/) | the unit tests |
@@ -22,7 +25,7 @@ model started with one carries on in the other.
 ## Install
 
 Download `DCAccelerate-Setup.exe` from the newest
-[GitHub Release](https://github.com/fadil-karim/Accelerated-Digital-Construction/releases) and run it.
+[GitHub Release](../../releases) and run it.
 Per user, no admin rights, nothing else needed. Restart Revit afterwards:
 DCAccelerate appears as its own ribbon tab. Revit asks once whether to load the
 add-in - choose **Always Load**.
@@ -35,6 +38,24 @@ Use **DCAccelerate > Install Update** in the ribbon to download and install the
 newest release in one go, or run a newer `DCAccelerate-Setup.exe`. Any earlier
 release can be put back from
 **Settings > Updates > Install a specific version**.
+
+## Coming from DCForge
+
+Up to v1.2 this add-in was called DCForge. An installed copy comes across
+either way:
+
+- **DCForge > Install Update** installs DCAccelerate like any other update. A
+  ribbon tab cannot change its name while Revit runs, so the tab says
+  DCAccelerate from the next Revit start. Such a copy stays in DCForge's folders
+  and keeps updating itself there.
+- **`DCAccelerate-Setup.exe`** installs DCAccelerate in its own folders and takes
+  DCForge out in the same go: its versions, its entry in Windows' list of
+  apps and its registration with Revit. Revit then asks once more whether
+  to load the add-in, because the loader has a new name.
+
+Settings and project data are untouched either way - they were never kept
+under the product's name. [`installer/README.md`](installer/README.md) has
+the details.
 
 ## Coming from pyMEP
 
@@ -101,8 +122,10 @@ Every check prints a PASS or FAIL line. The exit code is 0 when all pass,
 Every push to `main` is a release, numbered `v1.0`, `v1.1`, `v1.2` ...
 (`version.txt`). Once the push has built and tested green, the `build`
 workflow publishes the GitHub release itself: the tag, the words in
-`release.txt`, and `DCAccelerate-Setup.exe` and `DCAccelerate.zip`. **Install
-Update** offers a release as soon as those files are there.
+`release.txt`, and three files - `DCAccelerate-Setup.exe`, `DCAccelerate.zip` and
+`DCForge.zip`, the package once more under the name a copy installed as
+DCForge looks for. **Install Update** offers a release as soon as its
+package is there.
 
 ## License
 

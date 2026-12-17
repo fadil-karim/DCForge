@@ -38,6 +38,25 @@ namespace DCAccelerate.Core
         /// <summary>The product name the ported tools were written under.</summary>
         public const string LegacyName = "pyMEP";
 
+        // ---- the name before this one ----------------------------------
+        // Up to v1.2 the product was called DCForge. Nothing the user reads
+        // says so any more; these are only for the copies installed under
+        // that name, which still have to find their way to a newer version
+        // (Lib/Updater.cs, "a copy installed as DCForge", and
+        // src/DCAccelerate.Handover).
+
+        /// <summary>What the product was called up to v1.2.</summary>
+        public const string FormerName = "DCForge";
+
+        /// <summary>Folder under %APPDATA% a copy installed under the former name lives in.</summary>
+        public const string FormerInstallFolderName = "DCForge";
+
+        /// <summary>
+        /// The repository's address before it took the product's name. GitHub
+        /// keeps answering under it, wherever the repository lives now.
+        /// </summary>
+        public const string FormerGitHubRepo = "fadil-karim/DCForge";
+
         // "pyMEP" as a product name - but never as part of a data name or a
         // path: pyMEP_settings.json, pyMEP_Network, pyMEP.extension,
         // fadil-karim/pyMEP and C:\x\pyMEP\y all stay exactly as they are.

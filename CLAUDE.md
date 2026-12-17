@@ -4,6 +4,10 @@ Native C# Revit add-in: pyMEP (github.com/fadil-karim/pyMEP, a pyRevit
 extension) rebuilt so it installs without pyRevit. Same ribbon, same tools,
 same dialogs and messages, same settings and project data.
 
+DCAccelerate is the short name - the ribbon tab, the files, the code. The long
+name, and the repository's, is Accelerated Digital Construction. Up to v1.2
+the product was called DCForge; see "The name before this one".
+
 - `docs/PORTING.md` is the rulebook for the code: which pyMEP module became
   which class, how Python idioms are written here, what must stay
   byte-identical. Read it before porting or changing a tool.
@@ -17,7 +21,8 @@ same dialogs and messages, same settings and project data.
   settings file (`%APPDATA%\pyRevit\pyMEP_settings.json`), the exports
   folder, shared-parameter, schema, family and type names stay pyMEP's, so
   both tools work on the same models. Only what the user reads says DCAccelerate
-  (`Brand.Text`).
+  (`Brand.Text`). The one settings key that is the product's own,
+  `dcaccelerate_github_repo`, still reads a value saved under its former name.
 - No runtime NuGet dependencies, and nothing copied from pyRevit (GPL):
   DCAccelerate is MIT.
 
@@ -28,6 +33,9 @@ tools/check.sh                # every Revit year (2022-2027) + unit tests
 tools/check.sh 2025           # one year + unit tests
 NO_TESTS=1 tools/check.sh     # builds only
 ```
+
+Each year builds three things: the add-in, the loader and the hand-over for
+copies installed as DCForge.
 
 Needs the .NET SDK 8 and 10; Revit is not needed (NuGet reference packages).
 `tools/check.sh` must be green before anything is pushed. New `.cs` and
@@ -74,20 +82,22 @@ was verified by build and tests and what still needs a look in Revit.
   in `version.txt`.
 - The push to `main` publishes itself. When its `build` run has passed, the
   run's `publish` job creates the GitHub release: the tag on that commit,
-  title and description from `release.txt`, and the `DCAccelerate-Setup.exe` and
-  `DCAccelerate.zip` that run built and tried out. Wait for the run, then say in
-  the reply that the release is out with both files - or what went wrong.
-  On the working branch the `rehearse` job goes through the same steps
-  without publishing; read its log before moving `main`.
+  title and description from `release.txt`, and the three files that run
+  built and tried out - `DCAccelerate-Setup.exe`, `DCAccelerate.zip` and
+  `DCForge.zip` (the package once more; see "The name before this one").
+  Wait for the run, then say in the reply that the release is out with its
+  three files - or what went wrong. On the working branch the `rehearse`
+  job goes through the same steps without publishing; read its log before
+  moving `main`.
 - **Never push tags and never create releases yourself** (git, API or CLI):
   the dev environment refuses both, which is why the workflow does it. If
   the `publish` job fails, run the failed job again. If that does not help,
   the owner can publish by hand from the text in the reply: the `release`
-  workflow then builds both files from the tag and attaches them. It
+  workflow then builds the files from the tag and attaches them. It
   refuses a tag that disagrees with `version.txt` at that commit.
 - `DCAccelerate > Install Update` installs the newest release that carries
-  `DCAccelerate.zip`, so `version.txt`, the tag and those two file names are what
-  make self-update work. Do not rename the files.
+  `DCAccelerate.zip`, so `version.txt`, the tag and the file names are what make
+  self-update work. Do not rename the files.
 
 ## The loader stays as it is
 
@@ -103,6 +113,54 @@ What every future build has to keep, because the installed loaders look for
 it: a version folder holds `bin\R<year>\DCAccelerate.<version>.dll` (the name goes
 on with a digit after `DCAccelerate.`; a DLL shipped beside it must not), and
 that assembly has the class `DCAccelerate.Framework.App`.
+
+## The name before this one
+
+Up to v1.2 the product was called DCForge, in a repository of that name.
+Copies installed under that name are still out there, and two things in
+every release exist only for them:
+
+- `bin\R<year>\DCForge.<version>.dll` beside the add-in in every package:
+  `src/DCAccelerate.Handover`, a few lines with the class
+  `DCForge.Framework.App` that start the DCAccelerate build next to it. DCForge's
+  loader starts nothing else, and DCForge's Install Update looks for it.
+- `DCForge.zip` on every release: `DCAccelerate.zip` once more, byte for byte.
+  DCForge's Install Update only sees a release that carries it.
+
+A copy that came across through DCForge's Install Update runs DCAccelerate out
+of `%APPDATA%\DCForge` and goes on updating itself there
+(`Updater.RunningFrom`). `DCAccelerate-Setup.exe` moves it to DCAccelerate's own
+folders and removes DCForge; both setups share one application id.
+
+The old spelling that is left in the code is there on purpose - in
+`Brand.Former*`, `Updater.Former*`, `Config.FORMER_GITHUB_REPO_KEY`, the
+hand-over project, the installer, the release scripts and the tests of all
+this (`tests/DCAccelerate.Tests/FormerNameTests.cs`). Do not finish the rename
+there. `tests/DCAccelerate.Tests/Former/DCForgeLocator.cs` is DCForge v1.2's own
+loader code, kept byte for byte so the tests can ask it what it would
+start; a test pins its hash.
+
+Dropping either of the two is the owner's decision, not a clean-up. Without
+`DCForge.zip` a copy still installed as DCForge never hears of a new
+version; without the hand-over a copy living in `%APPDATA%\DCForge` refuses
+the update and asks for the setup to be run.
+
+The build server tries the way across on every push: it fetches
+`DCForge-Setup.exe` from the v1.2 release, installs it, lets DCForge's own
+updater and loader take the new package and runs the DCAccelerate setup over it
+(`installer/trial.ps1 -FormerSetup`). The v1.2 release therefore has to stay
+where it is, files included.
+
+The repository's address is built in (`Brand.DefaultGitHubRepo`). When it
+does not answer, the updater asks under the former one
+(`Brand.FormerGitHubRepo`), which GitHub keeps redirecting to wherever the
+repository lives now. So renaming the repository breaks nothing; bring the
+constant up to date in the next release.
+
+GitHub only redirects while the old name stays free. A new repository called
+`DCForge` in the same account would end that, and every copy installed as
+DCForge - that address is all it knows - would stop finding updates. The
+name is not to be used again.
 
 ## Prompt archive
 

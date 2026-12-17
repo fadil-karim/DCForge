@@ -16,6 +16,11 @@
   <ItemGroup>
     <!-- the loader's file-system logic is plain C#: test the very file Revit runs -->
     <Compile Include="..\..\src\DCAccelerate.Loader\Locator.cs" Link="Loader\Locator.cs" />
+    <!-- likewise the names the hand-over for copies installed as DCForge lives by.
+         Former\DCForgeLocator.cs (picked up like every file in this folder) is
+         the loader file exactly as it shipped in DCForge v1.0 to v1.2: what the
+         loaders already installed run. FormerNameTests pins it; never edit it. -->
+    <Compile Include="..\..\src\DCAccelerate.Handover\Beside.cs" Link="Handover\Beside.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- repository files some tests read (ribbon manifest, bundled content) -->

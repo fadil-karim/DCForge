@@ -267,6 +267,9 @@ namespace DCAccelerate.UI
             StatusText.Text = "Contacting GitHub...";
             try
             {
+                // where the repository lives now (renamed, moved, or still
+                // under the name it had before the product was renamed)
+                repo = Updater.ResolveRepo(repo, token);
                 _versions = Updater.ListVersions(repo, token);
             }
             catch (Exception ex)
@@ -316,6 +319,7 @@ namespace DCAccelerate.UI
                     title: "Install version") != "Install")
                 return;
             StatusText.Text = Py.Fmt("Downloading {}...", ver);
+            repo = Updater.ResolveRepo(repo, token);
             string zipPath = Updater.DownloadPackageZip(ver, Updater.ZipUrlFor(repo, ver), repo: repo, token: token);
             if (zipPath == null)
             {
@@ -328,7 +332,7 @@ namespace DCAccelerate.UI
             Updater.DeployResult deployed;
             try
             {
-                deployed = Updater.DeployZip(zipPath);
+                deployed = Updater.DeployZip(zipPath, year: Session.RevitYear.ToString());
             }
             catch (Exception ex)
             {

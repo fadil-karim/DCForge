@@ -26,24 +26,25 @@ ports), its `bundle` name and its C# `class`.
 ## 1. Layout
 
 ```
-version.txt                         the one version ("v1.0")
-content/                            shipped next to the DLLs
-  ribbon.json                       the whole ribbon: panels, buttons, tooltips, classes
-  icons/<PanelKey>/<Name>.png       button icons (+ .dark.png)
-  dashboard/  bridge/  ProjectSetup/   bundled HTML / JSON
+version.txt                              the one version ("v1.0")
+content/                                 shipped next to the DLLs
+  ribbon.json                            the whole ribbon: panels, buttons, tooltips, classes
+  icons/<PanelKey>/<Name>.png            button icons (+ .dark.png)
+  dashboard/  bridge/  ProjectSetup/     bundled HTML / JSON
 src/DCAccelerate.Core/                   PURE logic - no Revit, no WPF (netstandard2.0)
-  Py.cs  Json.cs  Config.cs ...     Python semantics, JSON, settings
-  Lib/<Class>.cs                    pure halves of the lib modules
+  Py.cs  Json.cs  Config.cs ...          Python semantics, JSON, settings
+  Lib/<Class>.cs                         pure halves of the lib modules
 src/DCAccelerate/                        the add-in (one assembly per Revit year)
-  Framework/                        the pyRevit-equivalent layer (commands, forms, output, ribbon)
-  Lib/<Class>.Revit.cs              Revit halves of the lib modules
-  UI/<Name>Window.xaml(.cs)         dialogs
+  Framework/                             the pyRevit-equivalent layer (commands, forms, output, ribbon)
+  Lib/<Class>.Revit.cs                   Revit halves of the lib modules
+  UI/<Name>Window.xaml(.cs)              dialogs
   Commands/<PanelKey>/<Name>Command.cs   one file per ribbon button
 src/DCAccelerate.Loader/                 the small DLL Revit starts; it starts the installed version (section 12)
-installer/                          the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
+src/DCAccelerate.Handover/               what a copy installed as DCForge starts instead; it starts the add-in (section 12)
+installer/                               the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
 tests/DCAccelerate.Tests/                xUnit tests of the pure logic
-tools/check.sh                      build every Revit year + run the tests
-tools/dev-install.ps1               point one Revit at a local build
+tools/check.sh                           build every Revit year + run the tests
+tools/dev-install.ps1                    point one Revit at a local build
 ```
 
 `src/DCAccelerate` compiles every file under `src/DCAccelerate.Core` straight into
@@ -656,6 +657,18 @@ has loaded and asks about every unsigned DLL it has not seen. So:
   switching the ribbon over in the running session (`App.SwitchTo`) or
   restarting Revit.
 * The loader is frozen: see `CLAUDE.md` before touching it.
+* Up to v1.2 the product was called DCForge, and a copy installed under
+  that name is carried across rather than left behind. Its loader only
+  starts `bin\R<year>\DCForge.<version>.dll` with the class
+  `DCForge.Framework.App`, so every package holds that assembly beside the
+  add-in (`src/DCAccelerate.Handover`: it starts the DCAccelerate build next to it,
+  nothing else), and its Install Update only sees a release that carries
+  `DCForge.zip`, so every release carries the package under that name as
+  well. A copy that came across this way runs from DCForge's folder;
+  `Updater.RunningFrom` is told so at start-up and the updater then
+  installs later versions there too. The setup removes DCForge and puts
+  everything under DCAccelerate's own names. `CLAUDE.md`, "The name before this
+  one", says what has to be kept for this to go on working.
 
 `installer/README.md` describes the setup and the build; `CLAUDE.md` the
 release flow.
@@ -773,12 +786,19 @@ are the only ones without a C# counterpart.
   follows, and switches the running session over, or the next Revit start
   does (section 12). There is no default-branch fallback: a branch holds
   sources, not a build. A compiled DLL cannot be replaced while Revit has
-  it loaded.
+  it loaded. A package with nothing in it that the installed loader could
+  start for the running Revit is refused before anything is changed
+  ("this version has no build for Revit <year>").
 * The update repository is read from the settings key
   `dcaccelerate_github_repo` (`Config.GITHUB_REPO_KEY`), not pyMEP's
   `github_repo`: the settings file is shared and the two products update
   from different repositories. A saved value naming pyMEP's repositories
-  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAccelerate's default.
+  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAccelerate's default, and so does
+  the address the repository had while the product was called DCForge.
+  A value saved under that time's key, `dcforge_github_repo`, is read
+  while the new key is not set. When the built-in address does not answer,
+  the repository is looked up under its former name
+  (`Updater.FallbackRepo`), which GitHub keeps answering for.
 * Project Setup: a config naming a method of an enum ("equals") for a
   classification or detail level is reported as unknown; pyMEP looked it
   up in `dir()` and failed later with a TypeError

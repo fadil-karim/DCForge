@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Build the add-in for every supported Revit year and the export checker,
-# run the unit tests, and check that the release text is for this version.
+# Build the add-in, its loader and the hand-over for copies installed as
+# DCForge for every supported Revit year, build the export checker, run the
+# unit tests, and check that the release text is for this version.
 #
 #   tools/check.sh                 all years (2022-2027) + tests
 #   tools/check.sh 2024 2026       just these years + tests
@@ -19,8 +20,9 @@ fail=0
 for y in "${years[@]}"; do
   ok=1
   warn=0
-  # the add-in, then the small loader Revit's manifest points at
-  for project in src/DCAccelerate src/DCAccelerate.Loader; do
+  # the add-in, the small loader Revit's manifest points at, and what the
+  # loader of a copy installed under the former name starts instead
+  for project in src/DCAccelerate src/DCAccelerate.Loader src/DCAccelerate.Handover; do
     out=$(dotnet build "$project" -c "$config" -p:RevitYear="$y" -v q -nologo 2>&1)
     if echo "$out" | grep -q "Build succeeded"; then
       warn=$((warn + $(echo "$out" | grep -cE "warning (CS|MC|XAML)[0-9]+" || true)))

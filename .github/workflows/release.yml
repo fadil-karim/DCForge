@@ -10,7 +10,10 @@ name: release
 # release again. It checks out the tagged commit, makes sure version.txt
 # there agrees with the tag, builds DCAccelerate.zip and DCAccelerate-Setup.exe on a
 # Windows runner, loads every dialog of each build, tries the installer out
-# and uploads both files to that release.
+# and uploads the files to that release - with DCForge.zip, the package once
+# more under the name copies installed as DCForge look for. (It runs the
+# scripts of the tagged commit, so it serves v1.3 and later: the releases
+# before that were called DCForge and have their files.)
 #
 # DCAccelerate > Install Update only offers releases that carry DCAccelerate.zip, so a
 # release made by hand stays invisible to it for the few minutes this takes -
@@ -73,14 +76,22 @@ jobs:
         shell: pwsh
         run: tools\uismoke.ps1
 
+      - name: Fetch the last setup that was called DCForge
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.2 --repo $env:GITHUB_REPOSITORY --pattern DCForge-Setup.exe --dir dist\former
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Try the installer
         shell: pwsh
-        run: installer\trial.ps1
+        run: installer\trial.ps1 -FormerSetup dist\former\DCForge-Setup.exe
 
       - name: Attach the builds to the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload $env:TAG dist/DCAccelerate.zip dist/DCAccelerate-Setup.exe --clobber --repo $env:GITHUB_REPOSITORY
+          gh release upload $env:TAG dist/DCAccelerate.zip dist/DCAccelerate-Setup.exe dist/DCForge.zip --clobber --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

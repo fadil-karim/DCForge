@@ -50,15 +50,17 @@ namespace DCAccelerate.Commands
             // A repository renamed or transferred on GitHub answers under its
             // new address; follow it once here and remember it when the
             // settings file named the old one, so the next run goes straight
-            // there.
+            // there. (An address the settings would read as the built-in one
+            // anyway is not worth saving: it is found again the same way.)
             string moved = Updater.ResolveRepo(repo, token, log.Log);
             if (moved != repo)
             {
+                bool remember = Config.NormalizeGitHubRepo(moved) != repo;
                 repo = moved;
                 try
                 {
                     JObj s = Config.LoadSettings();
-                    if (Py.Truthy(s.Get(Config.GITHUB_REPO_KEY)))
+                    if (remember && Config.SavedGitHubRepo(s) != null)
                     {
                         s[Config.GITHUB_REPO_KEY] = repo;
                         Config.SaveSettings(s);
@@ -150,7 +152,7 @@ namespace DCAccelerate.Commands
             Updater.DeployResult deployed;
             try
             {
-                deployed = Updater.DeployZip(zipPath, log.Log);
+                deployed = Updater.DeployZip(zipPath, log.Log, Session.RevitYear.ToString());
             }
             catch (Exception ex)
             {
@@ -166,6 +168,10 @@ namespace DCAccelerate.Commands
                 log.Log(Py.Fmt("Note: Revit {} does not start {} through its setup (a development " +
                                "build?) - run {} once so the installed version is the one Revit loads.",
                                Session.RevitYear, Brand.Name, Updater.SetupName));
+            else if (Updater.UnderFormerName)
+                log.Log(Py.Fmt("Note: this copy was installed as {} and still runs from that install's folders. " +
+                               "It keeps updating itself there; running {} once moves it to {}'s own.",
+                               Brand.FormerName, Updater.SetupName, Brand.Name));
 
             // accepting the upgrade IS the go-ahead: switch this Revit session
             // over straight away so the new version is live - no second

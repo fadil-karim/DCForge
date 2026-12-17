@@ -47,12 +47,13 @@
   </PropertyGroup>
 
   <!--
-    The add-in and its loader are built once per Revit year:
+    The add-in, its loader and the hand-over for copies installed under the
+    former name are built once per Revit year:
         dotnet build src/DCAccelerate -p:RevitYear=2025
     Each year gets its own obj/ and bin/ folder so the builds never share
     restore or intermediate state.
   -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAccelerate' or '$(MSBuildProjectName)' == 'DCAccelerate.Loader'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAccelerate' or '$(MSBuildProjectName)' == 'DCAccelerate.Loader' or '$(MSBuildProjectName)' == 'DCAccelerate.Handover'">
     <RevitYear Condition="'$(RevitYear)' == ''">2024</RevitYear>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/R$(RevitYear)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/R$(RevitYear)/</BaseOutputPath>

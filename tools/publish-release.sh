@@ -7,7 +7,8 @@
 #   tag     the version in version.txt, put on this commit
 #   words   release.txt (tools/release-text.sh)
 #   files   dist/DCAccelerate-Setup.exe and dist/DCAccelerate.zip - the ones this run
-#           built and tried out
+#           built and tried out - and dist/DCForge.zip, the package once
+#           more under the name copies installed as DCForge look for
 #
 #   tools/publish-release.sh            publish
 #   tools/publish-release.sh --dry-run  everything but the publishing; the
@@ -46,9 +47,11 @@ body=$(mktemp)
 trap 'rm -f "$body"' EXIT
 tools/release-text.sh --body > "$body"
 
-for f in dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip; do
+for f in dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip dist/DCForge.zip; do
   [ -s "$f" ] || stop "$f is not there - the builds of this run were not fetched"
 done
+cmp -s dist/DCAccelerate.zip dist/DCForge.zip \
+  || stop "dist/DCForge.zip is not the same package as dist/DCAccelerate.zip"
 
 # Is this version out already? Its tag names the commit it was published from.
 tagged=""
@@ -78,7 +81,7 @@ if [ $dry -eq 1 ]; then
   echo
   cat "$body"
   echo
-  ls -l dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip
+  ls -l dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip dist/DCForge.zip
   exit 0
 fi
 
@@ -89,14 +92,14 @@ for id in $(gh api "repos/$repo/releases?per_page=100" \
     || stop "Could not remove the unfinished draft of $tag"
 done
 
-# gh keeps the release a draft until both files are up, so it is never seen
+# gh keeps the release a draft until the files are up, so it is never seen
 # without them; Install Update offers it from that moment.
-gh release create "$tag" dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip \
+gh release create "$tag" dist/DCAccelerate-Setup.exe dist/DCAccelerate.zip dist/DCForge.zip \
     --repo "$repo" --target "$sha" --title "$title" --notes-file "$body" \
   || stop "Publishing $tag failed - run the failed job again, or publish it by hand (the release workflow then attaches the files)"
 
 attached=$(gh api "repos/$repo/releases/tags/$tag" --jq '[.assets[].name] | sort | join(", ")') \
   || stop "Release $tag was created but cannot be read back"
-[ "$attached" = "DCAccelerate-Setup.exe, DCAccelerate.zip" ] \
-  || stop "Release $tag is out but carries '$attached' instead of the two builds"
+[ "$attached" = "DCAccelerate-Setup.exe, DCAccelerate.zip, DCForge.zip" ] \
+  || stop "Release $tag is out but carries '$attached' instead of the setup and the package under both names"
 say "Published $tag - $title ($attached)"

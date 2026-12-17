@@ -49,6 +49,29 @@ namespace DCAccelerate.Lib
         public const string PointerName = "current.txt";
         public const string UserAgent = "DCAccelerate-updater";
 
+        // ---- a copy installed as DCForge ----------------------------------
+        // Up to v1.2 the product was called DCForge, and a copy installed
+        // under that name still has DCForge's manifest, loader and folder:
+        //
+        //   %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge.addin
+        //   %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge\DCForge.Loader.dll
+        //   %APPDATA%\DCForge\current.txt and %APPDATA%\DCForge\versions\<folder>
+        //
+        // Its Install Update only sees releases that carry DCForge.zip, and
+        // its loader only starts bin\R<year>\DCForge.<version>.dll with the
+        // class DCForge.Framework.App. So every package holds that small
+        // assembly too (src/DCAccelerate.Handover: it starts the DCAccelerate build
+        // beside it), and every release carries the package a second time
+        // under the old name. Such a copy then runs DCAccelerate from DCForge's
+        // folder and keeps updating itself there (RunningFrom, below);
+        // running the setup once moves it to DCAccelerate's own folders.
+
+        /// <summary>The package once more, under the name a copy installed as DCForge looks for.</summary>
+        public const string FormerPackageName = "DCForge.zip";
+        public const string FormerAddinFileName = "DCForge.addin";
+        public const string FormerLoaderFolderName = "DCForge";
+        public const string FormerLoaderFileName = "DCForge.Loader.dll";
+
         static Updater()
         {
             // GitHub requires TLS 1.2+; older .NET runtimes don't enable it by default.
@@ -67,11 +90,54 @@ namespace DCAccelerate.Lib
 
         private static string _versionsDir;
         private static string _addinsRoot;
+        private static bool _former;
 
-        /// <summary>%APPDATA%\DCAccelerate\versions - one folder per installed version.</summary>
+        /// <summary>
+        /// True when the running copy was installed as DCForge and came here
+        /// through that copy's own Install Update: DCForge's loader starts
+        /// it, out of DCForge's folder. Updates then go to that folder as
+        /// well - it is the only place that loader looks.
+        /// </summary>
+        public static bool UnderFormerName { get { return _former; } }
+
+        /// <summary>
+        /// Tell the updater where the running copy lives (the add-in does,
+        /// once, when it starts): that decides which home updates go to.
+        /// </summary>
+        public static void RunningFrom(string installRoot)
+        {
+            _former = LivesUnderFormerName(installRoot);
+        }
+
+        /// <summary>
+        /// True when <paramref name="installRoot"/> is a version folder of a
+        /// copy installed as DCForge: %APPDATA%\DCForge\versions\&lt;folder&gt;.
+        /// </summary>
+        public static bool LivesUnderFormerName(string installRoot)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(installRoot) || Config.AppData.Length == 0) return false;
+                string home = Path.Combine(Config.AppData, Brand.FormerInstallFolderName, "versions");
+                string parent = Path.GetDirectoryName(Path.GetFullPath(installRoot).TrimEnd('\\', '/'));
+                return parent != null &&
+                       string.Equals(Path.GetFullPath(parent).TrimEnd('\\', '/'), Path.GetFullPath(home).TrimEnd('\\', '/'),
+                                     StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>
+        /// %APPDATA%\DCAccelerate\versions - one folder per installed version
+        /// (%APPDATA%\DCForge\versions for a copy installed as DCForge).
+        /// </summary>
         public static string VersionsDir
         {
-            get { return _versionsDir ?? Path.Combine(Config.AppData, Brand.InstallFolderName, "versions"); }
+            get
+            {
+                return _versionsDir ?? Path.Combine(Config.AppData,
+                    _former ? Brand.FormerInstallFolderName : Brand.InstallFolderName, "versions");
+            }
             set { _versionsDir = value; }
         }
 
@@ -118,11 +184,30 @@ namespace DCAccelerate.Lib
         }
 
         /// <summary>
+        /// The address to ask when <paramref name="repo"/> does not answer,
+        /// or null: the name the repository had before, for the built-in
+        /// address only. The repository took the product's new name some time
+        /// after the product did, and GitHub answers under the old name
+        /// wherever the repository lives now - so a build finds its releases
+        /// whether or not the built-in address is (still) the right one.
+        /// Pure - unit-tested.
+        /// </summary>
+        public static string FallbackRepo(string repo)
+        {
+            if (string.IsNullOrEmpty(repo)) return null;
+            if (!string.Equals(Py.Strip(repo), Brand.DefaultGitHubRepo, StringComparison.OrdinalIgnoreCase)) return null;
+            return string.Equals(Brand.DefaultGitHubRepo, Brand.FormerGitHubRepo, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : Brand.FormerGitHubRepo;
+        }
+
+        /// <summary>
         /// The repository's current address on GitHub: a renamed or
         /// transferred repo is followed to its new 'owner/repo' so every later
-        /// call goes straight there. The given address when GitHub cannot be
-        /// asked (offline, proxy) - the downloads still follow the redirects
-        /// themselves.
+        /// call goes straight there, and the built-in address that does not
+        /// answer is looked up under the repository's former name. The given
+        /// address when GitHub cannot be asked (offline, proxy) - the
+        /// downloads still follow the redirects themselves.
         /// </summary>
         public static string ResolveRepo(string repo = null, string token = null, Action<string> log = null)
         {
@@ -137,8 +222,24 @@ namespace DCAccelerate.Lib
                     Say(log, Py.Fmt("GitHub has moved **{}** to **{}** - using the new address.", repo, moved));
                     return moved;
                 }
+                return repo;
             }
             catch (Exception) { }
+            string former = FallbackRepo(repo);
+            if (former != null)
+            {
+                try
+                {
+                    JObj info = ApiJson(former, "", token) as JObj ?? new JObj();
+                    string found = Py.Strip(info.GetStr("full_name") ?? "");
+                    if (found.Length > 0)
+                    {
+                        Say(log, Py.Fmt("**{}** does not answer on GitHub - using **{}**.", repo, found));
+                        return found;
+                    }
+                }
+                catch (Exception) { }
+            }
             return repo;
         }
 
@@ -201,16 +302,29 @@ namespace DCAccelerate.Lib
         /// </summary>
         private static List<string> TagsViaGitHttp(string repo)
         {
-            string url = Py.Fmt("https://github.com/{}.git/info/refs?service=git-upload-pack", repo);
-            using (WebClient wc = Client(null))
-                return ParseRefTags(wc.DownloadString(url));
+            try
+            {
+                string url = Py.Fmt("https://github.com/{}.git/info/refs?service=git-upload-pack", repo);
+                using (WebClient wc = Client(null))
+                    return ParseRefTags(wc.DownloadString(url));
+            }
+            catch (Exception)
+            {
+                string former = FallbackRepo(repo);
+                if (former == null) throw;
+                string url = Py.Fmt("https://github.com/{}.git/info/refs?service=git-upload-pack", former);
+                using (WebClient wc = Client(null))
+                    return ParseRefTags(wc.DownloadString(url));
+            }
         }
 
         /// <summary>
         /// Download URLs to try IN ORDER: the given one first, then the
         /// release-download address that needs no API access at all (public
         /// repos) - a version-like label maps to its own release, anything
-        /// else to the newest release.
+        /// else to the newest release. The built-in address is followed by
+        /// the same download under the repository's former name
+        /// (<see cref="FallbackRepo"/>).
         /// </summary>
         public static List<string> ZipCandidates(string repo, string label, string zipUrl)
         {
@@ -218,6 +332,12 @@ namespace DCAccelerate.Lib
             if (!string.IsNullOrEmpty(zipUrl)) urls.Add(zipUrl);
             string direct = VersionKey(label) != null ? ZipUrlFor(repo, label) : LatestZipUrl(repo);
             if (!urls.Contains(direct)) urls.Add(direct);
+            string former = FallbackRepo(repo);
+            if (former != null)
+            {
+                direct = VersionKey(label) != null ? ZipUrlFor(former, label) : LatestZipUrl(former);
+                if (!urls.Contains(direct)) urls.Add(direct);
+            }
             return urls;
         }
 
@@ -459,9 +579,24 @@ namespace DCAccelerate.Lib
         /// </summary>
         public static string FindAssembly(string root, string year)
         {
+            return FindNamed(root, year, Brand.Name + ".");
+        }
+
+        /// <summary>
+        /// The DLL the loader of THIS install starts for one Revit year, or
+        /// null: the add-in itself, or - for a copy installed as DCForge,
+        /// whose loader only knows that name - the small assembly beside it
+        /// that hands over (src/DCAccelerate.Handover).
+        /// </summary>
+        public static string FindStartable(string root, string year)
+        {
+            return FindNamed(root, year, (_former ? Brand.FormerName : Brand.Name) + ".");
+        }
+
+        private static string FindNamed(string root, string year, string prefix)
+        {
             string dir = Path.Combine(root, "bin", "R" + year);
             if (!Directory.Exists(dir)) return null;
-            string prefix = Brand.Name + ".";
             string best = null;
             int[] bestKey = null;
             foreach (string file in Directory.GetFiles(dir, prefix + "*.dll").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
@@ -563,7 +698,12 @@ namespace DCAccelerate.Lib
         /// </summary>
         public static bool IsRegistered(string year)
         {
-            try { return File.Exists(Path.Combine(AddinsRoot, year, LoaderFolderName, LoaderFileName)); }
+            try
+            {
+                return File.Exists(Path.Combine(AddinsRoot, year,
+                                                _former ? FormerLoaderFolderName : LoaderFolderName,
+                                                _former ? FormerLoaderFileName : LoaderFileName));
+            }
             catch (Exception) { return false; }
         }
 
@@ -571,9 +711,12 @@ namespace DCAccelerate.Lib
         /// Deploy <paramref name="zipPath"/> next to the live install and make
         /// it the version Revit starts. Raises RuntimeError on any failure -
         /// with NOTHING changed (the new folder is removed again and the
-        /// pointer still names the old version).
+        /// pointer still names the old version). Given the running Revit's
+        /// <paramref name="year"/>, a package the loader of this install
+        /// could not start in that Revit is such a failure: it would be
+        /// installed and never run.
         /// </summary>
-        public static DeployResult DeployZip(string zipPath, Action<string> log = null)
+        public static DeployResult DeployZip(string zipPath, Action<string> log = null, string year = null)
         {
             string versions = VersionsDir;
             string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss", Py.Inv);
@@ -593,6 +736,8 @@ namespace DCAccelerate.Lib
 
                 if (!File.Exists(Path.Combine(root, "content", "ribbon.json")) || !Directory.Exists(Path.Combine(root, "bin")))
                     throw new RuntimeError(Py.Fmt("the extracted zip has no content\\ribbon.json or no bin folder - not a {} build?", Brand.Name));
+                if (!string.IsNullOrEmpty(year) && FindStartable(root, year) == null)
+                    throw new RuntimeError(NothingToStart(root, year));
 
                 string version = "";
                 try { version = Py.Strip(File.ReadAllText(Path.Combine(root, "version.txt"))); }
@@ -633,6 +778,16 @@ namespace DCAccelerate.Lib
                 }
                 throw new RuntimeError(Py.Fmt("Install failed:\n\n{}\n\n{}", ex.Message, outcome), ex);
             }
+        }
+
+        /// <summary>Why the loader of this install could not start the package in <paramref name="root"/>.</summary>
+        private static string NothingToStart(string root, string year)
+        {
+            if (_former && FindAssembly(root, year) != null)
+                return Py.Fmt("this version no longer comes with the part that lets a copy installed as {} start it. " +
+                              "Run {} from the release once instead - it moves this install to {}'s own folders.",
+                              Brand.FormerName, SetupName, Brand.Name);
+            return Py.Fmt("this version has no build for Revit {}", year);
         }
 
         /// <summary>

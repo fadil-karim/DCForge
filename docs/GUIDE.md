@@ -5,7 +5,8 @@ A native Revit add-in for MEP BIM workflows: Civil 3D LandXML conversion
 and rebuild, gully connections, toposolid cutting, annotation and chamber
 detailing.
 
-DCAccelerate is [pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
+DCAccelerate - Accelerated Digital Construction in full - is
+[pyMEP](https://github.com/fadil-karim/pyMEP) rebuilt in C#: the
 same ribbon tab, the same tools, the same dialogs and messages, with nothing
 to install first - no pyRevit, no Python. It reads and writes the same
 settings and project data as pyMEP, so the two can be used side by side and
@@ -14,7 +15,7 @@ a model started with one carries on in the other.
 ## Install
 
 Download `DCAccelerate-Setup.exe` from the newest
-[GitHub Release](https://github.com/fadil-karim/Accelerated-Digital-Construction/releases) (the
+[GitHub Release](../../../releases) (the
 version > Assets) and run it. Per user, no admin rights, nothing else
 needed - no pyRevit, no Python. Works with Revit 2022, 2023, 2024, 2025,
 2026 and 2027. The setup:
@@ -27,7 +28,9 @@ needed - no pyRevit, no Python. Works with Revit 2022, 2023, 2024, 2025,
    version folder Revit starts from now on;
 3. registers DCAccelerate with every supported Revit year: `DCAccelerate.addin` and
    the small loader it names go to `%APPDATA%\Autodesk\Revit\Addins\<year>\`
-   (the loader in a `DCAccelerate` subfolder).
+   (the loader in a `DCAccelerate` subfolder);
+4. takes out a copy installed under the former name, DCForge, if there is
+   one (see [Coming from DCForge](#coming-from-dcforge)).
 
 Restart Revit afterwards: DCAccelerate appears as its own ribbon tab. Revit asks
 once per Revit version whether to load the add-in - choose **Always Load**.
@@ -50,24 +53,25 @@ time.
 ## Layout
 
 ```
-version.txt                 the one version ("v1.0")
-content/                    shipped next to the DLLs in every version folder
-  ribbon.json               the whole ribbon: tab, panels in order, buttons, tooltips, classes
-  icons/<PanelKey>/         button icons (<Name>.png + <Name>.dark.png)
-  dashboard/                the utilities and drainage 3D dashboards (self-contained HTML apps)
-  bridge/                   the Bridge Builder page
-  ProjectSetup/configs/     Project Setup's bundled default.json
-src/DCAccelerate/                the add-in (one assembly per Revit year): ribbon, commands, dialogs
-  Framework/                commands, dialogs, output window, ribbon building
-  Commands/<PanelKey>/      one <Name>Command.cs per ribbon button
-  UI/                       dialogs: <Name>Window.xaml + <Name>Window.xaml.cs
-  Lib/                      the Revit-facing halves of the shared modules (<Class>.Revit.cs)
-src/DCAccelerate.Core/           the logic that needs no Revit (geometry, parsing, file formats)
-  Lib/                      the pure halves of the shared modules (<Class>.cs)
-src/DCAccelerate.Loader/         the small DLL Revit starts; it starts the installed DCAccelerate version
-installer/                  the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
-tests/DCAccelerate.Tests/        unit tests of the pure logic
-tools/                      check.sh (build every Revit year + run the tests), dev-install.ps1
+version.txt                  the one version ("v1.0")
+content/                     shipped next to the DLLs in every version folder
+  ribbon.json                the whole ribbon: tab, panels in order, buttons, tooltips, classes
+  icons/<PanelKey>/          button icons (<Name>.png + <Name>.dark.png)
+  dashboard/                 the utilities and drainage 3D dashboards (self-contained HTML apps)
+  bridge/                    the Bridge Builder page
+  ProjectSetup/configs/      Project Setup's bundled default.json
+src/DCAccelerate/            the add-in (one assembly per Revit year): ribbon, commands, dialogs
+  Framework/                 commands, dialogs, output window, ribbon building
+  Commands/<PanelKey>/       one <Name>Command.cs per ribbon button
+  UI/                        dialogs: <Name>Window.xaml + <Name>Window.xaml.cs
+  Lib/                       the Revit-facing halves of the shared modules (<Class>.Revit.cs)
+src/DCAccelerate.Core/       the logic that needs no Revit (geometry, parsing, file formats)
+  Lib/                       the pure halves of the shared modules (<Class>.cs)
+src/DCAccelerate.Loader/     the small DLL Revit starts; it starts the installed DCAccelerate version
+src/DCAccelerate.Handover/   what lets a copy installed as DCForge start DCAccelerate (see Updating)
+installer/                   the setup: DCAccelerate.iss, build.ps1, trial.ps1, Revit's manifest
+tests/DCAccelerate.Tests/    unit tests of the pure logic
+tools/                       check.sh (build every Revit year + run the tests), dev-install.ps1
 ```
 
 A tool lives in three places: its ribbon entry in `content/ribbon.json`
@@ -141,7 +145,8 @@ reinstalling it. The build is downloaded into `Downloads\DCAccelerate.zip`
 download fails an existing `DCAccelerate.zip` in Downloads is offered instead,
 and the output window lists every address tried with its error). After one
 confirmation the zip is unpacked into a version folder of its own,
-`%APPDATA%\DCAccelerate\versions\<version>`, checked to be a DCAccelerate build, and
+`%APPDATA%\DCAccelerate\versions\<version>`, checked to be a DCAccelerate build with
+something in it for the running Revit, and
 `%APPDATA%\DCAccelerate\current.txt` is pointed at it - the version Revit starts
 from now on. The running version's folder is never touched (Revit has its
 DLL open), so reinstalling the same version lands beside it. Any failure
@@ -155,7 +160,9 @@ go-ahead, no second question. When the session cannot switch it says why,
 and the new version starts with the next Revit start. A button added to an
 existing stacked column only appears after a full Revit restart - Install
 Update says so in its report. Revit's add-in manifest and the loader are
-never touched by an update. Uses the `dcaccelerate_github_repo` /
+never touched by an update. A copy that was installed as DCForge keeps its
+versions in `%APPDATA%\DCForge` instead and says so in the report (see
+[Coming from DCForge](#coming-from-dcforge)). Uses the `dcaccelerate_github_repo` /
 `github_token` / `update_downloads_folder` settings keys.
 
 The Settings window's Updates section holds the **install a specific
@@ -1309,7 +1316,7 @@ Written by the Settings dialog to `%APPDATA%\pyRevit\pyMEP_settings.json`
 | `chamber_dim_pairs` | reference-plane name pairs dimensioned by Dimension Section |
 | `gully_downpipe_length_mm` / `gully_invert_offset_mm` / `gully_slope_ratio` | remembered by the Gully to MH prompts (not in the Settings dialog) |
 | `networks_filter` / `networks_edits_folder` / `networks_confirm_apply` | Networks dashboard: input-node filter word, edits-file folder (blank = Downloads), ask-before-apply |
-| `dcaccelerate_github_repo` | DCAccelerate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/Accelerated-Digital-Construction`). A blank value, or one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`), reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated |
+| `dcaccelerate_github_repo` | DCAccelerate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/Accelerated-Digital-Construction`). A blank value, one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`) or the repository's former address (`fadil-karim/DCForge`) reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated. A value saved under the key's former name, `dcforge_github_repo`, is still read while this key is not set |
 | `github_token` | optional GitHub personal-access token (private repo / rate limits; Settings > Updates) |
 | `update_downloads_folder` | override the Downloads folder used by Install Update |
 | `auto_close_output` | close each command's output window when it finishes (error reports stay open) - ON by default |
@@ -1386,9 +1393,14 @@ in `src/DCAccelerate/Lib/<Class>.Revit.cs`.
 ## Updating
 
 Installed copies are updated from the GitHub releases of
-`fadil-karim/Accelerated-Digital-Construction` (or the repository in `dcaccelerate_github_repo`). Every
-release carries two files: `DCAccelerate-Setup.exe`, the installer, and
-`DCAccelerate.zip`, the same build as a package.
+`fadil-karim/Accelerated-Digital-Construction` (or the repository in
+`dcaccelerate_github_repo`). A repository GitHub has moved is followed to its new
+address, and when the built-in address does not answer the repository is
+looked up under the name it had before, `fadil-karim/DCForge`, which GitHub
+keeps answering for. Every release carries three files:
+`DCAccelerate-Setup.exe`, the installer; `DCAccelerate.zip`, the same build as a
+package; and `DCForge.zip`, that package once more for copies installed as
+DCForge (below).
 
 **Install Update** (DCAccelerate setup panel) downloads the newest release's
 `DCAccelerate.zip`, installs it as a version folder of its own and switches the
@@ -1401,12 +1413,13 @@ Versions sit side by side, and an update is one new folder and one changed
 line:
 
 ```
-%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate.addin                never changes
+%APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate.addin                     never changes
 %APPDATA%\Autodesk\Revit\Addins\<year>\DCAccelerate\DCAccelerate.Loader.dll   never changes
-%APPDATA%\DCAccelerate\current.txt                                       "v1.7"
-%APPDATA%\DCAccelerate\versions\v1.7\                                    version.txt, LICENSE.txt,
-                                                                    THIRD-PARTY-NOTICES.txt, content\,
-                                                                    bin\R<year>\DCAccelerate.1.7.dll
+%APPDATA%\DCAccelerate\current.txt                                            "v1.7"
+%APPDATA%\DCAccelerate\versions\v1.7\                                         version.txt, LICENSE.txt,
+                                                                              THIRD-PARTY-NOTICES.txt, content\,
+                                                                              bin\R<year>\DCAccelerate.1.7.dll
+                                                                              bin\R<year>\DCForge.1.7.dll (below)
 ```
 
 Revit's manifest names the small loader, never a DCAccelerate DLL, because
@@ -1421,3 +1434,32 @@ running Revit still has loaded.
 The installed version is recorded in its folder's `version.txt` (matches
 the release tag) and shown in the setup panel's title and in Settings >
 Updates.
+
+### Coming from DCForge
+
+Up to v1.2 the add-in was called DCForge. Nothing has to be done by hand to
+come across, and settings and project data are untouched either way:
+
+- **DCForge > Install Update** installs DCAccelerate like any other update. The
+  running Revit keeps its DCForge tab and says why - a ribbon tab cannot
+  change its name while Revit runs - and from the next Revit start the tab
+  is DCAccelerate. Such a copy stays where DCForge was installed
+  (`%APPDATA%\DCForge`), started by DCForge's loader through the small
+  `DCForge.<version>.dll` that sits beside every DCAccelerate build, and keeps
+  updating itself there; Install Update says so in its report.
+- **`DCAccelerate-Setup.exe`** installs DCAccelerate in its own folders
+  (`%APPDATA%\DCAccelerate`) and removes DCForge: its versions, its entry in
+  Windows' list of apps, and its manifest and loader from every Revit.
+  Close Revit first - the setup asks. Revit then asks once more per Revit
+  version whether to load the add-in, because the loader has a new name.
+
+Either way the tab is a new one as far as Revit is concerned. Revit files
+a button's keyboard shortcut and its Quick Access Toolbar entry under the
+tab's name, so expect the ones that were assigned to DCForge's buttons to
+need assigning again.
+
+Releases v1.0 to v1.2 carry no `DCAccelerate.zip`, so *Settings > Updates >
+Install a specific version* does not list them. Going back that far means
+uninstalling DCAccelerate first and then running that version's
+`DCForge-Setup.exe` - not the old setup on top of DCAccelerate: both register
+with Revit under one add-in id.

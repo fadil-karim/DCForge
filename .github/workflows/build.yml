@@ -1,24 +1,28 @@
 name: build
 
 # Every push and pull request:
-#   check    builds the add-in and its loader for every supported Revit year,
-#            runs the unit tests and checks the release text against the
-#            version (Linux - the Revit API comes from NuGet reference
-#            packages, Revit itself is not needed);
+#   check    builds the add-in, its loader and the hand-over for copies
+#            installed as DCForge for every supported Revit year, runs the
+#            unit tests and checks the release text against the version
+#            (Linux - the Revit API comes from NuGet reference packages,
+#            Revit itself is not needed);
 #   package  runs the tests again on Windows, compares the number and text
 #            helpers with IronPython 2.7.12 hosted on .NET Framework 4.8 and
 #            .NET 8 (tools\pyparity.ps1), builds what a release carries
-#            (installer\build.ps1: DCAccelerate.zip and DCAccelerate-Setup.exe), loads
-#            every dialog of each year's build on the runtime that Revit year
-#            uses (tools\uismoke.ps1) and tries the installer out for real
-#            (installer\trial.ps1: install, reinstall, uninstall).
+#            (installer\build.ps1: DCAccelerate.zip, DCAccelerate-Setup.exe and
+#            DCForge.zip, the package once more under the name copies
+#            installed as DCForge look for), loads every dialog of each
+#            year's build on the runtime that Revit year uses
+#            (tools\uismoke.ps1) and tries the installer out for real
+#            (installer\trial.ps1: over the last setup that was called
+#            DCForge, then reinstall and uninstall).
 # The package and the installer are kept as a workflow artifact, so a branch
 # build can be tried in Revit before it is released.
 #
 # A push to main is a release (CLAUDE.md, "Release flow"). When check and
 # package have passed for it,
 #   publish  creates the GitHub release: the tag from version.txt on that
-#            commit, title and description from release.txt, and the two
+#            commit, title and description from release.txt, and the
 #            files package built and tried (tools/publish-release.sh).
 # On every other branch
 #   rehearse goes through the same steps without publishing, so a mistake in
@@ -90,9 +94,17 @@ jobs:
         shell: pwsh
         run: tools\uismoke.ps1
 
+      - name: Fetch the last setup that was called DCForge
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.2 --repo $env:GITHUB_REPOSITORY --pattern DCForge-Setup.exe --dir dist\former
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Try the installer
         shell: pwsh
-        run: installer\trial.ps1
+        run: installer\trial.ps1 -FormerSetup dist\former\DCForge-Setup.exe
 
       - uses: actions/upload-artifact@v6
         with:
@@ -100,6 +112,7 @@ jobs:
           path: |
             dist/DCAccelerate.zip
             dist/DCAccelerate-Setup.exe
+            dist/DCForge.zip
           if-no-files-found: error
 
   rehearse:

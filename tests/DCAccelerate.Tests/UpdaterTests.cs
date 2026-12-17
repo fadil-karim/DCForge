@@ -69,14 +69,14 @@ namespace DCAccelerate.Tests
         [Fact]
         public void Download_urls_tried_in_order()
         {
-            const string repo = "fadil-karim/Accelerated-Digital-Construction";
-            const string direct = "https://github.com/fadil-karim/Accelerated-Digital-Construction/releases/download/v1.2.0/DCAccelerate.zip";
+            const string repo = "some-owner/Some-Fork";
+            const string direct = "https://github.com/some-owner/Some-Fork/releases/download/v1.2.0/DCAccelerate.zip";
             Assert.Equal(direct, Updater.ZipUrlFor(repo, "v1.2.0"));
             // the given address first; the public release address is added when it is another one
             Assert.Equal(new[] { direct }, Updater.ZipCandidates(repo, "v1.2.0", direct));
             Assert.Equal(new[] { "https://api.example/asset/1", direct }, Updater.ZipCandidates(repo, "v1.2.0", "https://api.example/asset/1"));
             // a label that is no version maps to whatever GitHub calls the latest release
-            Assert.Equal(new[] { "https://github.com/fadil-karim/Accelerated-Digital-Construction/releases/latest/download/DCAccelerate.zip" },
+            Assert.Equal(new[] { "https://github.com/some-owner/Some-Fork/releases/latest/download/DCAccelerate.zip" },
                          Updater.ZipCandidates(repo, "latest release (no releases/tags found)", null));
         }
 
