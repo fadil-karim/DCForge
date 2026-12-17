@@ -1,0 +1,20 @@
+v1.1 is on `main`: 26 of the 27 are fixed, in DCForge only. pyMEP isn't touched and still has all of them, so the two now differ wherever one of these used to be. The data they share keeps its format; the one addition is a field in the Project Data export, which pyMEP ignores.
+
+**The 27th wasn't a bug.** I'd listed "Gully to MH never reads the type name". It does: a placed family's name is its type's name, so that one stays as it is. I also had Annotate backwards. The labels pyMEP leaves without a leader are the ones left of their run and those on a run drawn exactly horizontal in plan, not the right-hand ones.
+
+**Where the script gives no answer, I picked one.** These are mine, not pyMEP's, so say if you want any of them different:
+
+- **Pipes to Conduits** now really creates the missing sizes. Revit wants a bend radius the script never names: I scale it from the nearest existing size, or take six times the diameter when there is none.
+- **Project Data Transfer**: a filter rule that points at a type is exported with its family name, and on import it resolves only when exactly one element fits. Two of the same name stay unresolved rather than guessed.
+- **Dimension Section**: "only planes within the outline" and the fallback for chambers without readable geometry now do something. That code had never run in either product, so it's the fix I trust least.
+- **Cut Toposolid** loads its cutter family inside the transaction (pyMEP's order looks like it fails on every element), and on Revit 2022 and 2023 it says plainly that it needs 2024.
+- **Annotate**: every label gets its leader, attached at mid-height of the text. The text sits where pyMEP puts it, so a long label left of its run can still reach across it.
+- **Encasement**: fittings that exported with a blank diameter now carry their connector's, which may shift the sizes around them.
+
+The rest are straight fixes: view filters with built-in parameter rules are no longer skipped on Revit 2024 and newer, Update Fence no longer deletes posts it then can't rebuild, rooms show by name, the size picker opens ticked, error lines carry Revit's real reason. All 26 are in `docs/PORTING.md` section 13.3, each with what pyMEP does instead.
+
+**Checked:** it builds for all six Revit years and the 2,317 tests pass, on Linux and on Windows; numbers print as IronPython prints them in 39,735 compared cases; all 43 dialogs load in every build; the setup installed, replaced and removed itself on a Windows build machine.
+
+**Not checked:** nothing has run inside Revit, so none of these fixes has been seen working. `docs/REVIT-CHECKLIST.md` (130 points) marks each of them with what pyMEP does on the same model.
+
+**To get it:** publish the release from [this form](https://github.com/fadil-karim/DCForge/releases/new?tag=v1.1&target=main) with the title and description below, give it a few minutes until both files are under Assets, then press **DCForge > Install Update** in Revit. That's the first real self-update, so tell me if the ribbon doesn't end up on v1.1.

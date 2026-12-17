@@ -9,6 +9,10 @@ same dialogs and messages, same settings and project data.
   byte-identical. Read it before porting or changing a tool.
 - pyMEP is the reference. A tool behaves the way its pyMEP script does;
   a deliberate difference is written down in `docs/PORTING.md`.
+- pyMEP's own bugs are not fixed silently. The ones the owner had fixed
+  here are in `docs/PORTING.md` section 13.3 and stay fixed when their
+  script is ported again; a newly found one is reproduced and listed there
+  until the owner decides.
 - Data identifiers never change, whatever the product is called: the
   settings file (`%APPDATA%\pyRevit\pyMEP_settings.json`), the exports
   folder, shared-parameter, schema, family and type names stay pyMEP's, so
@@ -109,3 +113,4 @@ leaves the folder as it is.
 One line per push to `main`, newest last: tag, prompt number, title.
 
 - v1.0 - prompt 1 - The whole pyMEP toolkit, no pyRevit required
+- v1.1 - prompt 2 - Twenty-six pyMEP bugs put right
