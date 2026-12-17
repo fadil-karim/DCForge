@@ -10,7 +10,10 @@ what a person has to do in Revit before trusting a tool; deliberate
 differences from pyMEP are in `docs/PORTING.md` section 13.
 
 Use a copy of a real project. Unless a point says otherwise, compare with
-what pyMEP does on the same model.
+what pyMEP does on the same model. Where a point says what pyMEP does in
+brackets, DCForge differs on purpose: those are the pyMEP bugs fixed in
+v1.1 (`docs/PORTING.md` 13.3), none of which has been seen working in
+Revit yet.
 
 ## General pass
 
@@ -20,7 +23,7 @@ what pyMEP does on the same model.
 - [ ] The stacked buttons named icon-only (Apply Edits, Network Settings, Create Pipe Sizes, Structure to Pipe, Family at Pipe Top) show as big icons without labels.
 - [ ] Settings: every category opens; change a value, Apply, reopen - it is kept in `%APPDATA%\pyRevit\pyMEP_settings.json`; hiding a panel under Ribbon hides it.
 - [ ] Settings > Updates: the version list loads; "Install a specific version" installs an older one.
-- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start.
+- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start. Going from v1.0 to v1.1 is the first real update.
 - [ ] Open one dialog-heavy tool (Merge Pipes, Bulk Change) on 2022-2024 and on 2025+: layout, fonts, Esc closes, the window sits over Revit.
 - [ ] A tool's error shows a traceback in the output window and leaves the model unchanged; a cancelled pick ends silently.
 - [ ] A German (or other comma-decimal) Windows prints `1.5`, not `1,5`, in an output table.
@@ -60,7 +63,8 @@ what pyMEP does on the same model.
 - [ ] The rescue dialog when no survey transform fits; "save offset to Settings".
 
 ### Create Pipe Sizes
-- [ ] The sizes are added to the segment; the picker offers them unticked; ticked versus highlighted items - only ticked ones should count.
+- [ ] The sizes are added to the segment; the picker opens with every size ticked (pyMEP: unticked). Untick some: only ticked ones count, not highlighted ones.
+- [ ] Should Revit refuse a size, its log line reads "FAILED - " and Revit's own reason (pyMEP: a note about a constructor taking five arguments); the same in Place Pipes.
 
 ### Structure to Pipe
 - [ ] Replace one and several structures with pipes.
@@ -73,13 +77,15 @@ what pyMEP does on the same model.
 ### Encasement
 - [ ] Export, Compute (in-process analysis; the two HTML views open in the browser), Build ducts, connect elbows and set radii.
 - [ ] Re-run: the previous build is found and the delete prompt works; the output window closes itself as set.
+- [ ] In the exported fittings CSV, `OD_mm` is filled for fittings whose family has no "Outside Diameter" parameter, from the round connector (pyMEP: empty). Check the duct bank still comes out the size expected.
 - [ ] A cover value with a comma or text gives the "Invalid cover value" alert.
 
 ## Drainage
 
 ### Gully to MH
 - [ ] One gully + one manhole, and several gullies to one manhole; the number prompts and their defaults.
-- [ ] Detection by name: a gully and a manhole whose only telling word is in the TYPE name (pyMEP ignored type names; confirm DCForge does the same).
+- [ ] Detection by name: a gully and a manhole whose only telling word is in the TYPE name are told apart, as in pyMEP (a placed family's own name is its type's name).
+- [ ] With "auto-close output" on, the output window closes when the run ends or a prompt is cancelled (pyMEP: it stays open), and the log file is free to delete.
 - [ ] Ask for a diameter exactly half-way between two routing sizes (70 mm between 65 and 75): the pipe gets the size pyMEP gives it.
 
 ### Merge Pipes
@@ -115,7 +121,7 @@ what pyMEP does on the same model.
 
 ### Apply Edits
 - [ ] Re-grade a main (also a tee-split one), move to a workset, rebuild branches; the edits file renamed `.applied.json`.
-- [ ] A hand-made edits file without a `saved` stamp is applied again on every run, as in pyMEP.
+- [ ] A hand-made edits file without a `saved` stamp is applied once; the next run says "These edits were already applied." until the file is saved again (pyMEP: applied on every run).
 
 ### Network Settings
 - [ ] The window saves its values.
@@ -126,8 +132,8 @@ what pyMEP does on the same model.
 - [ ] Align families to a toposurface and to a toposolid (2024+); the summary counts.
 
 ### Cut Toposolid
-- [ ] On 2024+: cut a toposolid with elements; the void family is built, loaded and activated (no model transaction is open at that point - if Revit refuses, every element fails).
-- [ ] On 2022: the tool stops with the "OST_Toposolid" traceback, as in pyMEP.
+- [ ] On 2024+: cut a toposolid with a few elements. The cuts appear and the undo list has one "Cut Toposolid with element N" per element; undoing one takes that element's cut and its `pyMEP_TopoCutVoid_N` family with it. Each family is loaded and its type activated inside its element's transaction - the step to watch (pyMEP does both with no transaction open and is expected to fail every element with "family build failed").
+- [ ] On 2022 and on 2023: with elements selected the tool stops with "This version of Revit has no Toposolids." (pyMEP: a traceback on 2022, a pick that can never succeed on 2023).
 
 ### Drape Floor to Topo
 - [ ] The dialog; ray hits and the geometry fallback; the slab-shape edit on 2022-2023 (DrawPoint), 2024 (DrawPoint + DeletePoint), 2025+ (AddPoint).
@@ -149,14 +155,15 @@ what pyMEP does on the same model.
 
 ### Update Fence
 - [ ] Move a fence line: posts moved or rebuilt; edit its configuration: rebuilt with the new families.
-- [ ] A configuration whose family has been removed from the model: reported failed, and the old posts are already deleted (as in pyMEP).
+- [ ] A configuration whose family has been removed from the model: reported failed, and the old posts still stand (pyMEP: already deleted). Load the family and run again: rebuilt.
+- [ ] A network whose rebuild stops (a spacing small enough to pass the 2000 cap): reported failed with the same reason, its posts still there (pyMEP: gone). The delete is undone by rolling back a sub-transaction - watch that Revit accepts it.
 - [ ] New lines touching a recorded network are adopted; superseded network records are merged; posts deleted by hand drop the fence.
 - [ ] The summary table and the closing alert.
 
 ### Fence Network
 - [ ] Lines in several styles bound to configurations: corners, double posts, in-between stations, marks, panels.
 - [ ] The preview / confirmation and the renamed-style hint.
-- [ ] On host terrain the network is recorded; on a linked terrain the log says it could not be recorded (as in pyMEP).
+- [ ] On host terrain the network is recorded. On a linked terrain too: the report ends "Recorded as fence network N", and after moving a line Update Fence rebuilds it on the link (pyMEP: "could not record the network for updates", and Update Fence never sees it). Unload the link: Update Fence skips it.
 - [ ] Run again over the same lines: the older network record is superseded.
 
 ## Path
@@ -170,7 +177,7 @@ what pyMEP does on the same model.
 ## Chamber Drawing Setup
 
 ### Sheets Full Pipeline
-- [ ] The dialog (the chamber list fills only after a type is ticked or a Mark is typed - as in pyMEP).
+- [ ] The dialog: the chamber list shows every chamber as it opens (pyMEP: empty until a type is ticked or a Mark is typed); ticking a type narrows it.
 - [ ] One full run: plans, sections, two sheets, dimensions; then one Ctrl+Z undoes it all.
 - [ ] Cancel during the sheets step: everything rolled back.
 
@@ -190,18 +197,22 @@ what pyMEP does on the same model.
 - [ ] The preview; the two-pass rename.
 
 ### Dimension Section
-- [ ] Dimension strings on a section from rules (reference planes, pipes); "only planes within the outline" drops nothing and the extent note never says "probe" (as in pyMEP).
+- [ ] Dimension strings on a section from rules (reference planes, pipes).
+- [ ] A rule with "only planes within the chamber's visible outline", on a chamber with a plane well beyond its visible box: the string is remade without that plane and the row ends ", outside the outline: z5" (pyMEP: never drops one). Check that the right planes go - z rules and x / y rules, and a section looking each way (x1 on the left, x1 on the right).
+- [ ] The same rule with fewer than two planes inside: the row reads "NOT created - fewer than two planes left inside the outline".
+- [ ] A chamber whose reference planes give no geometry: the extent note says "probe" and the strings sit off the planes, not the box (pyMEP: never "probe").
 
 ## Parameters
 
 ### Bulk Change
 - [ ] The grid, sorting, selection, column filters, writing values, the settings round trip.
-- [ ] The type column and an element-id parameter that points at a type or a room read as in pyMEP (a room shows empty).
-- [ ] A whole number past 32 bits (3000000000) into an Integer parameter is reported "Set refused", as in pyMEP.
+- [ ] The type column and an element-id parameter that points at a type read as in pyMEP; one that points at a room, space or area shows its name (pyMEP: empty).
+- [ ] A whole number past 32 bits (3000000000) typed for an Integer parameter is refused at the cell with "too large for an Integer parameter" and nothing is written (pyMEP: "Set refused" after trying).
 
 ### CSV to Parameter
 - [ ] Combo refills, the selection-scope box, Browse, Preview in the browser, Apply.
-- [ ] Rooms, spaces and areas are labelled "element" in the preview, as in pyMEP.
+- [ ] Rooms, spaces, areas and HVAC zones are labelled with their names in the preview (pyMEP: "element").
+- [ ] 3000000000 for an Integer parameter is an invalid row in the preview, "too large for an Integer parameter", and is not written.
 - [ ] Writing to length (mm) and force (kN) parameters through SetValueString and the unit fallback.
 
 ### Replicate Parameter
@@ -210,11 +221,13 @@ what pyMEP does on the same model.
 ## Project Data Transfer
 
 ### Export Project Data
-- [ ] Export templates, filters, levels, patterns, line styles; on 2024+ filters with built-in-parameter rules are skipped (as in pyMEP).
-- [ ] A filter with a rule whose value is a type ("Type equals ...") is skipped with "id rule target N has no name", as in pyMEP.
+- [ ] Export templates, filters, levels, patterns, line styles; on 2024+ filters with built-in-parameter rules are in the file, written as 2022 / 2023 write them (pyMEP: skipped there).
+- [ ] A filter with a rule whose value is a type ("Type equals ...", "System Type equals ...") or a room is exported (pyMEP: skipped, "id rule target N has no name"); in the JSON a type's reference carries `"family"`.
 
 ### Import Project Data
-- [ ] The dialog, the picker over it, Topmost; the mapping window.
+- [ ] The dialog, the picker over it, Topmost; the mapping window, whose "n of m redirected" line follows the combos as they change (pyMEP: counted once).
+- [ ] Import a file whose filter rule points at a type: the rule lands on the type of that family and name; a type name that exists in two families goes to the right one; a target the model lacks is listed as missing.
+- [ ] A file exported by pyMEP imports as it does in pyMEP (levels, phases, materials as rule targets).
 - [ ] Import on 2022 (three-argument string rules) and on 2023+.
 - [ ] Force a failure: the group rolls back.
 
@@ -222,11 +235,13 @@ what pyMEP does on the same model.
 
 ### Annotate
 - [ ] Label placement, leader side and end; the dialog's slots, suffixes and preview.
-- [ ] A label placed right of its bank has no leader, one placed left has (as in pyMEP).
+- [ ] Every label has its leader: a label right of its bank from the left of its text; a label left of its bank, and any label on an exactly horizontal run, from the right (pyMEP: those two are bare).
+- [ ] Look at a label left of its bank whose text is wider than the offset: the text runs over the bank, as in pyMEP, and the new leader comes back under it. Say if the text should be mirrored instead.
+- [ ] Leaders leave the text at mid-height on every label (pyMEP: wherever the text type attaches them).
 
 ### Pipe End Elev
 - [ ] Spot elevations placed; the value override with metric and with imperial project units.
-- [ ] A pipe whose outside-diameter parameter is empty is treated as it is in pyMEP (the connector is not asked).
+- [ ] A pipe whose outside-diameter parameter is empty takes its round connector's diameter (pyMEP: no diameter). Check the elevation it gives - the connector's diameter may be the nominal one.
 
 ### Pipe Dia+Slope
 - [ ] Labels placed; the workset picker on a workshared model.
@@ -234,7 +249,8 @@ what pyMEP does on the same model.
 ## Conduits
 
 ### Pipes to Conduits
-- [ ] The dialog, the pick with Enter to finish; conduits created; missing sizes reported as not created (as in pyMEP).
+- [ ] The dialog, the pick with Enter to finish; conduits created.
+- [ ] With "create the MISSING sizes on the type's conduit standard" ticked: the sizes are added to the standard and each conduit takes its pipe's size (pyMEP: every size "could NOT create", conduits snapped to the nearest existing one). Open the conduit sizes in Electrical Settings: a new size's bend radius is scaled from the nearest existing size - say if another rule is wanted.
 
 ## Manhole Plan
 
@@ -244,7 +260,10 @@ what pyMEP does on the same model.
 ## COBie
 
 ### COBie Uniclass
-- [ ] The dialog, parameter binding, values written to instances and types; a UTF-8 Uniclass CSV shows garbled titles (as in pyMEP).
+- [ ] The dialog, parameter binding, values written to instances and types.
+- [ ] A Uniclass CSV saved as "CSV UTF-8" (it starts with a byte-order mark) loads and its accented titles read right (pyMEP: skipped, or garbled); an older CSV in a Windows code page reads as it did.
+- [ ] A parameter named with a letter beyond Latin-1 (a Greek delta, a Polish l with a stroke) gets the same GUID in two projects, each with a fresh `pyMEP_shared_parameters.txt` (pyMEP: a different one every time).
+- [ ] A rule value of 3000000000 for an Integer parameter reports "FAILED: '3000000000' is too large for an Integer parameter" (pyMEP: "FAILED: Set refused").
 
 ### COBie Check
 - [ ] The report.
@@ -264,10 +283,10 @@ what pyMEP does on the same model.
 
 ### Element Coordinates
 - [ ] The table and the clipboard copy.
-- [ ] A picked room is labelled with its category alone, as in pyMEP.
+- [ ] A picked room, space or area is labelled with its category and name, "Rooms - Office 101" (pyMEP: the category alone).
 
 ### Move to Coordinates
-- [ ] Picking and the move.
+- [ ] Picking and the move; rooms, spaces and areas are labelled as in Element Coordinates.
 
 ## Bridges
 
@@ -276,6 +295,7 @@ what pyMEP does on the same model.
 
 ### Build Bridge
 - [ ] Members, end cuts, joins, stiffeners, railings and the deck created; the registry written.
+- [ ] Should the deck fail, its result gives Revit's own reason (pyMEP: "'Document' object has no attribute 'NewSlopedFloor'").
 
 ### Update Bridges
 - [ ] After moving posts or saving a newer design: re-curving, retyping, deck kept / moved / rebuilt, hosted elements, post tops; the "layout updated" status.

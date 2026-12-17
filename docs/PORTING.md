@@ -5,10 +5,11 @@ is **the same tool**: same ribbon button, same dialogs, same prompts in the
 same order, same messages, same transaction names, same numbers, same files
 on disk. Nothing is redesigned, "improved" or simplified on the way. When
 the Python does something odd, the C# does the same odd thing (add a
-comment if it looks like a bug - do not fix it silently).
+comment if it looks like a bug - do not fix it silently; section 13.3
+says what happens to it then).
 
-Where DCForge does differ - on purpose, or because a pyMEP defect is kept
-for the owner to decide - section 13 lists it.
+Where DCForge does differ - on purpose, or because a pyMEP bug is fixed
+here at the owner's word - section 13 lists it.
 
 The Python sources are the specification:
 
@@ -463,9 +464,10 @@ Rules that follow from it:
 - A .NET enum never equals an int in IronPython (`c.Shape == 0` is always
   False; `int(c.Shape) == 0` works), and only the int 0 converts into an
   enum argument (`note.AddLeader(1)` raises `TypeError`). Where the Python
-  compares an enum with a number or passes a number for one, port what
-  IronPython did with it, not what was meant - section 13.3 has the two
-  places.
+  compares an enum with a number or passes a number for one, what
+  IronPython did with it is a pyMEP bug. The two places so far
+  (`get_od`'s round connector, Annotate's leader side) do what was meant
+  and are in section 13.3.
 - `os.path.getmtime` is `PyFile.GetMtime`: an int of whole seconds
   (IronPython's `stat` cuts the file time off). Never read a file time
   with fractions where the Python sorted, compared or stored one.
@@ -473,18 +475,24 @@ Rules that follow from it:
 - Code inside `try: ... except Exception: pass` is where pyMEP fails
   without anybody noticing: a name Revit does not have, an argument
   IronPython will not convert, a format an int refuses. Check what the
-  block really did under IronPython before porting what it was meant to do.
+  block really did under IronPython before porting what it was meant to
+  do; when the two differ it is a pyMEP bug, and section 13.3 says how
+  those are handled.
 - `el.Name` cannot be read under IronPython on an element type, a room,
   space or area, a form, an array or an HVAC zone: those classes declare
   `Name` again with a setter only, so the plain read raises
   `AttributeError` and `getattr(el, "Name", d)` gives `d`. Where the
-  Python reads `.Name` bare on something that can be one of them, port it
-  as `RevitUtil.IpyName(el)`. `Element.Name.GetValue(el)` and
-  `Element.Name.__get__(el)` do read the name and stay `el.Name`.
+  Python reads `.Name` bare on something that can be one of them, pyMEP
+  got the error or the fallback; DCForge reads the name. Section 13.3
+  lists the places and what a real name changed in each - reading it is
+  not always the whole fix (a wall instance's `Name` is its type's name,
+  families share type names). `Element.Name.GetValue(el)` and
+  `Element.Name.__get__(el)` do read the name in pyMEP too.
 - A Python long - a whole number past 32 bits - handed to a .NET method
   with an `int` and a `double` overload goes to the double one:
   `Parameter.Set(int(v))` becomes `Set(double)` there, which Revit refuses
-  on an Integer parameter.
+  on an Integer parameter. DCForge refuses such a number with its reason
+  before the write (section 13.3).
 
 Deliberate differences - the only places DCForge does not follow
 IronPython:
@@ -897,167 +905,276 @@ are the only ones without a C# counterpart.
 * Code that called plain `json.dumps` on non-ASCII text crashed in pyMEP;
   DCForge escapes it (section 7.1).
 
-### 13.3 pyMEP behaviour kept although it looks like a bug
+### 13.3 pyMEP bugs fixed here
 
-Each of these is reproduced on purpose and commented at the place named;
-whether to fix it - in both products - is the owner's decision. Fixing
-one is a change in one place.
+pyMEP has each of these bugs today. DCForge v1.0 reproduced them on
+purpose; v1.1 fixed them at the owner's word, in DCForge only, so here the
+two products differ by design. Each entry says what DCForge does, what
+pyMEP does, and where the code is. Where a fix needed something the Python
+gives no answer for - a rule, a wording - the entry says so: that part is
+DCForge's own and has no script to be compared with.
+
+A bug found in pyMEP later is still not fixed silently. Reproduce it, list
+it at the end of this section under "Kept as pyMEP has it" and leave the
+decision to the owner.
 
 **Civil 3D Conversion**
 
-* Create Pipe Sizes: when the 5-argument `MEPSize` constructor throws, the
-  3-argument fallback can never work (no Revit year has it); the log line
-  reads "FAILED - MEPSize() takes exactly 5 arguments (3 given)".
-  `PipeSizes.MakeMepsize` (`src/DCForge/Lib/PipeSizes.Revit.cs`).
-* Create Pipe Sizes: the log says "All are pre-selected in the picker" but
-  the sizes are offered unticked, as pyRevit showed them.
-  `CreatePipeSizesCommand.Run`.
+* Create Pipe Sizes, Place Pipes: a size Revit refuses is logged with
+  Revit's own reason after "FAILED -". pyMEP caught the failure of the
+  5-argument `MEPSize` constructor and retried with three arguments, a
+  constructor no Revit year has, so the line always read "FAILED -
+  MEPSize() takes exactly 5 arguments (3 given)". `PipeSizes.MakeMepsize`
+  (`src/DCForge/Lib/PipeSizes.Revit.cs`).
+* Create Pipe Sizes: the picker opens with every size ticked, as the log
+  line before it says ("All are pre-selected in the picker"). pyMEP shows
+  them unticked. `CreatePipeSizesCommand.Run`.
 
 **Drainage**
 
-* Gully to MH: gully / manhole detection by name never sees the TYPE name
-  (`FamilySymbol.Name` raised AttributeError under IronPython, swallowed),
-  only the element and family names. `GullyConnect.NameBlob(Element)`.
-* Gully to MH never closes its log, as the script never called
-  `log.close()`. `GullyToManholeCommand.Run`.
+* Gully to MH closes its log when the run ends, and when a prompt or the
+  point pick is cancelled: the log file is released and the output window
+  follows the auto-close and never-show settings like every other tool's.
+  pyMEP's script never calls `log.close()`, so its window always stays
+  open. `GullyToManholeCommand.Run`, `AskNum`.
 
 **Networks**
 
-* Apply Edits: an edits file without a `saved` stamp gets no stamp at
-  all, so it is applied again on every run instead of being recognised by
-  its file time. The fallback `"mtime:{:.0f}".format(os.path.getmtime(path))`
-  raised inside its `try`: IronPython's file time is an int and `{:.0f}`
-  refuses an int ("Precision not allowed in integer format specifier").
-  The dashboard writes `saved` on every save, so only a hand-made file
-  gets here. `DrainageNetworks.EditsStamp`.
+* Apply Edits: an edits file without a `saved` stamp is known by its file
+  time in whole seconds ("mtime:1785319200"), so it is applied once and
+  reported as already applied until the file changes. pyMEP's fallback
+  `"mtime:{:.0f}".format(os.path.getmtime(path))` raises inside its `try`
+  (IronPython's file time is an int and `{:.0f}` refuses an int), the file
+  gets no stamp and is applied again on every run. The dashboard writes
+  `saved` on every save, so only a hand-made file gets here.
+  `DrainageNetworks.EditsStamp`.
 
 **Topography**
 
-* Cut Toposolid on Revit 2022: `BuiltInCategory.OST_Toposolid` does not
-  exist, so the run stops with the traceback "'type' object has no
-  attribute 'OST_Toposolid'" instead of a message.
-  `CutToposolidCommand` (the toposolid collector).
-* Cut Toposolid loads the void family and activates its symbol with no
-  transaction open in the model, as the Python did. If Revit refuses that,
-  every element ends in "failed during void-family creation".
-  `TopoCut.CutToposolidFromElements`.
+* Cut Toposolid on Revit 2022 and 2023 stops, once the selection has
+  passed its checks, with the alert "This version of Revit has no
+  Toposolids. / Cut Toposolid works in Revit 2024 and later." - DCForge's
+  wording. pyMEP on 2022 stops with the traceback "'type' object has no
+  attribute 'OST_Toposolid'"; on 2023, where the category exists and the
+  element does not, it asks for a Toposolid to be picked and refuses
+  whatever is picked. `CutToposolidCommand.AllToposolids` (null below
+  2024).
+* Cut Toposolid loads each void family, activates its type, places the
+  cutter and cuts inside the one transaction named after the element; the
+  family document is built, saved and closed before it, with nothing open
+  in the model. A failure while loading or activating rolls the element
+  back and counts as "family build failed", one while placing or cutting
+  as "cut failed", and the undo list keeps one entry per element. pyMEP
+  loads the family and activates its type with no transaction open in the
+  model. Revit takes changes to a model only inside a transaction, so
+  there every element is expected to end in "family build failed (...)";
+  nobody has run either product's tool in Revit yet (the checklist asks).
+  `TopoCut.CutToposolidFromElements`, `SaveFamilyDoc`, `LoadSavedFamily`.
 
 **Fencing**
 
-* Fence Network never records a network modelled on LINKED terrain: the
-  record uses `terrains[0].UniqueId`, which a (link, element) pair does
-  not have, so the log reads "! could not record the network for updates:
-  'tuple' object has no attribute 'UniqueId'" and Update Fence cannot find
-  that network later. `FenceNetworkCommand.Run` (the `IsLinked` check
-  before `FenceNetworkLogic.Record`); `FenceRevit.TerrainUid` would give
-  the right id.
-* Update Fence deletes a fence's surviving instances before it resolves
-  the fence's families. A family that is no longer in the model then
-  reports "failed" and leaves the record pointing at deleted instances;
-  the same happens to a network whose rebuild raises ValueError.
-  `UpdateFenceCommand.Run` (`DeleteSurvivors` before `SymbolByLabel` /
-  `FenceRevit.ModelNetwork`).
-* Update Fence: a superseded network row whose keeper's id is 0 or
-  missing shows the "superseded" plan text but is processed as a normal
-  network, because the test is `row.get("superseded_by")` for truth.
-  `UpdateFenceCommand.Run` (`Py.Truthy(row.SupersededBy)`).
+* Fence Network records a network modelled on LINKED terrain: the record's
+  `terrain_uid` is `FenceRevit.TerrainUid(terrains[0])`, "linkUid::
+  elementUid" as Place New Fence stores it, and Update Fence finds the
+  terrain again through the link. pyMEP reads `terrains[0].UniqueId`,
+  which a (link, element) pair does not have: the log says "! could not
+  record the network for updates: 'tuple' object has no attribute
+  'UniqueId'" and Update Fence never sees that network.
+  `FenceNetworkCommand.Run`.
+* Update Fence keeps a fence's posts when it cannot rebuild it. A single
+  fence has its post, foundation and end families resolved, and the
+  "places nothing" check made, before the old posts are deleted. A network
+  has its posts deleted and is re-modelled inside one sub-transaction,
+  rolled back when the rebuild stops with a ValueError (the sanity cap, no
+  line mapped to a configuration). The row reads "failed" with the same
+  reason as before; posts and record stay as they were. pyMEP deletes
+  first, so "failed" leaves the record pointing at posts that are gone.
+  `UpdateFenceCommand.Run`.
+* Update Fence: a network row planned as "SUPERSEDED" is processed as
+  superseded (`Row.Superseded`). pyMEP tests `row.get("superseded_by")` for
+  truth, so when the record kept has id 0 or none the stacked network is
+  rebuilt a second time. DCForge's own addition, for registries only a
+  hand edit can produce: a superseded record that shares its id with the
+  record kept is not dropped by that id, which would take the kept record
+  with it (`UpdateFenceLogic.DropSuperseded`).
 
 **Chamber Drawing Setup**
 
-* Sheets Full Pipeline: the chamber list stays empty until a type is
-  ticked or the Mark search is typed in. `SheetsPipelineWindow`
-  constructor (`FillChambers` not called).
-* Dimension Section: `_ref_positions` passes 3-tuples to functions that
-  read `pt.X`, so it always returns `[]`. The rule option "only planes
-  within the chamber's visible outline" never drops a plane, and the
-  probe dimension in `_plane_extent` never succeeds (each is made and
-  deleted; the extent note never says "probe").
-  `DimensionSectionCommand.RefPositions`.
+* Sheets Full Pipeline: the chamber list shows every chamber when the
+  dialog opens. pyMEP leaves it empty until a type is ticked or the Mark
+  search is typed in. `SheetsPipelineWindow` constructor (`FillChambers`).
+* Dimension Section reads where a string's references sit back off the
+  string (`DimensionSectionCommand.RefPositions`). pyMEP's `_ref_positions`
+  hands 3-tuples to functions that read `pt.X` and always returns `[]`, so
+  there the two things built on it never act. Here they do:
+  * the rule option "only planes within the chamber's visible outline"
+    drops the planes more than 100 mm beyond the chamber's visible box and
+    remakes the string without them; the row ends ", outside the outline:
+    z5";
+  * when a chamber's planes have no readable geometry, the throwaway
+    dimension through them gives the extent, and the report note says
+    "probe".
+
+  None of this code had ever run, and three things in it are DCForge's
+  own, because the Python as written would have given wrong strings:
+  * segments are put in order along the dimension line before they are
+    chained (`ChamberSections.PositionsFromSegments`); the Python takes
+    them as Revit lists them, which need not be along the line;
+  * positions are matched to planes by rank, numbers rising with position
+    as the Python assumes (z1 lowest, x1 leftmost) - unless the first and
+    last plane's own geometry shows the numbers falling across this view,
+    a section looking the other way; then the rank is counted from the
+    other end (`DimensionSectionLogic.OutsidePlanes`);
+  * when fewer than two planes are left inside the outline the row says
+    so at once ("NOT created - fewer than two planes left inside the
+    outline"). The Python goes on to try the string the other way up - a
+    vertical one for x and y planes, a horizontal one for z planes - with
+    every plane again, and reports whatever Revit says to that.
 
 **Parameters**
 
-* CSV to Parameter labels rooms, spaces, areas and HVAC zones "element"
-  in the preview: `element_label` read `el.Name`, which IronPython cannot
-  read on them (section 7.1). `CsvToParameterCommand.ElementLabel`.
-* Bulk Change and CSV to Parameter name a type from its
-  `SYMBOL_NAME_PARAM` / `ALL_MODEL_TYPE_NAME` parameter, and a room, space
-  or area (as the value of an element-id parameter) as "": `element_name`
-  tried `el.Name` first, which raised on them. `ParamRw.ElementName`.
-* Bulk Change and CSV to Parameter: a whole number past 32 bits for an
-  Integer parameter is reported "Set refused". `int(v)` is a long there,
+* CSV to Parameter labels a room, space, area or HVAC zone with its name
+  in the preview. pyMEP's `element_label` reads `el.Name`, which
+  IronPython cannot read on them (section 7.1), and shows "element".
+  `CsvToParameterCommand.ElementLabel`.
+* Bulk Change and CSV to Parameter show the name of a room, space or area
+  held in an element-id parameter; pyMEP shows "". Types are named by
+  their own name as well, the same text their type-name parameter gave.
+  `ParamRw.ElementName`.
+* Bulk Change and CSV to Parameter: a whole number outside 32 bits for an
+  Integer parameter is refused before anything is written, with "too
+  large for an Integer parameter" or "too small for an Integer parameter"
+  (DCForge's wording) in the CSV preview and the cell check. pyMEP
+  attempts the write and reports "Set refused": `int(v)` is a long there,
   IronPython hands a long to `Parameter.Set(double)`, and Revit refuses a
-  double on an Integer parameter. `ParamRw.WriteParam`.
+  double on an Integer parameter. `CsvParams.ToInteger`.
 
 **Project Data Transfer**
 
-* Export Project Data on Revit 2024+: every filter with a rule on a
-  built-in parameter is skipped ("'Int64' object has no attribute
-  'IntegerValue'"), because `id_value` returns an `Int64` there. Revit
-  2022 / 2023 export them. `VtSerialize.ParamIdentity`, switch
-  `KEEP_INT64_BUG` (`src/DCForge/Lib/VtSerialize.Revit.cs`).
-* Export Project Data skips a filter whose rule value is a type, room,
-  space or area ("id rule target N has no name"), and Import Project
-  Data never resolves a reference to a type: both read `el.Name`, which
-  IronPython cannot read on those elements (section 7.1).
-  `VtSerialize.ElementRef`, `VtDeserialize.ResolveElementRef`.
-* Import Project Data: the mapping window's "n of m redirected" count is
-  computed when the window opens and does not follow the combos.
-  `MapListWindow` constructor.
+* Export Project Data on Revit 2024 and later writes filters with a rule
+  on a built-in parameter, exactly as 2022 and 2023 write them (the
+  parameter's enum name). pyMEP skips each such filter there with "'Int64'
+  object has no attribute 'IntegerValue'". `VtSerialize.ParamIdentity`.
+* Filter rules that point at a type, room, space or area are exported and
+  resolved; pyMEP skips the filter on export ("id rule target N has no
+  name") and never resolves a reference to a type, because both read
+  `el.Name` (section 7.1). `VtSerialize.ElementRef`,
+  `VtDeserialize.ResolveElementRef`. With real names the Python's lookup
+  as written would pick wrong elements - a wall carries its type's name,
+  families share type names - so the rest is DCForge's own:
+  * a reference to a type also carries `"family"`, the type's family name
+    (`VtSerialize.ElementRefOf`). The key is new; references to anything
+    else are written as before, and pyMEP ignores a key it does not know;
+  * a reference with `family` is looked up among the types only; one
+    without, among the instances and then, when it names a category,
+    among that category's types by name;
+  * an element matches only when it would itself be written as that
+    reference (`VtDeserialize.ElementRefMatches`): a reference without a
+    category matches only elements without a built-in category, and one
+    whose category this Revit does not know matches nothing. pyMEP scans
+    every element by name in both cases;
+  * only a single match resolves. None, or two of one name, leaves the
+    rule target unresolved ("no element named '...' in category ...") as
+    a missing one is. pyMEP takes the first it meets.
+
+  For what pyMEP could export - levels, phases, materials and the like,
+  whose names are unique in their category - the result is the same as
+  pyMEP's.
+* Import Project Data: the mapping window's "n of m redirected" count
+  follows the combos. pyMEP counts once, when the window opens.
+  `MapListWindow.RefreshCount`.
 
 **Annotate**
 
-* Annotate: the leader attachment block (`LeaderAtachement.Midline` on
-  `LeftAttachment` / `RightAttachment`) always failed and did nothing; the
-  port sets nothing. `AnnotateCommand.Run` (comment at the leader).
-* Annotate: a label placed to the RIGHT of its bank gets no leader. The
-  script imports `TextNoteLeaderType`, a name Revit does not have, and
-  falls back to the ints 0 and 1 for the two sides; IronPython turns only
-  the int 0 into an enum argument, so `AddLeader(1)` raised `TypeError`
-  and the `except` around it left the label bare.
-  `AnnotateLogic.LeaderAccepted`.
-* Annotate, Pipe End Elev and the two exports that ask `get_od`: an
-  element without an outside-diameter parameter has no diameter. The last
-  resort, a round connector's own diameter, compares `Connector.Shape`
-  with the int 0, which IronPython never finds equal. `RevitUtil.GetOd`.
+* Annotate gives every label its leader. pyMEP leaves a label bare when
+  its leader should leave the right-hand side of the text - a label
+  placed to the left of its bank, and every label on an exactly
+  horizontal run: the script imports `TextNoteLeaderType`, a name Revit
+  does not have, falls back to the ints 0 and 1 for the two sides, and
+  IronPython turns only the int 0 into an enum argument, so `AddLeader(1)`
+  raises `TypeError` into the `except` around it. Here both sides add a
+  straight leader ending at the bank; the label is placed where pyMEP
+  places it. `AnnotateCommand.Run`.
+* Annotate attaches leaders at the middle of the label's text
+  (`LeaderLeftAttachment` / `LeaderRightAttachment` =
+  `LeaderAtachement.Midpoint`). pyMEP's block for it names
+  `LeftAttachment` / `RightAttachment` and `Midline`, which Revit does not
+  have; it fails inside its `try` and the leader leaves the text where
+  the text type puts it. `AnnotateCommand.Run`.
+* Annotate, Pipe End Elev and the pipework export behind Encasement: an
+  element without an outside-diameter value takes the diameter of its
+  first round connector, as `get_od` means to. pyMEP compares
+  `Connector.Shape` with the int 0, which IronPython never finds equal
+  (section 7.1), and has no diameter for it. Most visible in the fittings
+  CSV, whose `OD_mm` is now filled for fittings without an "Outside
+  Diameter" parameter. `RevitUtil.GetOd`.
 
 **Conduits**
 
-* Pipes to Conduits never creates a conduit size: the Python called
-  `ConduitSize` with five arguments, Revit's constructor takes six, so
-  every missing size is logged "could NOT create X mm: ConduitSize() takes
-  exactly 6 arguments (5 given)", the alert counts them as refused and the
-  conduits snap to the nearest existing size. Behind it, `AddSize` returns
-  nothing, so even a working constructor would report "refused (AddSize
-  returned False)". `PipesToConduitsCommand.NewConduitSizeAsPython` and the
-  `bool ok = false` after `css.AddSize`.
+* Pipes to Conduits creates the missing conduit sizes, so each conduit
+  takes its pipe's own size. pyMEP calls `ConduitSize` with five arguments
+  where Revit's constructor takes six, logs "could NOT create X mm:
+  ConduitSize() takes exactly 6 arguments (5 given)" for every size and
+  snaps the conduits to the nearest existing one; behind that, `AddSize`
+  returns nothing, so even a working constructor would be reported
+  "refused (AddSize returned False)". The sixth argument is the bend
+  radius, which the script never names, so the rule for it is DCForge's
+  own: the bend radius of the standard's size with the nearest outer
+  diameter (the smaller on a tie), scaled by the ratio of the outer
+  diameters; six times the outer diameter when the standard has no size
+  to scale from (`ConduitLib.BendRadiusFor`, `BEND_RADIUS_FACTOR`). A size
+  Revit refuses is still listed under "Sizes refused" with Revit's
+  reason. `PipesToConduitsCommand.Run`.
 
 **COBie**
 
-* COBie Uniclass: the Uniclass CSV tables are read one character per byte
-  (`CobieRevit.LoadTables`), as IronPython handed the bytes over. UTF-8
-  titles come out garbled and a file that starts with a byte-order mark is
-  skipped ("no Code / Title columns"). `Cobie.ParseTableCsv(byte[])`
-  decodes properly and is unused.
-* COBie Uniclass: a parameter name with a character above U+00FF is
-  refused (`Cobie.ParamGuid`), because the GUIDs in existing projects were
-  made from one byte per character.
-* A whole number past 32 bits for an Integer parameter fails with no
-  detail: IronPython passed the long to `Set(double)`, which Revit refuses
-  on an Integer parameter. `CobieRevit.WriteText`.
+* COBie Uniclass decodes the Uniclass CSV tables as UTF-8 and drops a
+  leading byte-order mark; a file that is not valid UTF-8 is read one
+  character per byte, which is what pyMEP does to every file. In pyMEP
+  UTF-8 titles come out garbled and a file starting with a byte-order mark
+  is skipped ("no Code / Title columns"). `Cobie.ParseTableCsv(byte[])`,
+  `CobieRevit.LoadTables`.
+* COBie Uniclass: a parameter name with a character above U+00FF gets a
+  stable GUID too. pyMEP hashes a name one byte per character and cannot
+  hash such a name; the error is swallowed and Revit picks a GUID that
+  differs from project to project. The derivation is DCForge's own: the
+  lower-cased name as UTF-8, hashed in a second namespace,
+  `uuid5(namespace, "utf-8")`, which cannot repeat a GUID of the first.
+  Every other name keeps exactly the GUID pyMEP gives it. A shared
+  parameter file that already defines such a name keeps the GUID it has.
+  `Cobie.ParamGuid`.
+* COBie: a whole number outside 32 bits for an Integer parameter fails
+  with "'<value>' is too large for an Integer parameter" (or "too
+  small"; DCForge's wording). pyMEP reports a bare "Set refused", for the
+  reason given under Parameters. `CobieRevit.WriteText`.
 
 **Site**
 
-* Element Coordinates and Move to Coordinates: a room, space or area is
-  labelled with its category alone. `_label` read `el.Name`, which
-  IronPython cannot read on them; the `AttributeError` was swallowed.
-  `ElementCoordinatesCommand.Label`, `MoveToCoordinatesCommand.Label`.
+* Element Coordinates and Move to Coordinates label a room, space or area
+  with its category and name ("Rooms - Office 101"). pyMEP shows the
+  category alone: `_label` reads `el.Name`, which IronPython cannot read
+  on them. `ElementCoordinatesCommand.Label`,
+  `MoveToCoordinatesCommand.Label`.
 
 **Bridges**
 
 * Build / Update Bridges: when `Floor.Create` fails for the deck, the
-  fallback `doc.Create.NewSlopedFloor` does not exist in any built year;
-  the error reads "'Document' object has no attribute 'NewSlopedFloor'"
-  instead of Floor.Create's own message. `BridgeRevit.CreateDeck`.
+  deck result carries Revit's own message. pyMEP falls back to
+  `doc.Create.NewSlopedFloor`, which no built year has, and reports
+  "'Document' object has no attribute 'NewSlopedFloor'". Should
+  `Floor.Create` return nothing without failing, the message is "Revit
+  made no deck floor" (DCForge's wording). `BridgeRevit.CreateDeck`.
+
+**Kept as pyMEP has it**
+
+* Gully to MH: the script's name test reads the element's name, its
+  family's name and - which fails under IronPython and is swallowed - its
+  type's name. v1.0 listed that as a bug ("never sees the type name"). It
+  is not one: a placed family's own name is its type's name, so the type
+  name is the first part of the text in both products. Reading it a
+  second time would only add matches across the joins (a type starting
+  "FG..." after the family name would read as " fg", a gully). Left as it
+  is. `GullyConnect.NameBlob(Element)`.
 
 ### 13.4 Not reproduced exactly
 

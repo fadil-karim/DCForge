@@ -44,6 +44,11 @@ Nothing to migrate. DCForge keeps its settings in
 names it writes into a model (shared parameters, schemas, family and type
 names) are pyMEP's. Both can be installed at the same time.
 
+The tools behave as pyMEP's do, with one kind of exception: a bug found in
+pyMEP is fixed here once the owner says so. Section 13.3 of
+[`docs/PORTING.md`](docs/PORTING.md) lists every one of them; there pyMEP
+still does the old thing.
+
 ## Building from source
 
 Needs the .NET SDK (8 and 10). The Revit API comes from NuGet reference
