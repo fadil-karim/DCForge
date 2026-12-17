@@ -292,24 +292,27 @@ namespace DCForge.Tests
                 string p = Touch("pymep_network_edits.json");
                 Assert.Equal("2026-07-29T10:00:00Z",
                              DrainageNetworks.EditsStamp(Obj(("saved", "2026-07-29T10:00:00Z")), p));
-                // no saved key: pyMEP's own test expects "mtime:..." here and gets it under
-                // CPython. Inside Revit the fallback raised ("{:.0f}" of IronPython's int
-                // getmtime) and the function returned "" - which is what DCForge keeps.
+                // no saved key -> the file's mtime identifies the save
                 string s = DrainageNetworks.EditsStamp(new JObj(), p);
-                Assert.Equal("", s);
+                Assert.StartsWith("mtime:", s);
                 Assert.Equal(s, DrainageNetworks.EditsStamp(Obj(("saved", "")), p));
                 // missing file AND no stamp -> empty (never blocks the apply)
                 Assert.Equal("", DrainageNetworks.EditsStamp(new JObj(), Path.Combine(_base, "gone.json")));
             }
 
             [Fact]
-            public void edits_stamp_without_saved_is_empty_as_in_revit()
+            public void edits_stamp_without_saved_is_the_file_time_in_whole_seconds()
             {
                 string p = Touch("pymep_network_edits.json");
-                var when = new DateTime(2026, 7, 29, 10, 0, 0, DateTimeKind.Utc);
+                var when = new DateTime(2026, 7, 29, 10, 0, 0, DateTimeKind.Utc).AddMilliseconds(900);
                 File.SetLastWriteTimeUtc(p, when);
-                Assert.Equal("", DrainageNetworks.EditsStamp(null, p));
+                // whole seconds, the fraction cut off (not rounded)
+                Assert.Equal("mtime:1785319200", DrainageNetworks.EditsStamp(null, p));
+                Assert.Equal("mtime:1785319200", DrainageNetworks.EditsStamp(Obj(("saved", "  ")), p));
                 Assert.Equal("  x ".Trim(), DrainageNetworks.EditsStamp(Obj(("saved", "  x ")), p));
+                // the same file saved again later is a new save
+                File.SetLastWriteTimeUtc(p, when.AddSeconds(5));
+                Assert.Equal("mtime:1785319205", DrainageNetworks.EditsStamp(null, p));
             }
 
             [Fact]
