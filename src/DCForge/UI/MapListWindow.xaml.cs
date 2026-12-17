@@ -75,6 +75,7 @@ namespace DCForge.UI
                 foreach (string cand in candidates ?? new List<string>())
                     cmb.Items.Add(cand);
                 cmb.SelectedIndex = 0;
+                cmb.SelectionChanged += (s, e) => RefreshCount();
                 Grid.SetColumn(cmb, 1);
                 grid.Children.Add(lbl);
                 grid.Children.Add(cmb);
@@ -83,8 +84,7 @@ namespace DCForge.UI
             }
         }
 
-        // The Python counts once, when the window opens - picking a model
-        // name does not update it. Kept that way.
+        /// <summary>"n of m redirected" in the footer: on opening and whenever a combo changes.</summary>
         private void RefreshCount()
         {
             try
