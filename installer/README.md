@@ -7,17 +7,17 @@ Revit and DCAutomate is there as its own ribbon tab.
 
 ## Getting one
 
-Every GitHub release carries three files (Releases page > the version > Assets):
+Every GitHub release carries four files (Releases page > the version > Assets):
 
 | File | What it is for |
 | --- | --- |
 | `DCAutomate-Setup.exe` | The installer. Send colleagues this file. |
 | `DCAutomate.zip` | The same build as a package. **DCAutomate > Install Update** downloads it; nobody needs to open it by hand. |
-| `DCForge.zip` | The same package once more, byte for byte, under the name a copy installed as DCForge looks for (see [Coming from DCForge](#coming-from-dcforge)). Nobody needs to download it by hand either. |
+| `DCAccelerate.zip`, `DCForge.zip` | The same package twice more, byte for byte, under the names a copy installed as DCAccelerate or as DCForge looks for (see [Coming from an earlier name](#coming-from-an-earlier-name)). Nobody needs to download them by hand either. |
 
 The `build` workflow builds them on a Windows runner for every push and
 tries the installer out; for a push to `main` it then publishes the release
-with the three files on it. A release somebody makes by hand on the Releases
+with the four files on it. A release somebody makes by hand on the Releases
 page gets its files from the `release` workflow a few minutes later; until
 they are there **Install Update** does not offer it.
 
@@ -37,8 +37,8 @@ before it is released.
    small loader it names go to
    `%APPDATA%\Autodesk\Revit\Addins\<year>\` (the loader in a `DCAutomate`
    subfolder).
-4. Takes out a copy installed under the former name, DCForge, if there is
-   one (see [Coming from DCForge](#coming-from-dcforge)).
+4. Takes out a copy installed under an earlier name (DCForge, DCAccelerate)
+   if there is one (see [Coming from an earlier name](#coming-from-an-earlier-name)).
 5. Says so. After a Revit restart DCAutomate appears as its own tab. Revit asks
    once per Revit version whether to load the add-in - choose **Always Load**.
 
@@ -69,6 +69,7 @@ That makes an update one new folder and one changed line:
 %APPDATA%\DCAutomate\versions\v1.7\                                       version.txt, LICENSE.txt,
                                                                           THIRD-PARTY-NOTICES.txt, content\,
                                                                           bin\R<year>\DCAutomate.1.7.dll
+                                                                          bin\R<year>\DCAccelerate.1.7.dll and
                                                                           bin\R<year>\DCForge.1.7.dll (below)
 ```
 
@@ -85,10 +86,11 @@ version being raised. Change it only when there is no other way: every user
 gets Revit's question once more, and only a new setup can deliver it -
 **Install Update** never touches Revit's Addins folder.
 
-## Coming from DCForge
+## Coming from an earlier name
 
-Up to v1.2 the product was called DCForge, and a copy installed under that
-name has DCForge's manifest, loader and folder:
+The product was called DCForge up to v1.2 and DCAccelerate in v1.3. A copy
+installed under one of those names has that name's manifest, loader and
+folder - for DCForge:
 
 ```
 %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge.addin
@@ -97,42 +99,52 @@ name has DCForge's manifest, loader and folder:
 %APPDATA%\DCForge\versions\v1.2\bin\R<year>\DCForge.1.2.dll
 ```
 
-Its **Install Update** only offers a release that carries `DCForge.zip`, and
-its loader only starts `bin\R<year>\DCForge.<version>.dll` with the class
-`DCForge.Framework.App`. Both are still there for it:
+and the same with `DCAccelerate` in every place for a copy installed by the
+v1.3 setup. Its **Install Update** only offers a release that carries the
+package under its own name (`DCForge.zip`, `DCAccelerate.zip`), and its
+loader only starts `bin\R<year>\<name>.<version>.dll` with the class
+`<name>.Framework.App`. Both are still there for each of them:
 
-- Every release carries the package a second time as `DCForge.zip`.
-- Every package holds, beside the add-in, a small assembly of that name and
-  with that class (`src\DCAutomate.Handover`, a few lines). It starts the
-  DCAutomate build next to it and does nothing else.
+- Every release carries the package again as `DCAccelerate.zip` and as
+  `DCForge.zip`.
+- Every package holds, beside the add-in, one small assembly per earlier
+  name, with that name and that class (`src\DCAutomate.Handover`, a few
+  lines). It starts the DCAutomate build next to it and does nothing else.
 
-So **DCForge > Install Update** installs DCAutomate like any other update. The
-running Revit keeps its DCForge tab - a tab cannot change its name while
-Revit runs, and the update says so - and the next Revit start shows DCAutomate.
-A copy that came across this way stays in `%APPDATA%\DCForge`, started by
-DCForge's loader, and keeps updating itself there: DCAutomate notices where it
-runs from and installs later versions into the same folder. Windows' list of
-apps goes on calling it DCForge.
+So **Install Update** in the old tab installs DCAutomate like any other
+update. The running Revit keeps its old tab - a tab cannot change its name
+while Revit runs, and the update says so - and the next Revit start shows
+DCAutomate. A copy that came across this way stays in the folder it was
+installed in (`%APPDATA%\DCForge` or `%APPDATA%\DCAccelerate`), started by
+that name's loader, and keeps updating itself there: DCAutomate notices where
+it runs from and installs later versions into the same folder. Windows' list
+of apps goes on calling it by the earlier name.
 
-Running `DCAutomate-Setup.exe` once ends that. Both setups share one
+A copy that was installed as DCForge and took v1.3 with its own Install
+Update never left `%APPDATA%\DCForge`: it is DCForge's loader that starts
+it, and it is v1.3's Install Update that installs the next version - which
+is why a package needs both small assemblies even there.
+
+Running `DCAutomate-Setup.exe` once ends that. All the setups share one
 application id, so the new one takes the old one's place in Windows' list of
-apps, installs to `%APPDATA%\DCAutomate` and then removes what DCForge left:
-its manifest and loader from every Revit year and the whole
-`%APPDATA%\DCForge` folder. Close Revit first - the setup asks - because a
-running Revit keeps its files open; what could not be removed then goes
-with the next run of a setup or with the uninstall. Revit asks once more per
-Revit version whether to load the add-in, because `DCAutomate.Loader.dll` is a
-file it has not seen.
+apps, installs to `%APPDATA%\DCAutomate` and then removes what the earlier
+names left: their manifests and loaders from every Revit year and the whole
+`%APPDATA%\DCForge` and `%APPDATA%\DCAccelerate` folders. Close Revit
+first - the setup asks - because a running Revit keeps its files open; what
+could not be removed then goes with the next run of a setup or with the
+uninstall. Revit asks once more per Revit version whether to load the
+add-in, because `DCAutomate.Loader.dll` is a file it has not seen.
 
 Settings and project data are never touched: they were never kept under the
 product's name.
 
-Dropping this again is a decision for the owner: a release without
-`DCForge.zip` is invisible to a copy still installed as DCForge, and a
-package without the small assembly cannot be started by DCForge's loader.
-A copy living in `%APPDATA%\DCForge` refuses to install such a package and
-says to run the setup instead, so nothing breaks - it just stops updating
-itself until the setup has been run.
+Dropping one of the names again is a decision for the owner: a release
+without `DCForge.zip` is invisible to a copy still installed as DCForge, and
+a package without that name's small assembly cannot be started by DCForge's
+loader - and the same for DCAccelerate. A copy living in one of those
+folders refuses to install such a package and says to run the setup
+instead, so nothing breaks - it just stops updating itself until the setup
+has been run.
 
 ## Building locally
 
@@ -143,10 +155,11 @@ Windows and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 or newer.
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-The script builds the add-in, the loader and the small assembly for copies
-installed as DCForge for every Revit year, stages them under
+The script builds the add-in, the loader and the small assemblies for copies
+installed under an earlier name for every Revit year, stages them under
 `installer\stage\`, zips the package to `dist\DCAutomate.zip`, copies that to
-`dist\DCForge.zip` and compiles `DCAutomate.iss` into `dist\DCAutomate-Setup.exe`.
+`dist\DCAccelerate.zip` and `dist\DCForge.zip` and compiles `DCAutomate.iss`
+into `dist\DCAutomate-Setup.exe`.
 
 | Switch | Effect |
 | --- | --- |
@@ -156,12 +169,15 @@ installed as DCForge for every Revit year, stages them under
 
 `installer\trial.ps1` tries the finished setup out for real - install,
 reinstall beside a loaded version, plain reinstall, uninstall - and checks
-the result on disk each time. Given the last setup that was called DCForge
-(`-FormerSetup`), it first installs that one, lets DCForge's own updater and
+the result on disk each time. Given the last setup of an earlier name
+(`-FormerSetup`: `DCForge-Setup.exe` from v1.2 or `DCAccelerate-Setup.exe`
+from v1.3), it first installs that one, lets that copy's own updater and
 loader take the new package, and then runs the DCAutomate setup over it - once
-with Revit holding DCForge's files open, once without. The build server runs
-all of it on every push. It uninstalls DCAutomate (and DCForge) at the end, so
-it refuses to run anywhere else without `-Force`.
+with Revit holding the old files open, once without. With `-Via` and the
+v1.3 package as well, the DCForge copy takes v1.3 first and v1.3's updater
+takes the new package. The build server runs all three ways on every push.
+The trial uninstalls DCAutomate (and the earlier names) at the end, so it
+refuses to run anywhere else without `-Force`.
 
 ## Trying a build without the installer
 

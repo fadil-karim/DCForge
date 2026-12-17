@@ -1,25 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    What a copy installed as DCForge finds when it updates to DCAutomate.
+    What a copy installed under a former name finds when it updates to
+    DCAutomate.
 
-    Up to v1.2 the product was called DCForge. A copy installed under that
-    name is started by DCForge's loader, which was built to stay the same
-    for good and looks for exactly one thing in a version folder:
+    The product was called DCForge up to v1.2 and DCAccelerate in v1.3. A
+    copy installed under one of those names is started by that name's
+    loader, which was built to stay the same for good and looks for exactly
+    one thing in a version folder - for DCForge:
 
         bin\R<year>\DCForge.<version>.dll  with the class  DCForge.Framework.App
 
-    This project builds that file. Its App starts the DCAutomate build that
-    lies beside it (DCAutomate.<version>.dll) and passes Revit's calls on -
-    nothing else (App.cs).
+    This project builds that file, once per former name: FormerName says
+    which, and the folder of that name holds its App class. The App starts
+    the DCAutomate build that lies beside it (DCAutomate.<version>.dll) and
+    passes Revit's calls on - nothing else (Relay.cs).
 
-    It goes into every package next to the add-in (installer\build.ps1). In
-    an install made by the DCAutomate setup nothing ever loads it: that loader
-    looks for DCAutomate.<version>.dll. It can go once no copy installed as
-    DCForge is to be carried along any more - CLAUDE.md, "The name before
-    this one", says what goes with it.
+    The files go into every package next to the add-in (installer\build.ps1).
+    In an install made by the DCAutomate setup nothing ever loads them: that
+    loader looks for DCAutomate.<version>.dll. One can go once no copy
+    installed under its name is to be carried along any more - CLAUDE.md,
+    "The names before this one", says what goes with it.
 
-    Built once per Revit year like the add-in:
-        dotnet build src/DCAutomate.Handover -c Release -p:RevitYear=2022 ... 2027
+    Built once per former name and Revit year:
+        dotnet build src/DCAutomate.Handover -c Release -p:FormerName=DCForge -p:RevitYear=2022 ... 2027
+    (Directory.Build.props gives each combination its own obj and bin, and
+    names the former name taken when none is given.)
   -->
   <PropertyGroup>
     <TargetFramework Condition="$(RevitYear) &lt; 2025">net48</TargetFramework>
@@ -28,21 +33,33 @@
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <PlatformTarget>x64</PlatformTarget>
-    <!-- DCForge's names, on purpose: they are what its loader asks for -->
-    <RootNamespace>DCForge.Framework</RootNamespace>
-    <AssemblyName>DCForge.$(DcaVersion)</AssemblyName>
-    <Description>Starts DCAutomate for a copy that was installed as DCForge</Description>
+    <!-- the former name's own names, on purpose: they are what its loader asks for -->
+    <RootNamespace>$(FormerName).Framework</RootNamespace>
+    <AssemblyName>$(FormerName).$(DcaVersion)</AssemblyName>
+    <Description>Starts DCAutomate for a copy that was installed as $(FormerName)</Description>
 
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <OutputPath>bin/R$(RevitYear)/$(Configuration)/</OutputPath>
+    <OutputPath>bin/$(FormerName)/R$(RevitYear)/$(Configuration)/</OutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+    <!-- the shared files, and the App of the one former name being built -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="$(FormerName)/*.cs" />
+  </ItemGroup>
+
+  <Target Name="CheckFormerName" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/$(FormerName)/App.cs')"
+           Text="There is no hand-over for '$(FormerName)': -p:FormerName= takes the name of a folder of this project (DCForge, DCAccelerate)." />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitYear).*" ExcludeAssets="runtime" />

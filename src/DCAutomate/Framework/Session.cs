@@ -127,8 +127,8 @@ namespace DCAutomate.Framework
 
                 Config.ExtRoot = InstallRoot;
                 Config.SetLocalVersion(VersionTag);
-                // a copy installed under the product's former name keeps
-                // updating itself where that install's loader looks
+                // a copy installed under one of the product's former names
+                // keeps updating itself where that install's loader looks
                 Lib.Updater.RunningFrom(InstallRoot);
                 Config.KnownDownloadsFolder = KnownFolders.Downloads;
 

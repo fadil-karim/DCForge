@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build the add-in, its loader and the hand-over for copies installed as
-# DCForge for every supported Revit year, build the export checker, run the
-# unit tests, and check that the release text is for this version.
+# Build the add-in, its loader and the hand-overs for copies installed under
+# a former name (DCAccelerate, DCForge) for every supported Revit year, build
+# the export checker, run the unit tests, and check that the release text is
+# for this version.
 #
 #   tools/check.sh                 all years (2022-2027) + tests
 #   tools/check.sh 2024 2026       just these years + tests
@@ -21,15 +22,19 @@ for y in "${years[@]}"; do
   ok=1
   warn=0
   # the add-in, the small loader Revit's manifest points at, and what the
-  # loader of a copy installed under the former name starts instead
-  for project in src/DCAutomate src/DCAutomate.Loader src/DCAutomate.Handover; do
-    out=$(dotnet build "$project" -c "$config" -p:RevitYear="$y" -v q -nologo 2>&1)
+  # loader of a copy installed under a former name starts instead - the one
+  # hand-over project, once for each of those names
+  for build in src/DCAutomate src/DCAutomate.Loader src/DCAutomate.Handover:DCAccelerate src/DCAutomate.Handover:DCForge; do
+    project=${build%%:*}
+    former=
+    [ "$project" != "$build" ] && former=${build#*:}
+    out=$(dotnet build "$project" -c "$config" -p:RevitYear="$y" ${former:+-p:FormerName="$former"} -v q -nologo 2>&1)
     if echo "$out" | grep -q "Build succeeded"; then
       warn=$((warn + $(echo "$out" | grep -cE "warning (CS|MC|XAML)[0-9]+" || true)))
     else
-      echo "Revit $y: BUILD FAILED ($project)"
+      echo "Revit $y: BUILD FAILED ($project${former:+ for $former})"
       echo "$out" | grep -E "error|Error" | sort -u | head -60
-      flag "Revit $y: $project does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
+      flag "Revit $y: $project${former:+ for $former} does not build - $(echo "$out" | grep -E "error" | sort -u | head -1)"
       ok=0
       fail=1
     fi

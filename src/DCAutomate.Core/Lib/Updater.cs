@@ -49,9 +49,10 @@ namespace DCAutomate.Lib
         public const string PointerName = "current.txt";
         public const string UserAgent = "DCAutomate-updater";
 
-        // ---- a copy installed as DCForge ----------------------------------
-        // Up to v1.2 the product was called DCForge, and a copy installed
-        // under that name still has DCForge's manifest, loader and folder:
+        // ---- a copy installed under a former name -----------------------
+        // The product was called DCForge up to v1.2 and DCAccelerate in v1.3
+        // (Brand.FormerNames). A copy installed under one of those names
+        // still has that name's manifest, loader and folder - for DCForge:
         //
         //   %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge.addin
         //   %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge\DCForge.Loader.dll
@@ -60,17 +61,12 @@ namespace DCAutomate.Lib
         // Its Install Update only sees releases that carry DCForge.zip, and
         // its loader only starts bin\R<year>\DCForge.<version>.dll with the
         // class DCForge.Framework.App. So every package holds that small
-        // assembly too (src/DCAutomate.Handover: it starts the DCAutomate build
-        // beside it), and every release carries the package a second time
-        // under the old name. Such a copy then runs DCAutomate from DCForge's
-        // folder and keeps updating itself there (RunningFrom, below);
-        // running the setup once moves it to DCAutomate's own folders.
-
-        /// <summary>The package once more, under the name a copy installed as DCForge looks for.</summary>
-        public const string FormerPackageName = "DCForge.zip";
-        public const string FormerAddinFileName = "DCForge.addin";
-        public const string FormerLoaderFolderName = "DCForge";
-        public const string FormerLoaderFileName = "DCForge.Loader.dll";
+        // assembly too, once per former name (src/DCAutomate.Handover: it
+        // starts the DCAutomate build beside it), and every release carries
+        // the package again under each former name. Such a copy then runs
+        // DCAutomate from the former name's folder and keeps updating itself
+        // there (RunningFrom, below); running the setup once moves it to
+        // DCAutomate's own folders.
 
         static Updater()
         {
@@ -90,15 +86,18 @@ namespace DCAutomate.Lib
 
         private static string _versionsDir;
         private static string _addinsRoot;
-        private static bool _former;
+        private static Brand.Former _former;
 
         /// <summary>
-        /// True when the running copy was installed as DCForge and came here
-        /// through that copy's own Install Update: DCForge's loader starts
-        /// it, out of DCForge's folder. Updates then go to that folder as
-        /// well - it is the only place that loader looks.
+        /// The former name the running copy was installed under, or null: it
+        /// came here through that copy's own Install Update, so that name's
+        /// loader starts it, out of that name's folder. Updates then go to
+        /// that folder as well - it is the only place that loader looks.
         /// </summary>
-        public static bool UnderFormerName { get { return _former; } }
+        public static Brand.Former InstalledAs { get { return _former; } }
+
+        /// <summary>True when the running copy was installed under a former name (<see cref="InstalledAs"/>).</summary>
+        public static bool UnderFormerName { get { return _former != null; } }
 
         /// <summary>
         /// Tell the updater where the running copy lives (the add-in does,
@@ -106,37 +105,44 @@ namespace DCAutomate.Lib
         /// </summary>
         public static void RunningFrom(string installRoot)
         {
-            _former = LivesUnderFormerName(installRoot);
+            _former = FormerHomeOf(installRoot);
         }
 
         /// <summary>
-        /// True when <paramref name="installRoot"/> is a version folder of a
-        /// copy installed as DCForge: %APPDATA%\DCForge\versions\&lt;folder&gt;.
+        /// The former name <paramref name="installRoot"/> is a version folder
+        /// of - %APPDATA%\DCForge\versions\&lt;folder&gt; for a copy installed
+        /// as DCForge - or null when it is anywhere else.
         /// </summary>
-        public static bool LivesUnderFormerName(string installRoot)
+        public static Brand.Former FormerHomeOf(string installRoot)
         {
             try
             {
-                if (string.IsNullOrEmpty(installRoot) || Config.AppData.Length == 0) return false;
-                string home = Path.Combine(Config.AppData, Brand.FormerInstallFolderName, "versions");
+                if (string.IsNullOrEmpty(installRoot) || Config.AppData.Length == 0) return null;
                 string parent = Path.GetDirectoryName(Path.GetFullPath(installRoot).TrimEnd('\\', '/'));
-                return parent != null &&
-                       string.Equals(Path.GetFullPath(parent).TrimEnd('\\', '/'), Path.GetFullPath(home).TrimEnd('\\', '/'),
-                                     StringComparison.OrdinalIgnoreCase);
+                if (parent == null) return null;
+                parent = Path.GetFullPath(parent).TrimEnd('\\', '/');
+                foreach (Brand.Former former in Brand.FormerNames)
+                {
+                    string home = Path.Combine(Config.AppData, former.InstallFolderName, "versions");
+                    if (string.Equals(parent, Path.GetFullPath(home).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                        return former;
+                }
+                return null;
             }
-            catch (Exception) { return false; }
+            catch (Exception) { return null; }
         }
 
         /// <summary>
         /// %APPDATA%\DCAutomate\versions - one folder per installed version
-        /// (%APPDATA%\DCForge\versions for a copy installed as DCForge).
+        /// (%APPDATA%\DCForge\versions for a copy installed as DCForge, and
+        /// so on for each former name).
         /// </summary>
         public static string VersionsDir
         {
             get
             {
                 return _versionsDir ?? Path.Combine(Config.AppData,
-                    _former ? Brand.FormerInstallFolderName : Brand.InstallFolderName, "versions");
+                    _former != null ? _former.InstallFolderName : Brand.InstallFolderName, "versions");
             }
             set { _versionsDir = value; }
         }
@@ -185,9 +191,9 @@ namespace DCAutomate.Lib
 
         /// <summary>
         /// The address to ask when <paramref name="repo"/> does not answer,
-        /// or null: the name the repository had before, for the built-in
-        /// address only. The repository took the product's new name some time
-        /// after the product did, and GitHub answers under the old name
+        /// or null: the repository's first name, for the built-in address
+        /// only. The repository has been renamed more than once, not always
+        /// when the product was, and GitHub answers under the first name
         /// wherever the repository lives now - so a build finds its releases
         /// whether or not the built-in address is (still) the right one.
         /// Pure - unit-tested.
@@ -584,13 +590,13 @@ namespace DCAutomate.Lib
 
         /// <summary>
         /// The DLL the loader of THIS install starts for one Revit year, or
-        /// null: the add-in itself, or - for a copy installed as DCForge,
-        /// whose loader only knows that name - the small assembly beside it
-        /// that hands over (src/DCAutomate.Handover).
+        /// null: the add-in itself, or - for a copy installed under a former
+        /// name, whose loader only knows that name - the small assembly
+        /// beside it that hands over (src/DCAutomate.Handover).
         /// </summary>
         public static string FindStartable(string root, string year)
         {
-            return FindNamed(root, year, (_former ? Brand.FormerName : Brand.Name) + ".");
+            return FindNamed(root, year, _former != null ? _former.AssemblyPrefix : Brand.Name + ".");
         }
 
         private static string FindNamed(string root, string year, string prefix)
@@ -701,8 +707,8 @@ namespace DCAutomate.Lib
             try
             {
                 return File.Exists(Path.Combine(AddinsRoot, year,
-                                                _former ? FormerLoaderFolderName : LoaderFolderName,
-                                                _former ? FormerLoaderFileName : LoaderFileName));
+                                                _former != null ? _former.LoaderFolderName : LoaderFolderName,
+                                                _former != null ? _former.LoaderFileName : LoaderFileName));
             }
             catch (Exception) { return false; }
         }
@@ -783,10 +789,10 @@ namespace DCAutomate.Lib
         /// <summary>Why the loader of this install could not start the package in <paramref name="root"/>.</summary>
         private static string NothingToStart(string root, string year)
         {
-            if (_former && FindAssembly(root, year) != null)
+            if (_former != null && FindAssembly(root, year) != null)
                 return Py.Fmt("this version no longer comes with the part that lets a copy installed as {} start it. " +
                               "Run {} from the release once instead - it moves this install to {}'s own folders.",
-                              Brand.FormerName, SetupName, Brand.Name);
+                              _former.Name, SetupName, Brand.Name);
             return Py.Fmt("this version has no build for Revit {}", year);
         }
 

@@ -1,21 +1,22 @@
 name: build
 
 # Every push and pull request:
-#   check    builds the add-in, its loader and the hand-over for copies
-#            installed as DCForge for every supported Revit year, runs the
-#            unit tests and checks the release text against the version
-#            (Linux - the Revit API comes from NuGet reference packages,
-#            Revit itself is not needed);
+#   check    builds the add-in, its loader and the hand-overs for copies
+#            installed under a former name for every supported Revit year,
+#            runs the unit tests and checks the release text against the
+#            version (Linux - the Revit API comes from NuGet reference
+#            packages, Revit itself is not needed);
 #   package  runs the tests again on Windows, compares the number and text
 #            helpers with IronPython 2.7.12 hosted on .NET Framework 4.8 and
 #            .NET 8 (tools\pyparity.ps1), builds what a release carries
-#            (installer\build.ps1: DCAutomate.zip, DCAutomate-Setup.exe and
-#            DCForge.zip, the package once more under the name copies
-#            installed as DCForge look for), loads every dialog of each
-#            year's build on the runtime that Revit year uses
-#            (tools\uismoke.ps1) and tries the installer out for real
-#            (installer\trial.ps1: over the last setup that was called
-#            DCForge, then reinstall and uninstall).
+#            (installer\build.ps1: DCAutomate.zip, DCAutomate-Setup.exe, and
+#            DCAccelerate.zip and DCForge.zip, the package once more under
+#            the names copies installed before the renames look for), loads
+#            every dialog of each year's build on the runtime that Revit
+#            year uses (tools\uismoke.ps1) and tries the installer out for
+#            real (installer\trial.ps1), once from each way a copy can come:
+#            the last setup that was called DCForge, the same after it took
+#            v1.3 by itself, and the setup that was called DCAccelerate.
 # The package and the installer are kept as a workflow artifact, so a branch
 # build can be tried in Revit before it is released.
 #
@@ -94,17 +95,32 @@ jobs:
         shell: pwsh
         run: tools\uismoke.ps1
 
-      - name: Fetch the last setup that was called DCForge
+      # The names before this one (CLAUDE.md): v1.2 was the last DCForge,
+      # v1.3 the only DCAccelerate. Their releases stay where they are.
+      - name: Fetch the setups of the former names
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download v1.2 --repo $env:GITHUB_REPOSITORY --pattern DCForge-Setup.exe --dir dist\former
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release download v1.3 --repo $env:GITHUB_REPOSITORY --pattern DCAccelerate-Setup.exe --dir dist\former
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # what a copy installed as DCForge downloaded when it took v1.3
+          gh release download v1.3 --repo $env:GITHUB_REPOSITORY --pattern DCForge.zip --dir dist\via
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Try the installer
+      - name: Try the installer over DCForge
         shell: pwsh
         run: installer\trial.ps1 -FormerSetup dist\former\DCForge-Setup.exe
+
+      - name: Try the installer over DCForge that took v1.3
+        shell: pwsh
+        run: installer\trial.ps1 -FormerSetup dist\former\DCForge-Setup.exe -Via dist\via\DCForge.zip
+
+      - name: Try the installer over DCAccelerate
+        shell: pwsh
+        run: installer\trial.ps1 -FormerSetup dist\former\DCAccelerate-Setup.exe
 
       - uses: actions/upload-artifact@v6
         with:
@@ -112,6 +128,7 @@ jobs:
           path: |
             dist/DCAutomate.zip
             dist/DCAutomate-Setup.exe
+            dist/DCAccelerate.zip
             dist/DCForge.zip
           if-no-files-found: error
 

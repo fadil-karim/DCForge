@@ -2,15 +2,15 @@
 .SYNOPSIS
   Tries dist\DCAutomate-Setup.exe out for real: installs it, checks what it put
   where, reinstalls it twice, then uninstalls it and checks nothing is left.
-  Given the last setup that was called DCForge, it starts from a machine that
-  has that installed and follows it over to DCAutomate both ways.
+  Given the last setup of a former name, it starts from a machine that has
+  that installed and follows it over to DCAutomate both ways.
 
 .DESCRIPTION
   Made for the build server (.github/workflows), where the user profile is
   thrown away afterwards. It refuses to run anywhere else unless -Force is
   given, because the uninstall at the end removes EVERY DCAutomate version of
   the current user and takes DCAutomate out of every Revit - and a copy
-  installed as DCForge goes with it.
+  installed under a former name goes with it.
 
   What it proves:
     1. A silent install puts the version in %APPDATA%\DCAutomate\versions\v<version>,
@@ -23,28 +23,44 @@
        version (Revit would ask again about a DLL it does not know).
     5. The uninstall removes all of it.
 
-  And with -FormerSetup (the name before this one - up to v1.2 the product
-  was called DCForge):
-    A. DCForge's own Install Update - the code of the installed DCForge, run
-       from here - takes dist\DCForge.zip, and DCForge's installed loader
+  And with -FormerSetup (the names before this one - the product was called
+  DCForge up to v1.2 and DCAccelerate in v1.3; "the former name" below is the
+  one whose setup is given):
+    A. The former name's own Install Update - the code of the installed
+       copy, run from here - takes the package under the name it looks for
+       (dist\DCForge.zip, dist\DCAccelerate.zip), and its installed loader
        then starts the new version in every Revit year: the small assembly
-       under DCForge's name that hands over to the DCAutomate build beside it.
-    B. The DCAutomate setup, run over that, takes DCForge out of every Revit
-       and off the machine, even while a Revit session still has DCForge
-       loaded: what that session holds on to stays untouched and goes with
-       the next setup run. Windows lists one product, DCAutomate.
+       under the former name that hands over to the DCAutomate build beside
+       it. DCAutomate, running from the former name's folder from then on,
+       updates itself there once more.
+    B. The DCAutomate setup, run over that, takes the former name out of
+       every Revit and off the machine, even while a Revit session still has
+       it loaded: what that session holds on to stays untouched and goes
+       with the next setup run. Windows lists one product, DCAutomate.
+
+  With -Via as well, the installed copy first takes a release in between
+  with its own Install Update, and it is that version's code that then takes
+  this release: DCForge v1.2 that became DCAccelerate v1.3 without ever
+  leaving DCForge's folder.
 
 .PARAMETER Force
   Run outside the build server, on a machine where losing the installed
-  DCAutomate versions (and a copy installed as DCForge) is fine.
+  DCAutomate versions (and a copy installed under a former name) is fine.
 
 .PARAMETER Years
   The Revit years the setup was built for. Defaults to every supported one.
 
 .PARAMETER FormerSetup
-  Path of DCForge-Setup.exe from the v1.2 release, the last one under that
-  name. The build server fetches it (see the workflows); without it the
-  trial starts from a clean machine and parts A and B are left out.
+  Path of the last setup of a former name: DCForge-Setup.exe from the v1.2
+  release or DCAccelerate-Setup.exe from the v1.3 release. The build server
+  fetches them (see the workflows); which one it is is read from the file
+  itself. Without it the trial starts from a clean machine and parts A and B
+  are left out.
+
+.PARAMETER Via
+  Path of the package of a release in between (DCAccelerate.zip or
+  DCForge.zip from the v1.3 release - they are the same file) for the copy
+  -FormerSetup installs to take first.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File installer\trial.ps1 -Force
@@ -53,7 +69,8 @@
 param(
     [switch]$Force,
     [int[]]$Years = @(2022, 2023, 2024, 2025, 2026, 2027),
-    [string]$FormerSetup = ""
+    [string]$FormerSetup = "",
+    [string]$Via = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -78,28 +95,60 @@ $addinsRoot = Join-Path $env:APPDATA "Autodesk\Revit\Addins"
 $logDir = Join-Path ([System.IO.Path]::GetTempPath()) "dcautomate-trial"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
-# the name before this one: what a copy installed as DCForge has
-$formerTag = "v1.2"
-$formerNumber = "1.2"
-$formerSha256 = "4011371738839280E83A7FF03DA4AF9BC5D951D620F018BCC6EB12CCCAA236E9"   # DCForge-Setup.exe of the v1.2 release
-$formerRoot = Join-Path $env:APPDATA "DCForge"
-$formerVersions = Join-Path $formerRoot "versions"
-$formerPointer = Join-Path $formerRoot "current.txt"
+# the names before this one, each by the last setup that carried it
+$formerSetups = @(
+    [pscustomobject]@{ Name = "DCAccelerate"; Tag = "v1.3"; Sha256 = "DAFD286B87D4755E2315C2E255D1270C8CC178B5AD9172749B997A54F5B9EA17" },
+    [pscustomobject]@{ Name = "DCForge"; Tag = "v1.2"; Sha256 = "4011371738839280E83A7FF03DA4AF9BC5D951D620F018BCC6EB12CCCAA236E9" }
+)
+# releases in between that a copy may have taken with its own Install Update:
+# the package, and the name the product had in it
+$viaPackages = @(
+    [pscustomobject]@{ Name = "DCAccelerate"; Tag = "v1.3"; Sha256 = "1D178266BB155AAA88667EE2F214453C0CCFAD88AB34B92DD15E5952DB6317A9" }
+)
 $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{796E7EF6-0592-498B-A9AD-FC7AF0369A89}_is1"
 
 if ((Test-Path $root) -and -not $Force) {
     throw "$root exists already - DCAutomate is installed for this user. The trial would remove it; pass -Force if that is fine."
 }
-if ((Test-Path $formerRoot) -and -not $Force) {
-    throw "$formerRoot exists already - DCForge is installed for this user. The trial would remove it; pass -Force if that is fine."
+foreach ($known in $formerSetups) {
+    $knownRoot = Join-Path $env:APPDATA $known.Name
+    if ((Test-Path $knownRoot) -and -not $Force) {
+        throw "$knownRoot exists already - $($known.Name) is installed for this user. The trial would remove it; pass -Force if that is fine."
+    }
 }
+
+# the former name this run starts from: $former and what a copy installed under it has
+$former = ""
+$formerRoot = ""
 if ($FormerSetup) {
-    if (-not (Test-Path $FormerSetup)) { throw "No $FormerSetup - the last setup that was called DCForge was not fetched." }
+    if (-not (Test-Path $FormerSetup)) { throw "No $FormerSetup - the last setup of the former name was not fetched." }
     $FormerSetup = (Resolve-Path -LiteralPath $FormerSetup).Path
     $got = (Get-FileHash -LiteralPath $FormerSetup -Algorithm SHA256).Hash
-    if ($got -ne $formerSha256) { throw "$FormerSetup is not the DCForge-Setup.exe of the $formerTag release (SHA-256 $got)." }
-    $formerPackage = Join-Path $repo "dist\DCForge.zip"
-    if (-not (Test-Path $formerPackage)) { throw "No $formerPackage - run installer\build.ps1 first." }
+    $known = @($formerSetups | Where-Object { $_.Sha256 -eq $got })[0]
+    if ($null -eq $known) { throw "$FormerSetup is not the last setup of a former name (SHA-256 $got)." }
+    $former = $known.Name
+    $formerTag = $known.Tag
+    $formerNumber = $formerTag.TrimStart("v", "V")
+    $formerRoot = Join-Path $env:APPDATA $former
+    $formerVersions = Join-Path $formerRoot "versions"
+    $formerPointer = Join-Path $formerRoot "current.txt"
+    foreach ($name in @($formerSetups | ForEach-Object { $_.Name }) + @("DCAutomate")) {
+        $carried = Join-Path $repo "dist\$name.zip"
+        if (-not (Test-Path $carried)) { throw "No $carried - run installer\build.ps1 first." }
+    }
+}
+$viaTag = ""
+if ($Via) {
+    if (-not $FormerSetup) { throw "-Via needs -FormerSetup: the copy that takes the release in between." }
+    if (-not (Test-Path $Via)) { throw "No $Via - the package of the release in between was not fetched." }
+    $Via = (Resolve-Path -LiteralPath $Via).Path
+    $got = (Get-FileHash -LiteralPath $Via -Algorithm SHA256).Hash
+    $known = @($viaPackages | Where-Object { $_.Sha256 -eq $got })[0]
+    if ($null -eq $known) { throw "$Via is not the package of a release in between (SHA-256 $got)." }
+    $viaName = $known.Name
+    $viaTag = $known.Tag
+    $viaNumber = $viaTag.TrimStart("v", "V")
+    if ([version]$viaNumber -le [version]$formerNumber) { throw "$former $formerTag cannot update to $viaTag, which is not newer." }
 }
 
 $script:failures = 0
@@ -149,7 +198,9 @@ function Test-VersionFolder([string]$folder) {
     Check ($said -eq $tag) "$folder\version.txt says $tag (it says '$said')"
     foreach ($year in $Years) {
         Check (Test-Path (Join-Path $dir "bin\R$year\DCAutomate.$number.dll")) "$folder carries the Revit $year build"
-        Check (Test-Path (Join-Path $dir "bin\R$year\DCForge.$number.dll")) "$folder carries the Revit $year hand-over for copies installed as DCForge"
+        foreach ($known in $formerSetups) {
+            Check (Test-Path (Join-Path $dir "bin\R$year\$($known.Name).$number.dll")) "$folder carries the Revit $year hand-over for copies installed as $($known.Name)"
+        }
     }
 }
 
@@ -170,7 +221,7 @@ function Loader([int]$year) {
 }
 
 function FormerLoader([int]$year) {
-    return (Join-Path $addinsRoot "$year\DCForge\DCForge.Loader.dll")
+    return (Join-Path $addinsRoot "$year\$former\$former.Loader.dll")
 }
 
 function FormerPointer() {
@@ -190,58 +241,126 @@ function Uninstall-Entry() {
     return (Get-ItemProperty -LiteralPath $uninstallKey -ErrorAction SilentlyContinue)
 }
 
-Write-Host "Trying $setup ($tag)"
+# The updater of an installed copy, as its Install Update button runs it:
+# the code of the version in $versionRoot, told - as the add-in tells it when
+# it starts - where it runs from. $name is what the product was called in
+# that version (its file and its namespace).
+function Get-Updater([string]$versionRoot, [string]$name, [string]$versionNumber, [int]$year) {
+    $addin = Get-Code (Join-Path $versionRoot "bin\R$year\$name.$versionNumber.dll")
+    $updater = $addin.GetType("$name.Lib.Updater", $true)
+    $runningFrom = $updater.GetMethod("RunningFrom")
+    if ($null -ne $runningFrom) { $runningFrom.Invoke($null, @([string]$versionRoot)) | Out-Null }
+    return $updater
+}
+
+# Install Update itself: the package as downloaded (the updater deletes the
+# zip it installed, so it gets a copy), into the folder that updater chooses.
+# Versions that know the Revit year they run in refuse a package their loader
+# could not start there.
+function Invoke-Update($updater, [string]$package, [int]$year) {
+    $download = Join-Path $logDir (Split-Path -Leaf $package)
+    Copy-Item -LiteralPath $package -Destination $download -Force
+    $deploy = $updater.GetMethod("DeployZip")
+    $arguments = @([string]$download, $null)
+    if ($deploy.GetParameters().Count -ge 3) { $arguments += [string]$year }
+    return $deploy.Invoke($null, $arguments)
+}
+
+$start = "a clean machine"
+if ($FormerSetup) { $start = "$former $formerTag" }
+if ($Via) { $start = "$start that took $viaTag" }
+Write-Host "Trying $setup ($tag), starting from $start"
 $heldFormer = @()
 
 if ($FormerSetup) {
-    # --- A. from a copy installed as DCForge, by its own Install Update ---------------
-    Step "A machine with DCForge $formerTag"
-    Invoke-Setup "0-dcforge" $FormerSetup | Out-Null
-    Check ((FormerPointer) -eq $formerTag) "DCForge's current.txt names $formerTag (it names '$(FormerPointer)')"
+    # --- A. from a copy installed under the former name, by its own Install Update ----
+    Step "A machine with $former $formerTag"
+    Invoke-Setup "0-$former" $FormerSetup | Out-Null
+    Check ((FormerPointer) -eq $formerTag) "$former's current.txt names $formerTag (it names '$(FormerPointer)')"
     foreach ($year in $Years) {
-        Check (Test-Path (Join-Path $formerVersions "$formerTag\bin\R$year\DCForge.$formerNumber.dll")) "DCForge $formerTag has its Revit $year build"
-        Check (Test-Path (Join-Path $addinsRoot "$year\DCForge.addin")) "Revit $year has DCForge.addin"
-        Check (Test-Path (FormerLoader $year)) "Revit $year has DCForge's loader"
+        Check (Test-Path (Join-Path $formerVersions "$formerTag\bin\R$year\$former.$formerNumber.dll")) "$former $formerTag has its Revit $year build"
+        Check (Test-Path (Join-Path $addinsRoot "$year\$former.addin")) "Revit $year has $former.addin"
+        Check (Test-Path (FormerLoader $year)) "Revit $year has $former's loader"
     }
     $entry = Uninstall-Entry
-    Check ($null -ne $entry -and [string]$entry.DisplayName -like "DCForge*") "Windows lists DCForge ('$([string]$entry.DisplayName)')"
-    if ($script:failures -gt 0) { throw "The DCForge setup did not leave what a DCForge install has; nothing further can be checked." }
+    Check ($null -ne $entry -and [string]$entry.DisplayName -like "$former*") "Windows lists $former ('$([string]$entry.DisplayName)')"
+    if ($script:failures -gt 0) { throw "The $former setup did not leave what a $former install has; nothing further can be checked." }
 
-    Step "DCForge's own Install Update takes this release"
-    # the updater of the installed DCForge, as its Install Update button runs it
     $codeYear = @($Years | Where-Object { $_ -ge 2025 })[0]
     if ($null -eq $codeYear) { throw "Parts A and B need a build for Revit 2025 or later: its code runs in this PowerShell." }
-    $formerAddin = Get-Code (Join-Path $formerVersions "$formerTag\bin\R$codeYear\DCForge.$formerNumber.dll")
-    $updater = $formerAddin.GetType("DCForge.Lib.Updater", $true)
-    $download = Join-Path $logDir "DCForge.zip"                 # it deletes the zip it installed
-    Copy-Item -LiteralPath $formerPackage -Destination $download -Force
-    $packageInfo = $updater.GetMethod("InspectPackage").Invoke($null, @([string]$download))
-    Check ($null -ne $packageInfo -and [string]$packageInfo.Version -eq $tag) "DCForge recognises the package as $tag"
-    $deployed = $updater.GetMethod("DeployZip").Invoke($null, @([string]$download, $null))
+    # the copy whose Install Update runs next: what it is called, and where it lies
+    $runningName = $former
+    $runningTag = $formerTag
+    $runningRoot = Join-Path $formerVersions $formerTag
+    # the versions the former name's loader can still fall back on, newest first
+    $behind = @((Join-Path $formerVersions "$formerTag\bin\R{0}\$former.$formerNumber.dll"))
+
+    if ($Via) {
+        Step "$former's own Install Update takes $viaTag first"
+        $updater = Get-Updater $runningRoot $runningName $formerNumber $codeYear
+        $deployed = Invoke-Update $updater $Via $codeYear
+        $viaRoot = [string]$deployed.Root
+        Check ([string]$deployed.Version -eq $viaTag) "$former installed $viaTag (it says '$([string]$deployed.Version)')"
+        Check ($viaRoot -eq (Join-Path $formerVersions $viaTag)) "into its own versions folder ($viaRoot)"
+        Check ((FormerPointer) -eq $viaTag) "$former's current.txt names $viaTag (it names '$(FormerPointer)')"
+        Check (Test-Path (Join-Path $viaRoot "bin\R$codeYear\$viaName.$viaNumber.dll")) "$viaTag is $viaName, lying in $former's folder"
+        if ($script:failures -gt 0) { throw "$former $formerTag did not take $viaTag; nothing further can be checked." }
+        $runningName = $viaName
+        $runningTag = $viaTag
+        $runningRoot = $viaRoot
+        $behind = @((Join-Path $viaRoot "bin\R{0}\$former.$viaNumber.dll")) + $behind
+    }
+    $runningNumber = $runningTag.TrimStart("v", "V")
+
+    Step "$runningName $runningTag takes this release with its own Install Update"
+    $updater = Get-Updater $runningRoot $runningName $runningNumber $codeYear
+    # the release file that version looks for: the package under its own name
+    $package = Join-Path $repo "dist\$runningName.zip"
+    $packageInfo = $updater.GetMethod("InspectPackage").Invoke($null, @([string]$package))
+    Check ($null -ne $packageInfo -and [string]$packageInfo.Version -eq $tag) "$runningName recognises the package as $tag"
+    $deployed = Invoke-Update $updater $package $codeYear
     $deployedRoot = [string]$deployed.Root
-    Check ([string]$deployed.Version -eq $tag) "DCForge installed $tag (it says '$([string]$deployed.Version)')"
-    Check ($deployedRoot -eq (Join-Path $formerVersions $tag)) "into its own versions folder ($deployedRoot)"
-    Check ((FormerPointer) -eq $tag) "DCForge's current.txt names $tag (it names '$(FormerPointer)')"
+    Check ([string]$deployed.Version -eq $tag) "$runningName installed $tag (it says '$([string]$deployed.Version)')"
+    Check ($deployedRoot -eq (Join-Path $formerVersions $tag)) "into the folder $former's loader looks in ($deployedRoot)"
+    Check ((FormerPointer) -eq $tag) "$former's current.txt names $tag (it names '$(FormerPointer)')"
     Check (-not (Test-Path $root)) "nothing was put under $root on the side"
 
-    # what DCForge's Install Update then asks to take over the running session
+    # what that Install Update then asks to take over the running session
     $switchTo = [string]$updater.GetMethod("FindAssembly").Invoke($null, @($deployedRoot, [string]$codeYear))
-    Check ($switchTo -eq (Join-Path $deployedRoot "bin\R$codeYear\DCForge.$number.dll")) "DCForge's Install Update finds the hand-over ($switchTo)"
+    Check ($switchTo -eq (Join-Path $deployedRoot "bin\R$codeYear\$runningName.$number.dll")) "$runningName's Install Update finds the hand-over under its name ($switchTo)"
 
-    # what DCForge's installed loader starts at the next Revit start
-    $locator = (Get-Code (FormerLoader $codeYear)).GetType("DCForge.Loader.Locator", $true)
+    # what the installed loader starts at the next Revit start
+    $locator = (Get-Code (FormerLoader $codeYear)).GetType("$former.Loader.Locator", $true)
     $candidates = $locator.GetMethod("Candidates")
     foreach ($year in $Years) {
         $found = @($candidates.Invoke($null, @([string]$formerRoot, [string]$year)))
-        $handover = Join-Path $deployedRoot "bin\R$year\DCForge.$number.dll"
-        Check ($found.Count -ge 1 -and [string]$found[0] -eq $handover) "Revit $($year): DCForge's loader starts the hand-over of $tag ($([string]$found[0]))"
-        Check ($found.Count -ge 2 -and [string]$found[1] -eq (Join-Path $formerVersions "$formerTag\bin\R$year\DCForge.$formerNumber.dll")) "Revit $($year): and has DCForge $formerTag to fall back on"
+        $handover = Join-Path $deployedRoot "bin\R$year\$former.$number.dll"
+        Check ($found.Count -ge 1 -and [string]$found[0] -eq $handover) "Revit $($year): $former's loader starts the hand-over of $tag ($([string]$found[0]))"
+        $fallBack = @($behind | ForEach-Object { $_ -f $year })
+        $rest = @($found | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
+        Check (($rest -join "|") -eq ($fallBack -join "|")) "Revit $($year): and has the version before to fall back on ($($rest -join ', '))"
         Check (Test-Path (Join-Path $deployedRoot "bin\R$year\DCAutomate.$number.dll")) "Revit $($year): the DCAutomate build it hands over to lies beside it"
     }
 
-    # --- B. the DCAutomate setup over it, while a Revit session still runs DCForge -------
-    # what that session keeps open: DCForge's loader and the version it runs
-    foreach ($path in @((FormerLoader $Years[0]), (Join-Path $formerVersions "$formerTag\bin\R$($Years[0])\DCForge.$formerNumber.dll"))) {
+    Step "DCAutomate, started from $former's folder, updates itself there"
+    # this release's own updater, as it runs once Revit has been restarted
+    $updater = Get-Updater $deployedRoot "DCAutomate" $number $codeYear
+    $installedAs = $updater.GetProperty("InstalledAs").GetValue($null)
+    Check ($null -ne $installedAs -and [string]$installedAs.Name -eq $former) "it knows it was installed as $former ('$([string]$installedAs.Name)')"
+    $deployed = Invoke-Update $updater (Join-Path $repo "dist\DCAutomate.zip") $codeYear
+    $againRoot = [string]$deployed.Root
+    $again = Split-Path -Leaf $againRoot
+    Check ($again -like "${tag}_*" -and (Split-Path -Parent $againRoot) -eq $formerVersions) "the same version again lands beside it in $former's folder ($againRoot)"
+    Check ((FormerPointer) -eq $again) "$former's current.txt names $again (it names '$(FormerPointer)')"
+    Check (-not (Test-Path $root)) "and still nothing was put under $root"
+    foreach ($year in $Years) {
+        $found = @($candidates.Invoke($null, @([string]$formerRoot, [string]$year)))
+        Check ($found.Count -ge 1 -and [string]$found[0] -eq (Join-Path $againRoot "bin\R$year\$former.$number.dll")) "Revit $($year): $former's loader starts it from there ($([string]$found[0]))"
+    }
+
+    # --- B. the DCAutomate setup over it, while a Revit session still runs the former name ---
+    # what that session keeps open: the former name's loader and the version it runs
+    foreach ($path in @((FormerLoader $Years[0]), (Join-Path $formerVersions "$formerTag\bin\R$($Years[0])\$former.$formerNumber.dll"))) {
         $heldFormer += [pscustomobject]@{
             Path   = $path
             Hash   = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
@@ -265,24 +384,25 @@ Test-RevitSide
 Check (Test-Path (Join-Path $root "unins000.exe")) "the uninstaller is in place"
 
 if ($FormerSetup) {
-    Step "DCForge has made way"
+    Step "$former has made way"
     foreach ($year in $Years) {
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge.addin"))) "Revit $year no longer has DCForge.addin"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\$former.addin"))) "Revit $year no longer has $former.addin"
     }
     # everything nobody holds is gone ...
     foreach ($year in ($Years | Select-Object -Skip 1)) {
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge"))) "Revit $year no longer has DCForge's loader"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\$former"))) "Revit $year no longer has $former's loader"
     }
-    Check (-not (Test-Path (Join-Path $formerVersions $tag))) "the version DCForge's Install Update had put in its folder is gone"
-    Check (-not (Test-Path $formerPointer)) "DCForge's current.txt is gone"
-    Check (-not (Test-Path (Join-Path $formerRoot "unins000.exe"))) "DCForge's uninstaller is gone"
+    $left = @(Get-ChildItem -LiteralPath $formerVersions -Force -Directory | ForEach-Object { $_.Name })
+    Check (($left -join ", ") -eq $formerTag) "of $former's versions only the one a Revit session holds is left ($($left -join ', '))"
+    Check (-not (Test-Path $formerPointer)) "$former's current.txt is gone"
+    Check (-not (Test-Path (Join-Path $formerRoot "unins000.exe"))) "$former's uninstaller is gone"
     # ... and what the running session holds is as it was
     foreach ($held in $heldFormer) {
         $held.Stream.Dispose()
         Check ((Test-Path $held.Path) -and (Get-FileHash -LiteralPath $held.Path -Algorithm SHA256).Hash -eq $held.Hash) "left alone while in use: $($held.Path)"
     }
     $entry = Uninstall-Entry
-    Check ($null -ne $entry -and [string]$entry.DisplayName -eq "DCAutomate v$number (Revit add-in)") "Windows lists DCAutomate v$number in DCForge's place ('$([string]$entry.DisplayName)')"
+    Check ($null -ne $entry -and [string]$entry.DisplayName -eq "DCAutomate v$number (Revit add-in)") "Windows lists DCAutomate v$number in $former's place ('$([string]$entry.DisplayName)')"
     Check ($null -ne $entry -and ([string]$entry.InstallLocation).TrimEnd("\") -eq $root) "installed in $root ('$([string]$entry.InstallLocation)')"
 }
 
@@ -327,11 +447,11 @@ Test-RevitSide
 $aside = @(Get-ChildItem -LiteralPath $versions -Force -Directory | Where-Object { $_.Name.StartsWith(".__") })
 Check ($aside.Count -eq 0) "nothing is left of the replaced copy ($(($aside | ForEach-Object { $_.Name }) -join ', '))"
 if ($FormerSetup) {
-    # the Revit session that had DCForge loaded is gone: so is the rest of DCForge
+    # the Revit session that had the former name loaded is gone: so is the rest of it
     Check (-not (Test-Path $formerRoot)) "nothing is left under $formerRoot"
     foreach ($year in $Years) {
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge"))) "Revit $year no longer has DCForge's loader"
-        Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCForge.addin"))) "Revit $year still has no DCForge.addin"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\$former"))) "Revit $year no longer has $former's loader"
+        Check (-not (Test-Path (Join-Path $addinsRoot "$year\$former.addin"))) "Revit $year still has no $former.addin"
     }
 }
 
@@ -348,7 +468,10 @@ if (Test-Path $uninstaller) {
         Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCAutomate.addin"))) "Revit $year no longer has DCAutomate.addin"
         Check (-not (Test-Path (Join-Path $addinsRoot "$year\DCAutomate"))) "Revit $year no longer has the loader"
     }
-    Check (-not (Test-Path $formerRoot)) "nothing is left under $formerRoot"
+    foreach ($known in $formerSetups) {
+        $knownRoot = Join-Path $env:APPDATA $known.Name
+        Check (-not (Test-Path $knownRoot)) "nothing is left under $knownRoot"
+    }
     Check ($null -eq (Uninstall-Entry)) "Windows no longer lists the product"
 }
 else {

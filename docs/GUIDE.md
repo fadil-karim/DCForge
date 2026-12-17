@@ -29,8 +29,8 @@ needed - no pyRevit, no Python. Works with Revit 2022, 2023, 2024, 2025,
 3. registers DCAutomate with every supported Revit year: `DCAutomate.addin` and
    the small loader it names go to `%APPDATA%\Autodesk\Revit\Addins\<year>\`
    (the loader in a `DCAutomate` subfolder);
-4. takes out a copy installed under the former name, DCForge, if there is
-   one (see [Coming from DCForge](#coming-from-dcforge)).
+4. takes out a copy installed under an earlier name (DCForge, DCAccelerate)
+   if there is one (see [Coming from an earlier name](#coming-from-an-earlier-name)).
 
 Restart Revit afterwards: DCAutomate appears as its own ribbon tab. Revit asks
 once per Revit version whether to load the add-in - choose **Always Load**.
@@ -68,7 +68,7 @@ src/DCAutomate/              the add-in (one assembly per Revit year): ribbon, c
 src/DCAutomate.Core/         the logic that needs no Revit (geometry, parsing, file formats)
   Lib/                       the pure halves of the shared modules (<Class>.cs)
 src/DCAutomate.Loader/       the small DLL Revit starts; it starts the installed DCAutomate version
-src/DCAutomate.Handover/     what lets a copy installed as DCForge start DCAutomate (see Updating)
+src/DCAutomate.Handover/     what lets a copy installed under an earlier name start DCAutomate (see Updating)
 installer/                   the setup: DCAutomate.iss, build.ps1, trial.ps1, Revit's manifest
 tests/DCAutomate.Tests/      unit tests of the pure logic
 tools/                       check.sh (build every Revit year + run the tests), dev-install.ps1
@@ -160,10 +160,12 @@ go-ahead, no second question. When the session cannot switch it says why,
 and the new version starts with the next Revit start. A button added to an
 existing stacked column only appears after a full Revit restart - Install
 Update says so in its report. Revit's add-in manifest and the loader are
-never touched by an update. A copy that was installed as DCForge keeps its
-versions in `%APPDATA%\DCForge` instead and says so in the report (see
-[Coming from DCForge](#coming-from-dcforge)). Uses the `dcautomate_github_repo` /
-`github_token` / `update_downloads_folder` settings keys.
+never touched by an update. A copy that was installed under an earlier name
+keeps its versions in that name's folder instead (`%APPDATA%\DCForge`,
+`%APPDATA%\DCAccelerate`) and says so in the report (see
+[Coming from an earlier name](#coming-from-an-earlier-name)). Uses the
+`dcautomate_github_repo` / `github_token` / `update_downloads_folder` settings
+keys.
 
 The Settings window's Updates section holds the **install a specific
 version** picker: *Load versions* lists every released version from GitHub
@@ -1316,7 +1318,7 @@ Written by the Settings dialog to `%APPDATA%\pyRevit\pyMEP_settings.json`
 | `chamber_dim_pairs` | reference-plane name pairs dimensioned by Dimension Section |
 | `gully_downpipe_length_mm` / `gully_invert_offset_mm` / `gully_slope_ratio` | remembered by the Gully to MH prompts (not in the Settings dialog) |
 | `networks_filter` / `networks_edits_folder` / `networks_confirm_apply` | Networks dashboard: input-node filter word, edits-file folder (blank = Downloads), ask-before-apply |
-| `dcautomate_github_repo` | DCAutomate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/digital-construction-automation`). A blank value, one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`) or the repository's former address (`fadil-karim/DCForge`) reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated. A value saved under the key's former name, `dcforge_github_repo`, is still read while this key is not set |
+| `dcautomate_github_repo` | DCAutomate's own key: `owner/repo` Install Update and Settings > Updates talk to (default `fadil-karim/digital-construction-automation`). A blank value, one of pyMEP's repositories (`fadil-karim/pyMEP`, `OttomanLabsAI/pyMEP`) or one of the repository's earlier addresses (`fadil-karim/DCForge`, `fadil-karim/Accelerated-Digital-Construction`) reads as the default, and a repository moved on GitHub is followed to its new address and a saved setting updated. A value saved under one of the key's earlier names, `dcaccelerate_github_repo` or `dcforge_github_repo`, is still read while this key is not set |
 | `github_token` | optional GitHub personal-access token (private repo / rate limits; Settings > Updates) |
 | `update_downloads_folder` | override the Downloads folder used by Install Update |
 | `auto_close_output` | close each command's output window when it finishes (error reports stay open) - ON by default |
@@ -1396,11 +1398,11 @@ Installed copies are updated from the GitHub releases of
 `fadil-karim/digital-construction-automation` (or the repository in
 `dcautomate_github_repo`). A repository GitHub has moved is followed to its new
 address, and when the built-in address does not answer the repository is
-looked up under the name it had before, `fadil-karim/DCForge`, which GitHub
-keeps answering for. Every release carries three files:
+looked up under the name it had first, `fadil-karim/DCForge`, which GitHub
+keeps answering for. Every release carries four files:
 `DCAutomate-Setup.exe`, the installer; `DCAutomate.zip`, the same build as a
-package; and `DCForge.zip`, that package once more for copies installed as
-DCForge (below).
+package; and `DCAccelerate.zip` and `DCForge.zip`, that package twice more
+for copies installed under those names (below).
 
 **Install Update** (DCAutomate setup panel) downloads the newest release's
 `DCAutomate.zip`, installs it as a version folder of its own and switches the
@@ -1419,6 +1421,7 @@ line:
 %APPDATA%\DCAutomate\versions\v1.7\                                       version.txt, LICENSE.txt,
                                                                           THIRD-PARTY-NOTICES.txt, content\,
                                                                           bin\R<year>\DCAutomate.1.7.dll
+                                                                          bin\R<year>\DCAccelerate.1.7.dll and
                                                                           bin\R<year>\DCForge.1.7.dll (below)
 ```
 
@@ -1435,31 +1438,37 @@ The installed version is recorded in its folder's `version.txt` (matches
 the release tag) and shown in the setup panel's title and in Settings >
 Updates.
 
-### Coming from DCForge
+### Coming from an earlier name
 
-Up to v1.2 the add-in was called DCForge. Nothing has to be done by hand to
-come across, and settings and project data are untouched either way:
+Up to v1.2 the add-in was called DCForge, and v1.3 went out as DCAccelerate.
+Nothing has to be done by hand to come across from either, and settings and
+project data are untouched either way:
 
-- **DCForge > Install Update** installs DCAutomate like any other update. The
-  running Revit keeps its DCForge tab and says why - a ribbon tab cannot
-  change its name while Revit runs - and from the next Revit start the tab
-  is DCAutomate. Such a copy stays where DCForge was installed
-  (`%APPDATA%\DCForge`), started by DCForge's loader through the small
-  `DCForge.<version>.dll` that sits beside every DCAutomate build, and keeps
-  updating itself there; Install Update says so in its report.
+- **Install Update** in the old tab installs DCAutomate like any other
+  update. The running Revit keeps its old tab and says why - a ribbon tab
+  cannot change its name while Revit runs - and from the next Revit start
+  the tab is DCAutomate. Such a copy stays where it was installed
+  (`%APPDATA%\DCForge` or `%APPDATA%\DCAccelerate`), started by that name's
+  loader through the small `DCForge.<version>.dll` or
+  `DCAccelerate.<version>.dll` that sits beside every DCAutomate build, and
+  keeps updating itself there; Install Update says so in its report. A copy
+  that was installed as DCForge and took v1.3 on the way is still in
+  DCForge's folder and comes across the same way.
 - **`DCAutomate-Setup.exe`** installs DCAutomate in its own folders
-  (`%APPDATA%\DCAutomate`) and removes DCForge: its versions, its entry in
-  Windows' list of apps, and its manifest and loader from every Revit.
-  Close Revit first - the setup asks. Revit then asks once more per Revit
-  version whether to load the add-in, because the loader has a new name.
+  (`%APPDATA%\DCAutomate`) and removes the earlier names: their versions,
+  their entry in Windows' list of apps, and their manifests and loaders from
+  every Revit. Close Revit first - the setup asks. Revit then asks once more
+  per Revit version whether to load the add-in, because the loader has a new
+  name.
 
 Either way the tab is a new one as far as Revit is concerned. Revit files
 a button's keyboard shortcut and its Quick Access Toolbar entry under the
-tab's name, so expect the ones that were assigned to DCForge's buttons to
-need assigning again.
+tab's name, so expect the ones that were assigned to the old tab's buttons
+to need assigning again.
 
-Releases v1.0 to v1.2 carry no `DCAutomate.zip`, so *Settings > Updates >
+Releases v1.0 to v1.3 carry no `DCAutomate.zip`, so *Settings > Updates >
 Install a specific version* does not list them. Going back that far means
-uninstalling DCAutomate first and then running that version's
-`DCForge-Setup.exe` - not the old setup on top of DCAutomate: both register
-with Revit under one add-in id.
+uninstalling DCAutomate first and then running that version's own setup
+(`DCForge-Setup.exe` up to v1.2, `DCAccelerate-Setup.exe` for v1.3) - not the
+old setup on top of DCAutomate: they all register with Revit under one
+add-in id.

@@ -38,24 +38,82 @@ namespace DCAutomate.Core
         /// <summary>The product name the ported tools were written under.</summary>
         public const string LegacyName = "pyMEP";
 
-        // ---- the name before this one ----------------------------------
-        // Up to v1.2 the product was called DCForge. Nothing the user reads
-        // says so any more; these are only for the copies installed under
-        // that name, which still have to find their way to a newer version
-        // (Lib/Updater.cs, "a copy installed as DCForge", and
-        // src/DCAutomate.Handover).
-
-        /// <summary>What the product was called up to v1.2.</summary>
-        public const string FormerName = "DCForge";
-
-        /// <summary>Folder under %APPDATA% a copy installed under the former name lives in.</summary>
-        public const string FormerInstallFolderName = "DCForge";
+        // ---- the names before this one ---------------------------------
+        // The product was called DCForge up to v1.2 and DCAccelerate in
+        // v1.3. Nothing the user reads says so any more; these are only for
+        // the copies installed under those names, which still have to find
+        // their way to a newer version (Lib/Updater.cs, "a copy installed
+        // under a former name", and src/DCAutomate.Handover).
 
         /// <summary>
-        /// The repository's address before it took the product's name. GitHub
-        /// keeps answering under it, wherever the repository lives now.
+        /// A name the product had before, and everything a copy installed
+        /// under it goes by. All of it follows from the name - that is how
+        /// those versions were built.
+        /// </summary>
+        public sealed class Former
+        {
+            /// <summary>The name: the ribbon tab, the files and the code of its time.</summary>
+            public readonly string Name;
+            /// <summary>The last version released under it.</summary>
+            public readonly string LastVersion;
+
+            public Former(string name, string lastVersion)
+            {
+                Name = name;
+                LastVersion = lastVersion;
+            }
+
+            /// <summary>Folder under %APPDATA% such a copy lives in.</summary>
+            public string InstallFolderName { get { return Name; } }
+            /// <summary>The release file its Install Update looks for.</summary>
+            public string PackageName { get { return Name + ".zip"; } }
+            /// <summary>The installer its releases carried.</summary>
+            public string SetupName { get { return Name + "-Setup.exe"; } }
+            /// <summary>Its manifest next to Revit.</summary>
+            public string AddinFileName { get { return Name + ".addin"; } }
+            /// <summary>The folder next to that manifest, and the loader in it.</summary>
+            public string LoaderFolderName { get { return Name; } }
+            public string LoaderFileName { get { return Name + ".Loader.dll"; } }
+            /// <summary>What its loader starts: bin\R&lt;year&gt;\&lt;Name&gt;.&lt;version&gt;.dll ...</summary>
+            public string AssemblyPrefix { get { return Name + "."; } }
+            /// <summary>... with this class in it.</summary>
+            public string AppClass { get { return Name + ".Framework.App"; } }
+            /// <summary>The settings key its update address was saved under.</summary>
+            public string GitHubRepoKey { get { return Name.ToLowerInvariant() + "_github_repo"; } }
+        }
+
+        /// <summary>The names the product had before, newest first.</summary>
+        public static readonly Former[] FormerNames =
+        {
+            new Former("DCAccelerate", "v1.3"),
+            new Former("DCForge", "v1.2"),
+        };
+
+        /// <summary>The former name called <paramref name="name"/>, or null.</summary>
+        public static Former FormerNamed(string name)
+        {
+            foreach (Former former in FormerNames)
+                if (string.Equals(former.Name, name, System.StringComparison.OrdinalIgnoreCase)) return former;
+            return null;
+        }
+
+        /// <summary>
+        /// The repository's first address. GitHub keeps answering under it,
+        /// wherever the repository lives now, so it is the one address every
+        /// copy ever installed can still reach.
         /// </summary>
         public const string FormerGitHubRepo = "fadil-karim/DCForge";
+
+        /// <summary>
+        /// Addresses a copy may have saved as its own that mean the built-in
+        /// one today: the first address, and the one v1.3 was built with
+        /// before the repository was given a different name.
+        /// </summary>
+        public static readonly string[] FormerGitHubRepos =
+        {
+            FormerGitHubRepo,
+            "fadil-karim/Accelerated-Digital-Construction",
+        };
 
         // "pyMEP" as a product name - but never as part of a data name or a
         // path: pyMEP_settings.json, pyMEP_Network, pyMEP.extension,

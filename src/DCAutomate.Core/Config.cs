@@ -432,11 +432,12 @@ namespace DCAutomate.Core
         public const string GITHUB_REPO_KEY = "dcautomate_github_repo";
 
         /// <summary>
-        /// The key the address was saved under while the product was called
-        /// DCForge (up to v1.2). Read when the key above is not set, never
-        /// written.
+        /// The keys the address was saved under while the product had
+        /// another name, newest first: dcaccelerate_github_repo (v1.3) and
+        /// dcforge_github_repo (up to v1.2). Read when the key above is not
+        /// set, never written.
         /// </summary>
-        public const string FORMER_GITHUB_REPO_KEY = "dcforge_github_repo";
+        public static readonly string[] FORMER_GITHUB_REPO_KEYS = Brand.FormerNames.Select(f => f.GitHubRepoKey).ToArray();
 
         /// <summary>
         /// Addresses that can never update this add-in (pyMEP's own
@@ -464,8 +465,8 @@ namespace DCAutomate.Core
         /// <summary>
         /// 'owner/repo' out of whatever was typed or saved: a full GitHub URL
         /// loses its scheme, host and .git; blank, an address that cannot
-        /// serve this add-in, or the name this add-in's own repository had
-        /// before (Brand.FormerGitHubRepo) reads as the default.
+        /// serve this add-in, or one this add-in's own repository went by
+        /// before (Brand.FormerGitHubRepos) reads as the default.
         /// </summary>
         public static string NormalizeGitHubRepo(object value)
         {
@@ -473,17 +474,21 @@ namespace DCAutomate.Core
             s = Regex.Replace(s, @"^https?://(www\.)?github\.com/", "", RegexOptions.IgnoreCase).Trim('/');
             if (s.ToLowerInvariant().EndsWith(".git", StringComparison.Ordinal)) s = s.Substring(0, s.Length - 4);
             if (s.Length == 0 || LEGACY_GITHUB_REPOS.Any(r => r.ToLowerInvariant() == s.ToLowerInvariant())
-                || s.ToLowerInvariant() == Brand.FormerGitHubRepo.ToLowerInvariant())
+                || Brand.FormerGitHubRepos.Any(r => r.ToLowerInvariant() == s.ToLowerInvariant()))
                 return DEFAULT_GITHUB_REPO;
             return s;
         }
 
-        /// <summary>The saved update repository as it stands in the settings (either key), or null.</summary>
+        /// <summary>The saved update repository as it stands in the settings (under today's key, else the newest former one that is set), or null.</summary>
         public static object SavedGitHubRepo(JObj settings)
         {
             if (settings == null) return null;
             object value = settings.Get(GITHUB_REPO_KEY);
-            if (!Py.Truthy(value)) value = settings.Get(FORMER_GITHUB_REPO_KEY);
+            foreach (string key in FORMER_GITHUB_REPO_KEYS)
+            {
+                if (Py.Truthy(value)) break;
+                value = settings.Get(key);
+            }
             return Py.Truthy(value) ? value : null;
         }
 

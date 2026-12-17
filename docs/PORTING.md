@@ -40,7 +40,7 @@ src/DCAutomate/                          the add-in (one assembly per Revit year
   UI/<Name>Window.xaml(.cs)              dialogs
   Commands/<PanelKey>/<Name>Command.cs   one file per ribbon button
 src/DCAutomate.Loader/                   the small DLL Revit starts; it starts the installed version (section 12)
-src/DCAutomate.Handover/                 what a copy installed as DCForge starts instead; it starts the add-in (section 12)
+src/DCAutomate.Handover/                 what a copy installed under an earlier name starts instead; it starts the add-in (section 12)
 installer/                               the setup: DCAutomate.iss, build.ps1, trial.ps1, Revit's manifest
 tests/DCAutomate.Tests/                  xUnit tests of the pure logic
 tools/check.sh                           build every Revit year + run the tests
@@ -657,18 +657,20 @@ has loaded and asks about every unsigned DLL it has not seen. So:
   switching the ribbon over in the running session (`App.SwitchTo`) or
   restarting Revit.
 * The loader is frozen: see `CLAUDE.md` before touching it.
-* Up to v1.2 the product was called DCForge, and a copy installed under
-  that name is carried across rather than left behind. Its loader only
-  starts `bin\R<year>\DCForge.<version>.dll` with the class
-  `DCForge.Framework.App`, so every package holds that assembly beside the
-  add-in (`src/DCAutomate.Handover`: it starts the DCAutomate build next to it,
-  nothing else), and its Install Update only sees a release that carries
-  `DCForge.zip`, so every release carries the package under that name as
-  well. A copy that came across this way runs from DCForge's folder;
-  `Updater.RunningFrom` is told so at start-up and the updater then
-  installs later versions there too. The setup removes DCForge and puts
-  everything under DCAutomate's own names. `CLAUDE.md`, "The name before this
-  one", says what has to be kept for this to go on working.
+* The product was called DCForge up to v1.2 and DCAccelerate in v1.3
+  (`Brand.FormerNames`), and a copy installed under one of those names is
+  carried across rather than left behind. Its loader only starts
+  `bin\R<year>\<name>.<version>.dll` with the class `<name>.Framework.App`,
+  so every package holds that assembly for each name beside the add-in
+  (`src/DCAutomate.Handover`, built once per name: it starts the DCAutomate
+  build next to it, nothing else), and its Install Update only sees a
+  release that carries `<name>.zip`, so every release carries the package
+  under each of those names as well. A copy that came across this way runs
+  from the earlier name's folder; `Updater.RunningFrom` is told so at
+  start-up and the updater then installs later versions there too. The
+  setup removes the earlier names and puts everything under DCAutomate's
+  own. `CLAUDE.md`, "The names before this one", says what has to be kept
+  for this to go on working.
 
 `installer/README.md` describes the setup and the build; `CLAUDE.md` the
 release flow.
@@ -793,12 +795,13 @@ are the only ones without a C# counterpart.
   `dcautomate_github_repo` (`Config.GITHUB_REPO_KEY`), not pyMEP's
   `github_repo`: the settings file is shared and the two products update
   from different repositories. A saved value naming pyMEP's repositories
-  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAutomate's default, and so does
-  the address the repository had while the product was called DCForge.
-  A value saved under that time's key, `dcforge_github_repo`, is read
-  while the new key is not set. When the built-in address does not answer,
-  the repository is looked up under its former name
-  (`Updater.FallbackRepo`), which GitHub keeps answering for.
+  (`Config.LEGACY_GITHUB_REPOS`) reads as DCAutomate's default, and so do
+  the addresses built into the versions with an earlier name
+  (`Brand.FormerGitHubRepos`). A value saved under one of those versions'
+  keys (`dcaccelerate_github_repo`, `dcforge_github_repo`) is read while
+  the new key is not set. When the built-in address does not answer, the
+  repository is looked up under its first name (`Updater.FallbackRepo`),
+  which GitHub keeps answering for.
 * Project Setup: a config naming a method of an enum ("equals") for a
   classification or detail level is reported as unknown; pyMEP looked it
   up in `dir()` and failed later with a TypeError

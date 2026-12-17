@@ -1,29 +1,31 @@
 <#
 .SYNOPSIS
-  Builds what a DCAutomate release carries: dist\DCAutomate.zip, dist\DCAutomate-Setup.exe
-  and dist\DCForge.zip (the package once more, for copies installed as DCForge).
+  Builds what a DCAutomate release carries: dist\DCAutomate.zip, dist\DCAutomate-Setup.exe,
+  and the package once more under each former name (dist\DCAccelerate.zip, dist\DCForge.zip).
 
 .DESCRIPTION
-  1. Builds the add-in, its loader and the hand-over for every supported
+  1. Builds the add-in, its loader and the hand-overs for every supported
      Revit year (Release).
   2. Stages them under installer\stage:
        stage\DCAutomate\   version.txt, LICENSE.txt, THIRD-PARTY-NOTICES.txt, content\,
-                           bin\R<year>\DCAutomate.<version>.dll   the add-in
-                           bin\R<year>\DCForge.<version>.dll      the hand-over (below)
+                           bin\R<year>\DCAutomate.<version>.dll     the add-in
+                           bin\R<year>\DCAccelerate.<version>.dll   a hand-over (below)
+                           bin\R<year>\DCForge.<version>.dll        a hand-over (below)
        stage\Addins\       <year>\DCAutomate.addin and
                            <year>\DCAutomate\DCAutomate.Loader.dll
   3. Zips stage\DCAutomate to dist\DCAutomate.zip - the package
      DCAutomate > Install Update downloads - and copies it to
-     dist\DCForge.zip.
+     dist\DCAccelerate.zip and dist\DCForge.zip.
   4. Compiles installer\DCAutomate.iss with Inno Setup (ISCC.exe) into
      dist\DCAutomate-Setup.exe - the installer colleagues run once.
 
-  THE NAME BEFORE THIS ONE: up to v1.2 the product was called DCForge. A copy
-  installed under that name only sees releases that carry DCForge.zip, and its
-  loader only starts bin\R<year>\DCForge.<version>.dll. So the package holds
-  that small assembly beside the add-in (src\DCAutomate.Handover: it starts the
-  add-in next to it), and the release carries the same package under both
-  names. See CLAUDE.md, "The name before this one".
+  THE NAMES BEFORE THIS ONE: the product was called DCForge up to v1.2 and
+  DCAccelerate in v1.3. A copy installed under one of those names only sees
+  releases that carry <name>.zip, and its loader only starts
+  bin\R<year>\<name>.<version>.dll. So the package holds that small assembly
+  for each name beside the add-in (src\DCAutomate.Handover: it starts the
+  add-in next to it), and the release carries the same package under every
+  name. See CLAUDE.md, "The names before this one".
 
   Steps 1-3 run on any OS with the .NET SDK (8 and 10) and PowerShell 7;
   step 4 needs Windows and Inno Setup 6 or newer.
@@ -54,6 +56,8 @@ $stage = Join-Path $here "stage"
 $package = Join-Path $stage "DCAutomate"
 $addins = Join-Path $stage "Addins"
 $dist = Join-Path $root "dist"
+# the names the product had before, newest first (Brand.FormerNames)
+$formerNames = @("DCAccelerate", "DCForge")
 
 # --- version -----------------------------------------------------------------
 $verText = (Get-Content (Join-Path $root "version.txt") -Raw).Trim()
@@ -66,7 +70,7 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $package -Force | Out-Null
 
 foreach ($year in $Years) {
-    foreach ($project in @("DCAutomate", "DCAutomate.Loader", "DCAutomate.Handover")) {
+    foreach ($project in @("DCAutomate", "DCAutomate.Loader")) {
         Write-Host "Building $project for Revit $year"
         & dotnet build (Join-Path $root (Join-Path "src" $project)) -c Release "-p:RevitYear=$year" -v q -nologo
         if ($LASTEXITCODE -ne 0) { throw "Build failed: $project for Revit $year" }
@@ -79,11 +83,16 @@ foreach ($year in $Years) {
     New-Item -ItemType Directory -Path $bin -Force | Out-Null
     Copy-Item $dll $bin
 
-    # beside it, what the loader of a copy installed as DCForge starts
-    $out = Join-Path $root (Join-Path "src" (Join-Path "DCAutomate.Handover" (Join-Path "bin" (Join-Path "R$year" "Release"))))
-    $handover = Join-Path $out "DCForge.$appVersion.dll"
-    if (-not (Test-Path $handover)) { throw "The build left no $handover" }
-    Copy-Item $handover $bin
+    # beside it, what the loader of a copy installed under a former name starts
+    foreach ($former in $formerNames) {
+        Write-Host "Building DCAutomate.Handover ($former) for Revit $year"
+        & dotnet build (Join-Path $root (Join-Path "src" "DCAutomate.Handover")) -c Release "-p:RevitYear=$year" "-p:FormerName=$former" -v q -nologo
+        if ($LASTEXITCODE -ne 0) { throw "Build failed: DCAutomate.Handover ($former) for Revit $year" }
+        $out = Join-Path $root (Join-Path "src" (Join-Path "DCAutomate.Handover" (Join-Path "bin" (Join-Path $former (Join-Path "R$year" "Release")))))
+        $handover = Join-Path $out "$former.$appVersion.dll"
+        if (-not (Test-Path $handover)) { throw "The build left no $handover" }
+        Copy-Item $handover $bin
+    }
 
     $out = Join-Path $root (Join-Path "src" (Join-Path "DCAutomate.Loader" (Join-Path "bin" (Join-Path "R$year" "Release"))))
     $loader = Join-Path $out "DCAutomate.Loader.dll"
@@ -109,10 +118,12 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($package, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 Write-Host "Built $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
-# the same package under the name copies installed as DCForge look for
-$formerZip = Join-Path $dist "DCForge.zip"
-Copy-Item $zip $formerZip -Force
-Write-Host "Copied it to $formerZip"
+# the same package under the names copies installed before the renames look for
+foreach ($former in $formerNames) {
+    $formerZip = Join-Path $dist "$former.zip"
+    Copy-Item $zip $formerZip -Force
+    Write-Host "Copied it to $formerZip"
+}
 
 if ($NoInstaller) { return }
 

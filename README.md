@@ -16,7 +16,7 @@ model started with one carries on in the other.
 | [`src/DCAutomate/`](src/DCAutomate/) | the add-in: ribbon, commands, dialogs, everything that talks to Revit |
 | [`src/DCAutomate.Core/`](src/DCAutomate.Core/) | the logic that needs no Revit (geometry, parsing, file formats), unit-tested |
 | [`src/DCAutomate.Loader/`](src/DCAutomate.Loader/) | the small DLL Revit starts; it starts the installed DCAutomate version |
-| [`src/DCAutomate.Handover/`](src/DCAutomate.Handover/) | what lets a copy installed under the former name, DCForge, start DCAutomate |
+| [`src/DCAutomate.Handover/`](src/DCAutomate.Handover/) | what lets a copy installed under an earlier name (DCForge, DCAccelerate) start DCAutomate |
 | [`content/`](content/) | the ribbon layout, icons, dashboards and bundled data files |
 | [`installer/`](installer/) | the setup and how it is built - see its [README](installer/README.md) |
 | [`tests/`](tests/) | the unit tests |
@@ -39,19 +39,19 @@ newest release in one go, or run a newer `DCAutomate-Setup.exe`. Any earlier
 release can be put back from
 **Settings > Updates > Install a specific version**.
 
-## Coming from DCForge
+## Coming from an earlier name
 
-Up to v1.2 this add-in was called DCForge. An installed copy comes across
-either way:
+Up to v1.2 this add-in was called DCForge, and v1.3 went out as
+DCAccelerate. An installed copy of either comes across either way:
 
-- **DCForge > Install Update** installs DCAutomate like any other update. A
-  ribbon tab cannot change its name while Revit runs, so the tab says
-  DCAutomate from the next Revit start. Such a copy stays in DCForge's folders
-  and keeps updating itself there.
+- **Install Update** in the old tab installs DCAutomate like any other
+  update. A ribbon tab cannot change its name while Revit runs, so the tab
+  says DCAutomate from the next Revit start. Such a copy stays in the folders
+  it was installed in and keeps updating itself there.
 - **`DCAutomate-Setup.exe`** installs DCAutomate in its own folders and takes
-  DCForge out in the same go: its versions, its entry in Windows' list of
-  apps and its registration with Revit. Revit then asks once more whether
-  to load the add-in, because the loader has a new name.
+  the earlier name out in the same go: its versions, its entry in Windows'
+  list of apps and its registration with Revit. Revit then asks once more
+  whether to load the add-in, because the loader has a new name.
 
 Settings and project data are untouched either way - they were never kept
 under the product's name. [`installer/README.md`](installer/README.md) has
@@ -122,10 +122,10 @@ Every check prints a PASS or FAIL line. The exit code is 0 when all pass,
 Every push to `main` is a release, numbered `v1.0`, `v1.1`, `v1.2` ...
 (`version.txt`). Once the push has built and tested green, the `build`
 workflow publishes the GitHub release itself: the tag, the words in
-`release.txt`, and three files - `DCAutomate-Setup.exe`, `DCAutomate.zip` and
-`DCForge.zip`, the package once more under the name a copy installed as
-DCForge looks for. **Install Update** offers a release as soon as its
-package is there.
+`release.txt`, and four files - `DCAutomate-Setup.exe`, `DCAutomate.zip`, and
+the package twice more as `DCAccelerate.zip` and `DCForge.zip`, the names a
+copy installed under an earlier name looks for. **Install Update** offers a
+release as soon as its package is there.
 
 ## License
 

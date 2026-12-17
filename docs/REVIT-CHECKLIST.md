@@ -24,30 +24,33 @@ Revit yet.
 - [ ] The stacked buttons named icon-only (Apply Edits, Network Settings, Create Pipe Sizes, Structure to Pipe, Family at Pipe Top) show as big icons without labels.
 - [ ] Settings: every category opens; change a value, Apply, reopen - it is kept in `%APPDATA%\pyRevit\pyMEP_settings.json`; hiding a panel under Ribbon hides it.
 - [ ] Settings > Updates: the version list loads; "Install a specific version" installs an older one.
-- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start. No update has been watched in Revit yet; the first one from v1.3 on is the first between two versions called DCAutomate.
+- [ ] Install Update: installs the newest release, the ribbon switches over without a restart (or says it will at the next start); the old version folder is gone after the next start. No update has been watched in Revit yet; the first one from v1.4 on is the first between two versions called DCAutomate.
 - [ ] Open one dialog-heavy tool (Merge Pipes, Bulk Change) on 2022-2024 and on 2025+: layout, fonts, Esc closes, the window sits over Revit.
 - [ ] A tool's error shows a traceback in the output window and leaves the model unchanged; a cancelled pick ends silently.
 - [ ] A German (or other comma-decimal) Windows prints `1.5`, not `1,5`, in an output table.
 - [ ] Spot-check a few printed numbers against pyMEP on 2022-2024 and on 2025+ (the Element Coordinates table, a "{:.3f}" value). The number text is checked against IronPython on both runtimes by `tools/pyparity.ps1`; pyMEP itself prints some numbers differently on the two (a `repr` such as `1.115` on 2022-2024 reads `1.1150000000000000` on 2025+), and DCAutomate follows it on each.
 
-## Coming from DCForge
+## Coming from an earlier name
 
-Up to v1.2 the add-in was called DCForge; v1.3 is the first DCAutomate. On
-every push the build server installs the real DCForge v1.2 setup, lets
-DCForge's own updater and loader take the new package, and runs the DCAutomate
-setup over it - but it has no Revit, so none of the following has been
-seen.
+Up to v1.2 the add-in was called DCForge and v1.3 went out as DCAccelerate;
+v1.4 is the first DCAutomate. On every push the build server installs the
+real DCForge v1.2 setup and the real DCAccelerate v1.3 setup in turn, lets
+that copy's own updater and loader take the new package (the DCForge copy
+once more by way of v1.3), and runs the DCAutomate setup over it - but it has
+no Revit, so none of the following has been seen. "The old name" below is
+DCForge or DCAccelerate, whichever the machine has.
 
-- [ ] On a machine with DCForge v1.2, DCForge > Install Update offers the newest version and installs it. The message afterwards says the ribbon only takes the new name when Revit starts; the session carries on as DCForge v1.2 and its tools still work.
-- [ ] Restart Revit: no "load this add-in?" question, one tab, called DCAutomate, the Setup panel titled "DCAutomate v<version>", every button runs. `%APPDATA%\DCForge\versions` holds only the new version after that start.
-- [ ] In that copy, Install Update's report carries the note that it was installed as DCForge. When the next version is out, Install Update installs it into `%APPDATA%\DCForge\versions`, the session switches over without a restart, and the next Revit start runs it.
-- [ ] In that copy, Settings > Updates lists v1.3 and later only.
-- [ ] Run `DCAutomate-Setup.exe` with Revit closed on a machine with DCForge (v1.2, or a copy that came across through Install Update): Windows' list of apps shows DCAutomate once and DCForge not at all; `%APPDATA%\DCForge` and the `DCForge.addin` manifests are gone; Revit asks once per Revit version whether to load the add-in and then shows one tab, DCAutomate.
-- [ ] Run `DCAutomate-Setup.exe` while Revit runs with DCForge loaded: the setup asks to close Revit first. Going on anyway and restarting Revit gives one DCAutomate tab and no "could not start" message; whatever was left in `%APPDATA%\DCForge` goes with the next run of a setup or with the uninstall.
-- [ ] `DCAutomate-Setup.exe` on a machine that never had DCForge installs as before and asks nothing about DCForge.
-- [ ] After either way across: settings, hidden panels and per-model exports are as they were.
-- [ ] A keyboard shortcut and a Quick Access Toolbar entry assigned to a DCForge button. Expected: gone, because Revit files them under the tab's name; assigning them again works. Say so if Revit keeps them after all - the guide says to expect otherwise.
-- [ ] Uninstall DCAutomate: no tab in any Revit, `%APPDATA%\DCAutomate` and `%APPDATA%\DCForge` gone, settings and exports still there.
+- [ ] On a machine with DCForge v1.2 or DCAccelerate v1.3, Install Update in the old tab offers the newest version and installs it. The message afterwards says the ribbon only takes the new name when Revit starts; the session carries on under the old name and its tools still work.
+- [ ] Restart Revit: no "load this add-in?" question, one tab, called DCAutomate, the Setup panel titled "DCAutomate v<version>", every button runs. `%APPDATA%\<old name>\versions` holds only the new version after that start.
+- [ ] The same on a machine where DCForge v1.2 took v1.3 with its own Install Update (tab DCAccelerate, files in `%APPDATA%\DCForge`): Install Update installs the newest version, and after a restart there is one tab, DCAutomate.
+- [ ] In such a copy, Install Update's report carries the note that it was installed under the old name. When the next version is out, Install Update installs it into `%APPDATA%\<old name>\versions`, the session switches over without a restart, and the next Revit start runs it.
+- [ ] In such a copy, Settings > Updates lists v1.4 and later only.
+- [ ] Run `DCAutomate-Setup.exe` with Revit closed on a machine with the old name (as installed, or a copy that came across through Install Update): Windows' list of apps shows DCAutomate once and the old name not at all; `%APPDATA%\<old name>` and the old `.addin` manifests are gone; Revit asks once per Revit version whether to load the add-in and then shows one tab, DCAutomate.
+- [ ] Run `DCAutomate-Setup.exe` while Revit runs with the old name loaded: the setup asks to close Revit first and names what it replaces. Going on anyway and restarting Revit gives one DCAutomate tab and no "could not start" message; whatever was left in `%APPDATA%\<old name>` goes with the next run of a setup or with the uninstall.
+- [ ] `DCAutomate-Setup.exe` on a machine that never had an earlier name installs as before and asks nothing about one.
+- [ ] After either way across: settings, hidden panels and per-model exports are as they were. With a repository address saved in Settings > Updates under the old name, Install Update still finds the releases.
+- [ ] A keyboard shortcut and a Quick Access Toolbar entry assigned to a button of the old tab. Expected: gone, because Revit files them under the tab's name; assigning them again works. Say so if Revit keeps them after all - the guide says to expect otherwise.
+- [ ] Uninstall DCAutomate: no tab in any Revit, `%APPDATA%\DCAutomate`, `%APPDATA%\DCAccelerate` and `%APPDATA%\DCForge` gone, settings and exports still there.
 
 ## Setup
 

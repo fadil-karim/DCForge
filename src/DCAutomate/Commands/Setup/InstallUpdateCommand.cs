@@ -171,7 +171,7 @@ namespace DCAutomate.Commands
             else if (Updater.UnderFormerName)
                 log.Log(Py.Fmt("Note: this copy was installed as {} and still runs from that install's folders. " +
                                "It keeps updating itself there; running {} once moves it to {}'s own.",
-                               Brand.FormerName, Updater.SetupName, Brand.Name));
+                               Updater.InstalledAs.Name, Updater.SetupName, Brand.Name));
 
             // accepting the upgrade IS the go-ahead: switch this Revit session
             // over straight away so the new version is live - no second

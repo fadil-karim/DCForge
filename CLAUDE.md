@@ -5,8 +5,9 @@ extension) rebuilt so it installs without pyRevit. Same ribbon, same tools,
 same dialogs and messages, same settings and project data.
 
 DCAutomate is the short name - the ribbon tab, the files, the code. The long
-name, and the repository's, is Digital Construction Automation. Up to v1.2
-the product was called DCForge; see "The name before this one".
+name, and the repository's, is Digital Construction Automation. The product
+was called DCForge up to v1.2 and DCAccelerate in v1.3; see "The names
+before this one".
 
 - `docs/PORTING.md` is the rulebook for the code: which pyMEP module became
   which class, how Python idioms are written here, what must stay
@@ -22,7 +23,8 @@ the product was called DCForge; see "The name before this one".
   folder, shared-parameter, schema, family and type names stay pyMEP's, so
   both tools work on the same models. Only what the user reads says DCAutomate
   (`Brand.Text`). The one settings key that is the product's own,
-  `dcautomate_github_repo`, still reads a value saved under its former name.
+  `dcautomate_github_repo`, still reads a value saved under one of its
+  former names.
 - No runtime NuGet dependencies, and nothing copied from pyRevit (GPL):
   DCAutomate is MIT.
 
@@ -34,8 +36,9 @@ tools/check.sh 2025           # one year + unit tests
 NO_TESTS=1 tools/check.sh     # builds only
 ```
 
-Each year builds three things: the add-in, the loader and the hand-over for
-copies installed as DCForge.
+Each year builds four things: the add-in, the loader and one hand-over for
+each former name (copies installed as DCAccelerate, copies installed as
+DCForge).
 
 Needs the .NET SDK 8 and 10; Revit is not needed (NuGet reference packages).
 `tools/check.sh` must be green before anything is pushed. New `.cs` and
@@ -82,13 +85,13 @@ was verified by build and tests and what still needs a look in Revit.
   in `version.txt`.
 - The push to `main` publishes itself. When its `build` run has passed, the
   run's `publish` job creates the GitHub release: the tag on that commit,
-  title and description from `release.txt`, and the three files that run
-  built and tried out - `DCAutomate-Setup.exe`, `DCAutomate.zip` and
-  `DCForge.zip` (the package once more; see "The name before this one").
-  Wait for the run, then say in the reply that the release is out with its
-  three files - or what went wrong. On the working branch the `rehearse`
-  job goes through the same steps without publishing; read its log before
-  moving `main`.
+  title and description from `release.txt`, and the four files that run
+  built and tried out - `DCAutomate-Setup.exe`, `DCAutomate.zip`,
+  `DCAccelerate.zip` and `DCForge.zip` (the package twice more; see "The
+  names before this one"). Wait for the run, then say in the reply that the
+  release is out with its four files - or what went wrong. On the working
+  branch the `rehearse` job goes through the same steps without publishing;
+  read its log before moving `main`.
 - **Never push tags and never create releases yourself** (git, API or CLI):
   the dev environment refuses both, which is why the workflow does it. If
   the `publish` job fails, run the failed job again. If that does not help,
@@ -114,53 +117,71 @@ it: a version folder holds `bin\R<year>\DCAutomate.<version>.dll` (the name goes
 on with a digit after `DCAutomate.`; a DLL shipped beside it must not), and
 that assembly has the class `DCAutomate.Framework.App`.
 
-## The name before this one
+## The names before this one
 
-Up to v1.2 the product was called DCForge, in a repository of that name.
-Copies installed under that name are still out there, and two things in
+The product was called DCForge up to v1.2 and DCAccelerate in v1.3
+(`Brand.FormerNames`); the repository was called DCForge at first. Copies
+installed under either name are still out there, and two things per name in
 every release exist only for them:
 
-- `bin\R<year>\DCForge.<version>.dll` beside the add-in in every package:
-  `src/DCAutomate.Handover`, a few lines with the class
-  `DCForge.Framework.App` that start the DCAutomate build next to it. DCForge's
-  loader starts nothing else, and DCForge's Install Update looks for it.
-- `DCForge.zip` on every release: `DCAutomate.zip` once more, byte for byte.
-  DCForge's Install Update only sees a release that carries it.
+- `bin\R<year>\DCForge.<version>.dll` and
+  `bin\R<year>\DCAccelerate.<version>.dll` beside the add-in in every
+  package: `src/DCAutomate.Handover`, built once per name - a few lines with
+  the class `<name>.Framework.App` that start the DCAutomate build next to
+  it. That name's loader starts nothing else, and its Install Update looks
+  for it.
+- `DCForge.zip` and `DCAccelerate.zip` on every release: `DCAutomate.zip`
+  again, byte for byte. That name's Install Update only sees a release that
+  carries its file.
 
-A copy that came across through DCForge's Install Update runs DCAutomate out
-of `%APPDATA%\DCForge` and goes on updating itself there
+A copy that came across through its own Install Update runs DCAutomate out
+of the folder it was installed in (`%APPDATA%\DCForge`,
+`%APPDATA%\DCAccelerate`) and goes on updating itself there
 (`Updater.RunningFrom`). `DCAutomate-Setup.exe` moves it to DCAutomate's own
-folders and removes DCForge; both setups share one application id.
+folders and removes the former names; all the setups share one application
+id.
 
-The old spelling that is left in the code is there on purpose - in
-`Brand.Former*`, `Updater.Former*`, `Config.FORMER_GITHUB_REPO_KEY`, the
-hand-over project, the installer, the release scripts and the tests of all
-this (`tests/DCAutomate.Tests/FormerNameTests.cs`). Do not finish the rename
-there. `tests/DCAutomate.Tests/Former/DCForgeLocator.cs` is DCForge v1.2's own
-loader code, kept byte for byte so the tests can ask it what it would
-start; a test pins its hash.
+A copy installed as DCForge that took v1.3 on the way is still in
+`%APPDATA%\DCForge` and needs both names: DCForge's loader starts it, and
+v1.3's Install Update, which does the installing, looks for
+`DCAccelerate.zip` and hands the session to `DCAccelerate.<version>.dll`.
 
-Dropping either of the two is the owner's decision, not a clean-up. Without
-`DCForge.zip` a copy still installed as DCForge never hears of a new
-version; without the hand-over a copy living in `%APPDATA%\DCForge` refuses
-the update and asks for the setup to be run.
+The old spellings that are left in the code are there on purpose - in
+`Brand.Former*`, `Config.FORMER_GITHUB_REPO_KEYS`, the hand-over project,
+the installer, the release scripts and the tests of all this
+(`tests/DCAutomate.Tests/FormerNameTests.cs`). Do not finish the rename
+there. `tests/DCAutomate.Tests/Former/` holds the loader code of DCForge
+v1.2 and of DCAccelerate v1.3, kept byte for byte so the tests can ask each
+what it would start; a test pins their hashes.
 
-The build server tries the way across on every push: it fetches
-`DCForge-Setup.exe` from the v1.2 release, installs it, lets DCForge's own
-updater and loader take the new package and runs the DCAutomate setup over it
-(`installer/trial.ps1 -FormerSetup`). The v1.2 release therefore has to stay
-where it is, files included.
+Dropping a name is the owner's decision, not a clean-up. Without its zip a
+copy still running a version of that name never hears of a new one; without
+its hand-over a copy living in that name's folder refuses the update and
+asks for the setup to be run. When one goes, it goes from
+`Brand.FormerNames`, and the tests then say where else it is listed.
+
+The build server tries the ways across on every push
+(`installer/trial.ps1 -FormerSetup`, three runs): it fetches
+`DCForge-Setup.exe` from the v1.2 release and `DCAccelerate-Setup.exe` from
+the v1.3 release, installs one, lets that copy's own updater and loader
+take the new package - the DCForge copy once more by way of the v1.3
+package (`-Via`) - and runs the DCAutomate setup over it. The v1.2 and v1.3
+releases therefore have to stay where they are, files included.
 
 The repository's address is built in (`Brand.DefaultGitHubRepo`). When it
-does not answer, the updater asks under the former one
+does not answer, the updater asks under the first one
 (`Brand.FormerGitHubRepo`), which GitHub keeps redirecting to wherever the
-repository lives now. So renaming the repository breaks nothing; bring the
-constant up to date in the next release.
+repository lives now. So renaming the repository breaks nothing; in the
+next release bring the constant up to date and add the address it replaces
+to `Brand.FormerGitHubRepos`, so that a setting which saved the old one
+reads as the built-in one.
 
 GitHub only redirects while the old name stays free. A new repository called
 `DCForge` in the same account would end that, and every copy installed as
-DCForge - that address is all it knows - would stop finding updates. The
-name is not to be used again.
+DCForge - that address is all it knows - would stop finding updates. v1.3
+asks under `Accelerated-Digital-Construction` first, so a repository of
+that name in the account would mislead it the same way. Neither name is to
+be used again.
 
 ## Prompt archive
 

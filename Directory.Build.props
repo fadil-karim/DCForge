@@ -47,7 +47,7 @@
   </PropertyGroup>
 
   <!--
-    The add-in, its loader and the hand-over for copies installed under the
+    The add-in, its loader and the hand-overs for copies installed under a
     former name are built once per Revit year:
         dotnet build src/DCAutomate -p:RevitYear=2025
     Each year gets its own obj/ and bin/ folder so the builds never share
@@ -57,5 +57,16 @@
     <RevitYear Condition="'$(RevitYear)' == ''">2024</RevitYear>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/R$(RevitYear)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/R$(RevitYear)/</BaseOutputPath>
+  </PropertyGroup>
+
+  <!--
+    The hand-over is one project built once per former name as well
+    (src/DCAutomate.Handover): -p:FormerName=DCForge or DCAccelerate, the
+    newest of them when none is given. Each name gets its own folders too.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DCAutomate.Handover'">
+    <FormerName Condition="'$(FormerName)' == ''">DCAccelerate</FormerName>
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/$(FormerName)/R$(RevitYear)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildProjectDirectory)/bin/$(FormerName)/R$(RevitYear)/</BaseOutputPath>
   </PropertyGroup>
 </Project>

@@ -92,8 +92,10 @@ Write-Host "Start Revit; if it asks whether to load the add-in, choose Load Once
 if (Test-Path $installedLoader) {
     Write-Host "The installed DCAutomate for Revit $Year is set aside until you run this with -Remove."
 }
-# a copy installed under the former name registers with Revit under the same add-in id
-$formerManifest = Join-Path $addins "DCForge.addin"
-if (Test-Path $formerManifest) {
-    Write-Warning "Revit $Year also has $formerManifest (a copy installed as DCForge). Two manifests share one add-in id: run DCAutomate-Setup.exe once, or move that file away, before starting Revit."
+# a copy installed under a former name registers with Revit under the same add-in id
+foreach ($former in @("DCAccelerate", "DCForge")) {
+    $formerManifest = Join-Path $addins "$former.addin"
+    if (Test-Path $formerManifest) {
+        Write-Warning "Revit $Year also has $formerManifest (a copy installed as $former). Two manifests share one add-in id: run DCAutomate-Setup.exe once, or move that file away, before starting Revit."
+    }
 }

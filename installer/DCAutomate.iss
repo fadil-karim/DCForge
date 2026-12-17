@@ -10,12 +10,12 @@
 ;      %APPDATA%\Autodesk\Revit\Addins\<year>.
 ; Uninstall removes all of that; settings and project data stay.
 ;
-; Up to v1.2 the product was called DCForge. This setup takes the place of a
-; copy installed under that name: to Windows it is the same product (same
-; AppId, one entry under Apps), it installs into DCAutomate's own folder, and
-; when it is done it removes what DCForge left with Revit and under %APPDATA%
-; (RemoveFormerName, below). Two manifests with one add-in id would otherwise
-; fight over every Revit start.
+; The product was called DCForge up to v1.2 and DCAccelerate in v1.3. This
+; setup takes the place of a copy installed under either name: to Windows it
+; is the same product (same AppId, one entry under Apps), it installs into
+; DCAutomate's own folder, and when it is done it removes what the former name
+; left with Revit and under %APPDATA% (RemoveFormerNames, below). Two manifests
+; with one add-in id would otherwise fight over every Revit start.
 ;
 ; Built by installer\build.ps1, which builds the add-in for every Revit year,
 ; stages it under installer\stage\ and passes the version in:
@@ -32,7 +32,7 @@ AppVersion={#AppVersion}
 AppVerName=DCAutomate v{#AppVersion}
 AppPublisher=Glent Group
 DefaultDirName={userappdata}\DCAutomate
-; never the folder of an earlier install: that may be DCForge's, which goes
+; never the folder of an earlier install: that may be a former name's, which goes
 UsePreviousAppDir=no
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -74,6 +74,8 @@ const
   { TFileStream modes: open for reading and writing, share with nobody }
   OpenReadWrite = $0002;
   ShareExclusive = $0010;
+  { how many names the product had before this one (FormerName, below) }
+  FormerCount = 2;
 
 var
   { the folder under versions\ this run installs into: "v1.2", or
@@ -162,48 +164,77 @@ begin
     Result := ExpandConstant('{app}\versions\') + VersionFolder;
 end;
 
-{ ---- the name before this one ------------------------------------------------
-  A copy installed as DCForge (v1.0 - v1.2), or one that came over to DCAutomate
-  through DCForge's own Install Update and still runs from DCForge's folder:
+{ ---- the names before this one -----------------------------------------------
+  The product was called DCForge up to v1.2 and DCAccelerate in v1.3. A copy
+  installed under one of those names - or one that came over to DCAutomate
+  through that copy's own Install Update and still runs from its folder - has,
+  for DCForge:
 
     %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge.addin
     %APPDATA%\Autodesk\Revit\Addins\<year>\DCForge\DCForge.Loader.dll
     %APPDATA%\DCForge   (versions\, current.txt and DCForge's uninstaller) }
 
-function FormerDir(): String;
+{ The former names, newest first: I runs from 0 to FormerCount - 1. }
+function FormerName(I: Integer): String;
 begin
-  Result := ExpandConstant('{userappdata}\DCForge');
+  if I = 0 then
+    Result := 'DCAccelerate'
+  else
+    Result := 'DCForge';
 end;
 
-function FormerNameInstalled(): Boolean;
+function FormerDir(I: Integer): String;
+begin
+  Result := ExpandConstant('{userappdata}') + '\' + FormerName(I);
+end;
+
+function FormerNameInstalled(I: Integer): Boolean;
 var
-  Root: String;
+  Root, Former: String;
   Year: TFindRec;
 begin
-  Result := DirExists(FormerDir());
+  Former := FormerName(I);
+  Result := DirExists(FormerDir(I));
   Root := ExpandConstant('{userappdata}\Autodesk\Revit\Addins');
   if (not Result) and FindFirst(Root + '\*', Year) then
   try
     repeat
       if ((Year.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0) and (Year.Name <> '.') and (Year.Name <> '..') then
-        Result := FileExists(Root + '\' + Year.Name + '\' + 'DCForge.addin') or
-                  FileExists(Root + '\' + Year.Name + '\' + 'DCForge\DCForge.Loader.dll');
+        Result := FileExists(Root + '\' + Year.Name + '\' + Former + '.addin') or
+                  FileExists(Root + '\' + Year.Name + '\' + Former + '\' + Former + '.Loader.dll');
     until Result or not FindNext(Year);
   finally
     FindClose(Year);
   end;
 end;
 
-{ Take the former name off the machine. The manifests go first and always
-  can: from then on no Revit starts DCForge's loader again. What a Revit that
-  is still running holds on to (the loader and the version it has loaded)
-  stays where it is, does nothing, and goes the next time a DCAutomate setup or
-  its uninstaller runs with Revit closed. }
-procedure RemoveFormerName();
+{ The former names found on this machine, as a text to show ("DCForge",
+  "DCAccelerate and DCForge"); empty when there is none. }
+function FormerNamesInstalled(): String;
 var
-  Root, Dir: String;
+  I: Integer;
+begin
+  Result := '';
+  for I := 0 to FormerCount - 1 do
+    if FormerNameInstalled(I) then
+    begin
+      if Result <> '' then
+        Result := Result + ' and ';
+      Result := Result + FormerName(I);
+    end;
+end;
+
+{ Take one former name off the machine. The manifests go first and always
+  can: from then on no Revit starts that name's loader again. What a Revit
+  that is still running holds on to (the loader and the version it has
+  loaded) stays where it is, does nothing, and goes the next time a DCAutomate
+  setup or its uninstaller runs with Revit closed. }
+procedure RemoveFormerName(I: Integer);
+var
+  Root, Dir, Former: String;
   Year: TFindRec;
 begin
+  Former := FormerName(I);
   Root := ExpandConstant('{userappdata}\Autodesk\Revit\Addins');
   if FindFirst(Root + '\*', Year) then
   try
@@ -211,29 +242,40 @@ begin
       if ((Year.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0) and (Year.Name <> '.') and (Year.Name <> '..') then
       begin
         Dir := Root + '\' + Year.Name;
-        if FileExists(Dir + '\' + 'DCForge.addin') then
-          DeleteFile(Dir + '\' + 'DCForge.addin');
-        if FileExists(Dir + '\' + 'DCForge\DCForge.Loader.dll') then
-          DeleteFile(Dir + '\' + 'DCForge\DCForge.Loader.dll');
-        RemoveDir(Dir + '\DCForge');
+        if FileExists(Dir + '\' + Former + '.addin') then
+          DeleteFile(Dir + '\' + Former + '.addin');
+        if FileExists(Dir + '\' + Former + '\' + Former + '.Loader.dll') then
+          DeleteFile(Dir + '\' + Former + '\' + Former + '.Loader.dll');
+        RemoveDir(Dir + '\' + Former);
       end;
     until not FindNext(Year);
   finally
     FindClose(Year);
   end;
   { never the folder this setup has just installed into }
-  if DirExists(FormerDir()) and (CompareText(RemoveBackslash(ExpandConstant('{app}')), RemoveBackslash(FormerDir())) <> 0) then
-    DelTree(FormerDir(), True, True, True);
+  if DirExists(FormerDir(I)) and (CompareText(RemoveBackslash(ExpandConstant('{app}')), RemoveBackslash(FormerDir(I))) <> 0) then
+    DelTree(FormerDir(I), True, True, True);
+end;
+
+procedure RemoveFormerNames();
+var
+  I: Integer;
+begin
+  for I := 0 to FormerCount - 1 do
+    RemoveFormerName(I);
 end;
 
 function InitializeSetup(): Boolean;
+var
+  Former: String;
 begin
   Result := True;
   if RevitIsRunning() then
   begin
-    if FormerNameInstalled() then
-      Result := SuppressibleMsgBox('Revit seems to be running. DCAutomate takes the place of DCForge, which Revit holds on to while it runs.' + #13#10#13#10 +
-                                   'Close Revit first so DCForge can be removed completely, then click OK.', mbInformation, MB_OKCANCEL, IDOK) = IDOK
+    Former := FormerNamesInstalled();
+    if Former <> '' then
+      Result := SuppressibleMsgBox('Revit seems to be running. DCAutomate takes the place of ' + Former + ', which Revit holds on to while it runs.' + #13#10#13#10 +
+                                   'Close Revit first so ' + Former + ' can be removed completely, then click OK.', mbInformation, MB_OKCANCEL, IDOK) = IDOK
     else
       SuppressibleMsgBox('Revit seems to be running. The install will still work, but DCAutomate only shows up after Revit is restarted.', mbInformation, MB_OK, IDOK);
   end;
@@ -250,8 +292,8 @@ begin
       SuppressibleMsgBox('The file that tells Revit which DCAutomate version to start could not be written:' + #13#10 +
                          ExpandConstant('{app}\current.txt') + #13#10#13#10 +
                          'Revit will start the newest installed version.', mbError, MB_OK, IDOK);
-    { DCAutomate is in place: the copy under the former name, if there is one, goes }
-    RemoveFormerName();
+    { DCAutomate is in place: a copy under a former name, if there is one, goes }
+    RemoveFormerNames();
   end;
 end;
 
@@ -296,6 +338,6 @@ begin
   begin
     RemoveFromRevit();
     { whatever a running Revit kept the setup from taking with it }
-    RemoveFormerName();
+    RemoveFormerNames();
   end;
 end;
