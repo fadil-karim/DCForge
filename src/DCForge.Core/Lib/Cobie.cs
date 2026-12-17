@@ -78,6 +78,14 @@ namespace DCForge.Lib
         };
 
         /// <summary>
+        /// The namespace for names with a character above U+00FF, hashed as
+        /// UTF-8: uuid5(GUID_NAMESPACE, "utf-8"), e7874c1a-a8ab-53f5-b617-6737a10bcffb.
+        /// A different namespace means a different hash input, so these GUIDs
+        /// cannot repeat one made for a name of one byte per character.
+        /// </summary>
+        private static readonly byte[] GUID_NAMESPACE_UTF8 = Uuid5(GUID_NAMESPACE, Encoding.ASCII.GetBytes("utf-8"));
+
+        /// <summary>
         /// The conventional parameter names (Autodesk COBie Extension for
         /// Revit and the NBS / Classification Manager Uniclass set) with the
         /// value template a new rule starts from.
@@ -318,36 +326,49 @@ namespace DCForge.Lib
         /// <summary>
         /// A stable GUID for a parameter name (case-insensitive), so a
         /// parameter the tool creates has the same GUID in every project:
-        /// str(uuid.uuid5(_GUID_NAMESPACE, name.lower())).
+        /// str(uuid.uuid5(_GUID_NAMESPACE, name.lower())), the name hashed one
+        /// byte per character as pyMEP did. A name with a character above
+        /// U+00FF, which that cannot hash, is hashed as UTF-8 in
+        /// GUID_NAMESPACE_UTF8.
         /// </summary>
         public static string ParamGuid(object name)
         {
             string low = Text(name).ToLowerInvariant();
-            var data = new byte[GUID_NAMESPACE.Length + low.Length];
-            Array.Copy(GUID_NAMESPACE, data, GUID_NAMESPACE.Length);
+            byte[] ns = GUID_NAMESPACE;
+            byte[] bytes = new byte[low.Length];
             for (int i = 0; i < low.Length; i++)
             {
-                char c = low[i];
-                // IronPython hashed the name one byte per character (Latin-1) and refused any
-                // character above U+00FF (UnicodeEncodeError, a ValueError) - the GUIDs in
-                // existing projects were made that way, so this does the same
-                if (c > 0xFF)
-                    throw new ValueError("'ascii' codec can't encode character '\\u" + ((int)c).ToString("X", Py.Inv)
-                                         + "' in position " + (GUID_NAMESPACE.Length + i).ToString(Py.Inv)
-                                         + ": ordinal not in range(128)");
-                data[GUID_NAMESPACE.Length + i] = (byte)c;
+                if (low[i] > 0xFF)
+                {
+                    ns = GUID_NAMESPACE_UTF8;
+                    bytes = new UTF8Encoding(false, false).GetBytes(low);
+                    break;
+                }
+                bytes[i] = (byte)low[i];
             }
-            byte[] hash;
-            using (var sha = SHA1.Create()) hash = sha.ComputeHash(data);
-            hash[6] = (byte)((hash[6] & 0x0f) | 0x50);       // version 5
-            hash[8] = (byte)((hash[8] & 0x3f) | 0x80);       // RFC 4122 variant
+            byte[] uuid = Uuid5(ns, bytes);
             var sb = new StringBuilder(36);
             for (int i = 0; i < 16; i++)
             {
                 if (i == 4 || i == 6 || i == 8 || i == 10) sb.Append('-');
-                sb.Append(hash[i].ToString("x2", Py.Inv));
+                sb.Append(uuid[i].ToString("x2", Py.Inv));
             }
             return sb.ToString();
+        }
+
+        /// <summary>The 16 bytes of uuid.uuid5(namespace, name) for a name given as bytes.</summary>
+        private static byte[] Uuid5(byte[] ns, byte[] name)
+        {
+            var data = new byte[ns.Length + name.Length];
+            Array.Copy(ns, data, ns.Length);
+            Array.Copy(name, 0, data, ns.Length, name.Length);
+            byte[] hash;
+            using (var sha = SHA1.Create()) hash = sha.ComputeHash(data);
+            hash[6] = (byte)((hash[6] & 0x0f) | 0x50);       // version 5
+            hash[8] = (byte)((hash[8] & 0x3f) | 0x80);       // RFC 4122 variant
+            var uuid = new byte[16];
+            Array.Copy(hash, uuid, 16);
+            return uuid;
         }
 
         /// <summary>{name: {'kind', 'type'}} cleaned; unknown kinds / types dropped.</summary>

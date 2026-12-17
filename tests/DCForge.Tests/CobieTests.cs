@@ -542,10 +542,40 @@ namespace DCForge.Tests
             names.Add("x");
             names.Add(" COBie.Type.Name ");
             names.Add((char)0xC5 + "BC caf" + (char)0xE9);                                   // Latin-1 letters hash as one byte each
-            names.Add(new string(new[] { (char)0x17C, (char)0xF3, (char)0x142, 'w' }));      // above U+00FF: refused
+            string wide = new string(new[] { (char)0x17C, (char)0xF3, (char)0x142, 'w' });
+            names.Add(wide);                                                                  // above U+00FF
             names.Add(null);
             names.Add(5L);
-            Replay("C", names.Select(n => S(Dump(n), () => Cobie.ParamGuid(n))).ToList());
+            // pyMEP refused a name above U+00FF (the golden line is its UnicodeEncodeError);
+            // here it is hashed as UTF-8 in the second namespace
+            Replay("C", names.Select(n => ReferenceEquals(n, wide)
+                ? S(Dump(n), () => Cobie.ParamGuid(n), check: (want, got) =>
+                    {
+                        Assert.StartsWith("!! ", want);
+                        Assert.Equal("=> \"71af72f4-9b39-50a3-bce1-d0905a12e59f\"", got);
+                    })
+                : S(Dump(n), () => Cobie.ParamGuid(n))).ToList());
+        }
+
+        [Fact]
+        public void Param_guid_of_a_name_above_latin1_is_utf8_in_its_own_namespace()
+        {
+            // str(uuid.uuid5(uuid.uuid5(ns, "utf-8"), name)) in CPython 3, which hashes the name as UTF-8
+            string zolw = new string(new[] { (char)0x17C, (char)0xF3, (char)0x142, 'w' });
+            string water = new string(new[] { (char)0x6C34, (char)0x7BA1 });
+            Assert.Equal("71af72f4-9b39-50a3-bce1-d0905a12e59f", Cobie.ParamGuid(zolw));
+            Assert.Equal("1cee8d5b-d9f2-5a04-89fd-f16122425b2f", Cobie.ParamGuid(zolw + "2"));
+            Assert.Equal("bf4090dd-af09-5fb9-8f53-4ab9bc2fae98", Cobie.ParamGuid(water));
+            Assert.Equal("fb86675a-19e2-5e1c-a0ac-0dafdd9dd975", Cobie.ParamGuid((char)0x3B4 + "t"));
+            // case-insensitive and trimmed as every other name
+            Assert.Equal(Cobie.ParamGuid((char)0x3B4 + "t"), Cobie.ParamGuid(" " + (char)0x394 + "T "));
+            // the second namespace is uuid5(ns, "utf-8"): the GUID a name "utf-8" gets
+            Assert.Equal("e7874c1a-a8ab-53f5-b617-6737a10bcffb", Cobie.ParamGuid("utf-8"));
+            // a name whose UTF-8 bytes read as Latin-1 characters is another name and another GUID
+            string asLatin1 = new string(Encoding.UTF8.GetBytes(zolw).Select(b => (char)b).ToArray());
+            Assert.NotEqual(Cobie.ParamGuid(zolw), Cobie.ParamGuid(asLatin1));
+            // Latin-1 names keep their one-byte-per-character GUIDs
+            Assert.Equal("8a7fc0f8-9420-55d9-91a6-3342e533e6a5", Cobie.ParamGuid((char)0xC5 + "BC caf" + (char)0xE9));
         }
 
         [Fact]
