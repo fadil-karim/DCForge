@@ -699,12 +699,35 @@ namespace DCForge.Tests
         }
 
         [Fact]
-        public void Leader_only_for_the_left_side()
+        public void Leader_side_follows_the_side_of_the_bank()
         {
-            // IronPython converted only the int 0 into TextNoteLeaderTypes:
-            // note.AddLeader(1) raised, so right-side labels had no leader.
-            Assert.True(AnnotateLogic.LeaderAccepted(AnnotateLogic.LEADER_LEFT));
-            Assert.False(AnnotateLogic.LeaderAccepted(AnnotateLogic.LEADER_RIGHT));
+            // the label sits on the +perp side of its bank; the leader leaves
+            // the side of the text nearest the bank
+            var opt = A.AnnotateSettings(S((A.SETTINGS_PREFIX, "ELV")));
+            AnnotateLogic.Label Place(double px, double py)
+            {
+                var rec = new AnnotateLogic.BankRecord
+                {
+                    Values = new Dictionary<string, string>
+                    {
+                        { A.ITEM_COMBO, "1" }, { A.ITEM_DIA, "50" }, { A.ITEM_SLOPE, "" },
+                    },
+                    Point = (10.0, 20.0, 3.0),
+                    Perp = (px, py),
+                    N = 1,
+                };
+                return AnnotateLogic.MakeLabel(rec, opt, 2.0);
+            }
+
+            var right = Place(1.0, 0.0);              // run along -Y: label right of the bank
+            Assert.Equal((12.0, 20.0, 3.0), right.Anchor);
+            Assert.Equal((10.0, 20.0, 3.0), right.LeaderEnd);
+            Assert.Equal(AnnotateLogic.LEADER_LEFT, right.LeaderSide);
+
+            var left = Place(-1.0, 0.0);              // run along +Y: label left of the bank
+            Assert.Equal((8.0, 20.0, 3.0), left.Anchor);
+            Assert.Equal((10.0, 20.0, 3.0), left.LeaderEnd);
+            Assert.Equal(AnnotateLogic.LEADER_RIGHT, left.LeaderSide);
         }
     }
 }

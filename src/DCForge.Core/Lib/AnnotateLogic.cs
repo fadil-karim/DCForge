@@ -14,20 +14,10 @@ namespace DCForge.Lib
     /// </summary>
     public static class AnnotateLogic
     {
-        // TextNote.AddLeader() values the script falls back to when
-        // "TextNoteLeaderType" cannot be imported (StraightL=0, StraightR=1)
+        // the side of the text the leader leaves from (TextNote.AddLeader
+        // with TNLT_STRAIGHT_L / TNLT_STRAIGHT_R)
         public const int LEADER_LEFT = 0;
         public const int LEADER_RIGHT = 1;
-
-        /// <summary>
-        /// Whether note.AddLeader(side) went through under IronPython: it
-        /// converts only the int 0 into an enum argument, so AddLeader(1)
-        /// raised TypeError and the label was left without a leader.
-        /// </summary>
-        public static bool LeaderAccepted(int side)
-        {
-            return side == 0;
-        }
 
         /// <summary>One bank as section 4 of the script records it.</summary>
         public sealed class BankRecord

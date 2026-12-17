@@ -480,17 +480,11 @@ namespace DCForge.Commands
                         // failure is swallowed so one bad bank doesn't roll back the lot.
                         try
                         {
-                            // "TextNoteLeaderType" cannot be imported on any supported Revit (the
-                            // enum is TextNoteLeaderTypes), so the Python passed the integers
-                            // 0 / 1. IronPython turns only the int 0 into an enum: AddLeader(0)
-                            // drew TNLT_STRAIGHT_L, AddLeader(1) raised TypeError ("Cannot convert
-                            // numeric value 1 to TextNoteLeaderTypes") into the except below, so a
-                            // label offset to the right of its bank got no leader. Kept as pyMEP did.
-                            if (AnnotateLogic.LeaderAccepted(rec.leaderSide))
-                            {
-                                Leader leader = note.AddLeader((TextNoteLeaderTypes)rec.leaderSide);
-                                leader.End = rec.leaderEnd;
-                            }
+                            Leader leader = note.AddLeader(
+                                rec.leaderSide == AnnotateLogic.LEADER_LEFT
+                                    ? TextNoteLeaderTypes.TNLT_STRAIGHT_L
+                                    : TextNoteLeaderTypes.TNLT_STRAIGHT_R);
+                            leader.End = rec.leaderEnd;
                         }
                         catch (Exception)
                         {
