@@ -529,7 +529,8 @@ namespace DCForge.Commands
         }
 
         // Where a dimension's references sit along an axis, read back from its
-        // own segments (geometric order). [] when it cannot be read.
+        // own segments (geometric order along the dimension line). [] when it
+        // cannot be read.
         private static List<double> RefPositions(Dimension d, Func<XYZ, double> along)
         {
             try
@@ -554,14 +555,8 @@ namespace DCForge.Commands
                     origins.Add((o.X, o.Y, o.Z));
                     values.Add(d.Value);
                 }
-                // pyMEP hands along_right / along_up (which read pt.X) the 3-tuples
-                // here: an AttributeError the except below swallows, so this always
-                // returns [] - kept, so 'inside the outline' and the probe never act.
-                Func<(double x, double y, double z), double> alongTuple = t =>
-                {
-                    throw new MissingMemberException("'tuple' object has no attribute 'X'");
-                };
-                return ChamberSections.PositionsFromSegments(origins, values, lineDir, alongTuple);
+                return ChamberSections.PositionsFromSegments(origins, values, lineDir,
+                                                             t => along(new XYZ(t.x, t.y, t.z)));
             }
             catch (Exception)
             {

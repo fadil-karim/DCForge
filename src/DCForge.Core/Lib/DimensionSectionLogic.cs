@@ -188,6 +188,28 @@ namespace DCForge.Lib
             return (minR, maxR, minU, maxU, howR, howU);
         }
 
+        /// <summary>
+        /// The planes of a string that lie beyond the chamber's visible box:
+        /// indexes into the string's planes (in plane-number order), given the
+        /// reference positions read off the string (any order) and the box
+        /// span [low, high] widened by tol. Positions are matched to planes by
+        /// rank: the lowest position is the first plane, unless firstAt /
+        /// lastAt (where the first and last plane sit on the same axis, when
+        /// known) show the numbers falling along it - a section looking the
+        /// other way - and then it is the last plane. Empty when the count of
+        /// positions is not the count of planes.
+        /// </summary>
+        public static List<int> OutsidePlanes(IList<double> positions, int planes, double low, double high,
+                                              double tol, double? firstAt, double? lastAt)
+        {
+            var res = new List<int>();
+            if (positions.Count != planes) return res;
+            bool falling = firstAt.HasValue && lastAt.HasValue && firstAt.Value > lastAt.Value;
+            foreach (int rank in ChamberSections.OutsideSpan(positions, low, high, tol))
+                res.Add(falling ? planes - 1 - rank : rank);
+            return res;
+        }
+
         /// <summary>The note dimension_view adds when the extent is not both ways from the planes.</summary>
         public static string ExtentNote(string howR, string howU)
         {

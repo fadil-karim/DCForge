@@ -490,6 +490,22 @@ namespace DCForge.Tests
             Assert.Equal(new[] { 0.0, 1.5, 5.0 },
                          Py.Sorted(CS.PositionsFromSegments(new[] { (0.0, 0.0, 3.25), (0.0, 0.0, 0.75) },
                                                             new[] { 3.5, 1.5 }, (0.0, 0.0, -1.0), up)));
+            // segments listed against the line's direction (references given
+            // top down) are put in order along it first
+            Assert.Equal(new[] { 0.0, 1.5, 5.0 },
+                         CS.PositionsFromSegments(new[] { (0.0, 0.0, 3.25), (0.0, 0.0, 0.75) },
+                                                  new[] { 3.5, 1.5 }, (0.0, 0.0, 1.0), up));
+            Assert.Equal(new[] { 0.0, 1.0, 2.0, 4.0 },
+                         CS.PositionsFromSegments(new[] { (0.0, 0.0, 1.5), (0.0, 0.0, 3.0), (0.0, 0.0, 0.5) },
+                                                  new[] { 1.0, 2.0, 1.0 }, (0.0, 0.0, 1.0), up));
+            // a horizontal string, read across the view; a missing length is 0
+            Func<(double x, double y, double z), double> across = p => -p.y;
+            Assert.Equal(new[] { 3.0, 1.0, 0.0 },
+                         CS.PositionsFromSegments(new[] { (7.0, -2.0, 1.0), (7.0, -0.5, 1.0) },
+                                                  new[] { 2.0, 1.0 }, (0.0, 1.0, 0.0), across));
+            Assert.Equal(new[] { 2.0, 2.0 },
+                         CS.PositionsFromSegments(new[] { (0.0, 0.0, 2.0) }, new double?[] { null },
+                                                  (0.0, 0.0, 1.0), up));
         }
 
         [Fact]

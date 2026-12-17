@@ -496,8 +496,10 @@ namespace DCForge.Commands
                 if (Py.Truthy(rule["inside"]))
                 {
                     // Planes beyond the chamber's visible box: read their positions
-                    // off the string and remake it without them (numbers are taken
-                    // to rise with position, z1 lowest, x1 leftmost).
+                    // off the string and remake it without them. Positions are
+                    // matched to planes by rank, numbers rising with position
+                    // (z1 lowest, x1 leftmost) unless the first and last plane's
+                    // own geometry shows them falling across this view.
                     List<NamedPlane> geo = chain ? used : new List<NamedPlane> { used[0], used[used.Count - 1] };
                     try
                     {
@@ -507,36 +509,44 @@ namespace DCForge.Commands
                     {
                     }
                     List<double> pos = RefPositions(d, along);
+                    double? firstAt = null, lastAt = null;
                     if (pos.Count == geo.Count)
                     {
-                        List<int> outRanks = ChamberSections.OutsideSpan(pos, low, high, tol);
-                        if (outRanks.Count > 0)
+                        var g0 = PlaneGeometry(geo[0].Ref);
+                        var g1 = PlaneGeometry(geo[geo.Count - 1].Ref);
+                        if (g0 != null && g1 != null)
                         {
-                            var dropNames = new HashSet<string>(
-                                outRanks.Where(r => r < geo.Count).Select(r => geo[r].Name), StringComparer.Ordinal);
-                            List<NamedPlane> keep = used.Where(p => !dropNames.Contains(p.Name)).ToList();
-                            try
-                            {
-                                Doc.Delete(d.Id);
-                            }
-                            catch (Exception)
-                            {
-                            }
-                            d = null;
-                            dropped = Py.Sorted(dropNames);
-                            if (keep.Count >= 2)
-                            {
-                                var again = MakeString(v, dimType, line, keep, rule);
-                                d = again.d;
-                                used = again.used;
-                                err = again.err;
-                                skipped = skipped.Concat(again.skipped).ToList();
-                            }
-                            if (d == null)
-                            {
-                                last = !string.IsNullOrEmpty(err) ? err : "fewer than two planes left inside the outline";
-                                continue;
-                            }
+                            firstAt = along(g0.Value.origin);
+                            lastAt = along(g1.Value.origin);
+                        }
+                    }
+                    List<int> outIdx = DimensionSectionLogic.OutsidePlanes(pos, geo.Count, low, high, tol, firstAt, lastAt);
+                    if (outIdx.Count > 0)
+                    {
+                        var dropNames = new HashSet<string>(outIdx.Select(i => geo[i].Name), StringComparer.Ordinal);
+                        List<NamedPlane> keep = used.Where(p => !dropNames.Contains(p.Name)).ToList();
+                        try
+                        {
+                            Doc.Delete(d.Id);
+                        }
+                        catch (Exception)
+                        {
+                        }
+                        d = null;
+                        dropped = Py.Sorted(dropNames);
+                        // Too few planes left: the other side would measure the
+                        // same planes no better, so the row says why here.
+                        if (keep.Count < 2)
+                            return Py.Fmt("{0}: NOT created - {1}", label, "fewer than two planes left inside the outline");
+                        var again = MakeString(v, dimType, line, keep, rule);
+                        d = again.d;
+                        used = again.used;
+                        err = again.err;
+                        skipped = skipped.Concat(again.skipped).ToList();
+                        if (d == null)
+                        {
+                            last = !string.IsNullOrEmpty(err) ? err : "fewer than two planes left inside the outline";
+                            continue;
                         }
                     }
                 }

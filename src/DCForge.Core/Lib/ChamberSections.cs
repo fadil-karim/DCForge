@@ -1025,10 +1025,13 @@ namespace DCForge.Lib
         /// Where a chain dimension's references sit along an axis.
         ///
         /// origins / values: each segment's midpoint (3-tuples) and length, in
-        /// geometric order along lineDir (a unit 3-tuple); along: a function
-        /// mapping a 3-tuple to the axis coordinate of interest. Returns the
-        /// N+1 reference positions on that axis, in geometric order. A
-        /// two-reference dimension has one segment (its own origin and value).
+        /// any order (they are put in geometric order along lineDir, a unit
+        /// 3-tuple, first: Revit lists a dimension's segments in the order of
+        /// its references, which need not run along the line); along: a
+        /// function mapping a 3-tuple to the axis coordinate of interest.
+        /// Returns the N+1 reference positions on that axis, in geometric
+        /// order along lineDir. A two-reference dimension has one segment (its
+        /// own origin and value).
         /// </summary>
         public static List<double> PositionsFromSegments(
             IEnumerable<(double x, double y, double z)> origins, IEnumerable<double> values,
@@ -1045,21 +1048,23 @@ namespace DCForge.Lib
             IEnumerable<(double x, double y, double z)> origins, IEnumerable<double?> values,
             (double x, double y, double z) lineDir, Func<(double x, double y, double z), double> along)
         {
-            var pts = new List<double>();
-            int i = 0;
+            var segs = new List<((double x, double y, double z) o, double? v)>();
             using (var eo = origins.GetEnumerator())
             using (var ev = values.GetEnumerator())
             {
                 while (eo.MoveNext() && ev.MoveNext())
-                {
-                    var o = eo.Current;
-                    double half = 0.5 * (ev.Current ?? 0.0);
-                    var start = (o.x - lineDir.x * half, o.y - lineDir.y * half, o.z - lineDir.z * half);
-                    var end = (o.x + lineDir.x * half, o.y + lineDir.y * half, o.z + lineDir.z * half);
-                    if (i == 0) pts.Add(along(start));
-                    pts.Add(along(end));
-                    i++;
-                }
+                    segs.Add((eo.Current, ev.Current));
+            }
+            segs = Py.Sorted(segs, s => s.o.x * lineDir.x + s.o.y * lineDir.y + s.o.z * lineDir.z);
+            var pts = new List<double>();
+            for (int i = 0; i < segs.Count; i++)
+            {
+                var o = segs[i].o;
+                double half = 0.5 * (segs[i].v ?? 0.0);
+                var start = (o.x - lineDir.x * half, o.y - lineDir.y * half, o.z - lineDir.z * half);
+                var end = (o.x + lineDir.x * half, o.y + lineDir.y * half, o.z + lineDir.z * half);
+                if (i == 0) pts.Add(along(start));
+                pts.Add(along(end));
             }
             return pts;
         }

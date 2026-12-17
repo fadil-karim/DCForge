@@ -135,6 +135,38 @@ namespace DCForge.Tests
         }
 
         [Fact]
+        public void OutsidePlanes_matches_positions_to_planes()
+        {
+            double tol = 100.0 / 304.8;
+            // z1..z4 at 0, 1, 2, 5 ft; the box reaches 0..3 ft: z4 is outside
+            var pos = new[] { 0.0, 1.0, 2.0, 5.0 };
+            Assert.Equal(new[] { 3 }, DimensionSectionLogic.OutsidePlanes(pos, 4, 0.0, 3.0, tol, null, null));
+            Assert.Equal(new[] { 3 }, DimensionSectionLogic.OutsidePlanes(pos, 4, 0.0, 3.0, tol, 0.0, 5.0));
+            // positions read back in any order give the same planes
+            Assert.Equal(new[] { 3 },
+                         DimensionSectionLogic.OutsidePlanes(new[] { 5.0, 2.0, 1.0, 0.0 }, 4, 0.0, 3.0, tol, null, null));
+            // x1 on the right of a section looking the other way: the lowest
+            // position is the last plane
+            Assert.Equal(new[] { 3 }, DimensionSectionLogic.OutsidePlanes(new[] { -2.0, 1.0, 2.0, 3.0 }, 4, 0.0, 3.0,
+                                                                         tol, 3.0, -2.0));
+            Assert.Equal(new[] { 0 }, DimensionSectionLogic.OutsidePlanes(new[] { -2.0, 1.0, 2.0, 3.0 }, 4, 0.0, 3.0,
+                                                                         tol, -2.0, 3.0));
+            // both ends outside, falling numbers
+            Assert.Equal(new[] { 4, 0 }, DimensionSectionLogic.OutsidePlanes(new[] { -1.0, 0.5, 1.0, 2.0, 4.0 }, 5,
+                                                                            0.0, 3.0, tol, 4.0, -1.0));
+            // on the outline, and just inside the tolerance beyond it: kept
+            Assert.Empty(DimensionSectionLogic.OutsidePlanes(new[] { 0.0, 3.0 }, 2, 0.0, 3.0, tol, null, null));
+            Assert.Empty(DimensionSectionLogic.OutsidePlanes(new[] { -0.32, 3.32 }, 2, 0.0, 3.0, tol, null, null));
+            Assert.Equal(new[] { 0, 1 },
+                         DimensionSectionLogic.OutsidePlanes(new[] { -0.33, 3.33 }, 2, 0.0, 3.0, tol, null, null));
+            // a direct (two-reference) string: first and last plane only
+            Assert.Equal(new[] { 1 }, DimensionSectionLogic.OutsidePlanes(new[] { 0.0, 5.0 }, 2, 0.0, 3.0, tol, null, null));
+            // positions that do not match the planes: nothing is dropped
+            Assert.Empty(DimensionSectionLogic.OutsidePlanes(new[] { 0.0, 5.0 }, 3, 0.0, 3.0, tol, null, null));
+            Assert.Empty(DimensionSectionLogic.OutsidePlanes(new double[0], 2, 0.0, 3.0, tol, null, null));
+        }
+
+        [Fact]
         public void StringOrder_puts_the_natural_side_first()
         {
             Assert.Equal(new[] { "vertical", "horizontal" }, DimensionSectionLogic.StringOrder("z"));
