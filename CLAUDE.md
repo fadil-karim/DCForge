@@ -125,3 +125,4 @@ One line per push to `main`, newest last: tag, prompt number, title.
 
 - v1.0 - prompt 1 - The whole pyMEP toolkit, no pyRevit required
 - v1.1 - prompt 2 - Twenty-six pyMEP bugs put right
+- v1.2 - prompt 3 - New versions now publish themselves
