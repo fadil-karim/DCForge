@@ -353,7 +353,9 @@ More rules:
 * **Dictionaries** keep insertion order (`Dictionary`, `JObj`) - iterate
   them the way the Python did. A Python `set` that is iterated for output
   becomes a `List` + `HashSet` pair (or `Distinct()`), so the order is the
-  insertion order.
+  insertion order. Where the set's order decides a result and not just a
+  listing - `min()` over a set of numbers - walk it in IronPython's order:
+  `LandXmlPlace2.SetOrder` (ints and floats).
 * **Tuples** become value tuples `(double x, double y)`; a function
   returning `None` or a tuple returns a nullable tuple.
 * **Text files**: `PyFile.Read(path)` (`open(p).read()`, newlines as `\n`),
@@ -472,13 +474,24 @@ Rules that follow from it:
   without anybody noticing: a name Revit does not have, an argument
   IronPython will not convert, a format an int refuses. Check what the
   block really did under IronPython before porting what it was meant to do.
+- `el.Name` cannot be read under IronPython on an element type, a room,
+  space or area, a form, an array or an HVAC zone: those classes declare
+  `Name` again with a setter only, so the plain read raises
+  `AttributeError` and `getattr(el, "Name", d)` gives `d`. Where the
+  Python reads `.Name` bare on something that can be one of them, port it
+  as `RevitUtil.IpyName(el)`. `Element.Name.GetValue(el)` and
+  `Element.Name.__get__(el)` do read the name and stay `el.Name`.
+- A Python long - a whole number past 32 bits - handed to a .NET method
+  with an `int` and a `double` overload goes to the double one:
+  `Parameter.Set(int(v))` becomes `Set(double)` there, which Revit refuses
+  on an Integer parameter.
 
 Deliberate differences - the only places DCForge does not follow
 IronPython:
 
 | case | IronPython | DCForge | why |
 | --- | --- | --- | --- |
-| an int or long with a float presentation and a precision: `"{:.3f}".format(5)` | `ValueError: Precision not allowed in integer format specifier` | `5.000` (formats `float(n)`; `{:.2d}` still raises) | a C# argument typed `int` may have been a float in pyMEP; the one pyMEP case that hit it (Place Pipes rescue dialog, whole-number origin) is a bug nobody wants kept |
+| an int or long with a float presentation and a precision: `"{:.3f}".format(5)` | `ValueError: Precision not allowed in integer format specifier` | `5.000` (formats `float(n)`; `{:.2d}` still raises) | a C# argument typed `int` may have been a float in pyMEP; the two pyMEP cases that hit it (Place Pipes' rescue dialog and Place Structures' "No georeference" alert, whole-number origin) are bugs nobody wants kept |
 | JSON with `ensure_ascii=True` and non-ASCII text | crashes | escapes `\uXXXX` as CPython / `pymep_json` do | pyMEP's own writer (`pymep_json`) already works around the crash |
 | JSON object key order | dict hash order | insertion order (`JObj`), or sorted with `sort_keys` | files are equal in content, not in key order; everything pyMEP reads back is order-free |
 | `System.Int64` values (`ElementId.Value` on Revit 2024+) | repr `5L` | an `int` when it fits 32 bits, a long (`L`) past it | the C# type does not say whether the Python value was an int or a long |
@@ -733,6 +746,14 @@ are the only ones without a C# counterpart.
 * Exceptions keep their kind and the branch they take; a few values pyMEP
   would have crashed on are now read leniently, listed per tool below.
   All of them need a hand-edited or damaged file or settings value.
+* A JSON file that starts with a byte-order mark is read (`PyFile.Read`
+  drops the mark). pyMEP read the settings file and the fence, node,
+  line, chamber-link and project-file registries with plain `open()`;
+  IronPython's `json.load` failed on the mark and the tool carried on as
+  if the file were empty. For `fences.json` that meant Update Fence found
+  nothing recorded, and the next Place New Fence or Fence Network wrote
+  the file anew with only its own record. pyMEP never writes the mark;
+  only a file saved by hand in an editor that adds one has it.
 
 **Setup**
 
@@ -754,6 +775,14 @@ are the only ones without a C# counterpart.
   classification or detail level is reported as unknown; pyMEP looked it
   up in `dir()` and failed later with a TypeError
   (`ProjectSetupLib.EnumMember`).
+* A settings file whose content is valid JSON but not an object (`[]`)
+  counts as empty (`Config.LoadSettings`); pyMEP handed the list on and
+  every tool crashed at its first `settings.get`.
+* Project Files: Open and the folder button work in every year
+  (`ProjectFilesWindow.StartProcess` starts the file through the Windows
+  shell). pyMEP called `Process.Start(path)`, which goes through the
+  shell on .NET Framework only: on Revit 2025 and later it showed
+  "Couldn't open it: ..." / "Couldn't open the folder: ..." instead.
 
 **Electrical - Encasement**
 
@@ -781,24 +810,6 @@ are the only ones without a C# counterpart.
   not written to Comments. The Coordinates combo shows "DCForge Settings
   offsets ..." but saves pyMEP's text in `place_structs_defaults.coords`,
   so the remembered choice stays shared.
-
-**Parameters**
-
-* CSV to Parameter: a remembered CSV path (`csv_params_csv`) that is not
-  text is ignored when the dialog opens; pyMEP failed in
-  `os.path.isfile`.
-
-**Project Data Transfer**
-
-* Import Project Data: in the name-mapping window a row without a name
-  (a file `validate_document` already reports) counts as "" for the search
-  box; in pyMEP the search stopped filtering at that row.
-
-**Chambers**
-
-* Sheets Full Pipeline: were a step ever to leave its own transaction
-  open, DCForge would roll back that transaction and keep the pipeline's
-  transaction group; pyMEP lost the whole group. No step does.
 
 **Pipe Networks**
 
@@ -836,6 +847,9 @@ are the only ones without a C# counterpart.
 * Sheets Full Pipeline, step 4: an id from Create Sections that does not
   resolve to a view is dropped; pyMEP passed it on to Dimension Section.
   The ids always are views.
+* Sheets Full Pipeline: were a step ever to leave its own transaction
+  open, DCForge would roll back that transaction and keep the pipeline's
+  transaction group; pyMEP lost the whole group. No step does.
 
 **Parameters**
 
@@ -845,6 +859,9 @@ are the only ones without a C# counterpart.
 * Bulk Change: remembered schedule, category, family, type and column
   values in the settings are used only when they have the expected JSON
   type; anything else is ignored instead of failing.
+* CSV to Parameter: a remembered CSV path (`csv_params_csv`) that is not
+  text is ignored when the dialog opens; pyMEP failed in
+  `os.path.isfile`.
 
 **Project Data Transfer**
 
@@ -864,6 +881,9 @@ are the only ones without a C# counterpart.
   output window.
 * Import Project Data: a file that is not UTF-8 is read as Latin-1
   (`PyFile.Read`) instead of failing with "could not read".
+* Import Project Data: in the name-mapping window a row without a name
+  (a file `validate_document` already reports) counts as "" for the search
+  box; in pyMEP the search stopped filtering at that row.
 
 **COBie**
 
@@ -954,6 +974,20 @@ one is a change in one place.
   deleted; the extent note never says "probe").
   `DimensionSectionCommand.RefPositions`.
 
+**Parameters**
+
+* CSV to Parameter labels rooms, spaces, areas and HVAC zones "element"
+  in the preview: `element_label` read `el.Name`, which IronPython cannot
+  read on them (section 7.1). `CsvToParameterCommand.ElementLabel`.
+* Bulk Change and CSV to Parameter name a type from its
+  `SYMBOL_NAME_PARAM` / `ALL_MODEL_TYPE_NAME` parameter, and a room, space
+  or area (as the value of an element-id parameter) as "": `element_name`
+  tried `el.Name` first, which raised on them. `ParamRw.ElementName`.
+* Bulk Change and CSV to Parameter: a whole number past 32 bits for an
+  Integer parameter is reported "Set refused". `int(v)` is a long there,
+  IronPython hands a long to `Parameter.Set(double)`, and Revit refuses a
+  double on an Integer parameter. `ParamRw.WriteParam`.
+
 **Project Data Transfer**
 
 * Export Project Data on Revit 2024+: every filter with a rule on a
@@ -961,6 +995,11 @@ one is a change in one place.
   'IntegerValue'"), because `id_value` returns an `Int64` there. Revit
   2022 / 2023 export them. `VtSerialize.ParamIdentity`, switch
   `KEEP_INT64_BUG` (`src/DCForge/Lib/VtSerialize.Revit.cs`).
+* Export Project Data skips a filter whose rule value is a type, room,
+  space or area ("id rule target N has no name"), and Import Project
+  Data never resolves a reference to a type: both read `el.Name`, which
+  IronPython cannot read on those elements (section 7.1).
+  `VtSerialize.ElementRef`, `VtDeserialize.ResolveElementRef`.
 * Import Project Data: the mapping window's "n of m redirected" count is
   computed when the window opens and does not follow the combos.
   `MapListWindow` constructor.
@@ -1002,6 +1041,16 @@ one is a change in one place.
 * COBie Uniclass: a parameter name with a character above U+00FF is
   refused (`Cobie.ParamGuid`), because the GUIDs in existing projects were
   made from one byte per character.
+* A whole number past 32 bits for an Integer parameter fails with no
+  detail: IronPython passed the long to `Set(double)`, which Revit refuses
+  on an Integer parameter. `CobieRevit.WriteText`.
+
+**Site**
+
+* Element Coordinates and Move to Coordinates: a room, space or area is
+  labelled with its category alone. `_label` read `el.Name`, which
+  IronPython cannot read on them; the `AttributeError` was swallowed.
+  `ElementCoordinatesCommand.Label`, `MoveToCoordinatesCommand.Label`.
 
 **Bridges**
 
@@ -1025,18 +1074,18 @@ one is a change in one place.
   `SystemError` for an invalid operation or a null reference, `ValueError`
   for a bad argument). Only damaged files, settings or models reach these.
 * Order. IronPython 2.7 iterates dicts and sets in hash order, not
-  insertion order. Lines to Pipes, Update Pipes and Merge Pipes emulate it
-  for int and long keys (`LinesToPipes.IpyDictOrder`,
-  `MergePipes.IpyKeyOrder`); everywhere else DCForge uses first-seen
-  order. Visible only in ties:
+  insertion order. Lines to Pipes, Update Pipes, Merge Pipes and Match
+  Sections emulate it for int and long keys (`LinesToPipes.IpyDictOrder`,
+  `MergePipes.IpyKeyOrder`), and the routing sizes a diameter snaps to
+  are walked in the set's order (`LandXmlPlace2.SetOrder`: Place Pipes,
+  Gully to MH, Connect Fixtures and the tools built on them); everywhere
+  else DCForge uses first-seen order. Visible only in ties:
   * names equal apart from letter case, in a list sorted by lower case
     (Family at Pipe Top's categories and families, Connect Inflow's
     workset list, Align to Topo's types, Bulk Change's families / types /
     parameters, Pipe Dia+Slope's worksets, Copy CAD Lines' styles and
     layers, Place at Coordinates' categories, the node / type pickers of
     the drainage tools);
-  * two routing sizes equally close to a wanted diameter (Gully to MH,
-    Connect Fixtures);
   * two candidate types with the same label (Sheets Full Pipeline, Create
     Sections), two chamber marks of the same length matching one view
     name (Sheet Setup, Sheets Full Pipeline);
@@ -1049,12 +1098,11 @@ one is a change in one place.
     deleted or listed as kept by Delete / Update Bridges, the key order of
     `members` in `bridges.json`.
 * Python ints have no size limit; here they do. Integers longer than 64
-  bits are "not a number" where Python carried on with a long: Sheet Setup's scale, plane numbers, Sheets Full Pipeline's
-  number fields, pile marks (more than 18 digits), CSV to Parameter's
-  integer values (beyond 32 bits they fail as a "failed" row with .NET's
-  overflow text, where IronPython named the overload), a Collection or
-  BendIdx number beyond 32 bits in Encasement's bends CSV (the run ends in
-  "Build Connections failed").
+  bits are "not a number" where Python carried on with a long: Sheet
+  Setup's scale, plane numbers, Sheets Full Pipeline's number fields, pile
+  marks (more than 18 digits), a Collection or BendIdx number beyond 32
+  bits in Encasement's bends CSV (the run ends in "Build Connections
+  failed").
 
 **Electrical - Encasement**
 
