@@ -317,6 +317,17 @@ namespace DCForge.Lib
             return Convert.ToInt64(id, Py.Inv);
         }
 
+        /// <summary>
+        /// Whether a superseded record can be dropped by its id: not when the
+        /// kept record carries the same id (both missing, or both 0), as
+        /// dropping that id would take the kept record with it. When the kept
+        /// record is rebuilt, its update replaces every record of its id.
+        /// </summary>
+        public static bool DropSuperseded(object fid, object keepId)
+        {
+            return !Fence.PyEq(fid, keepId);
+        }
+
         public static string SupersededPlan(object keepId, int groupSize, int survivors)
         {
             return Py.Fmt("SUPERSEDED by fence network {} - the same " +

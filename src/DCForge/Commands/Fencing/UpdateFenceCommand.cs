@@ -29,6 +29,7 @@ namespace DCForge.Commands
             public JObj Eff;
             public List<Element> NetLines;
             public string Plan;
+            public bool Superseded;
             public object SupersededBy;
         }
 
@@ -255,6 +256,7 @@ namespace DCForge.Commands
             {
                 Row row = netRows[s.Row];
                 object keepId = Py.Get(netRows[s.Keep].Rec, "id");
+                row.Superseded = true;
                 row.SupersededBy = keepId;
                 row.Plan = UpdateFenceLogic.SupersededPlan(keepId, s.GroupSize, row.Survivors.Count);
             }
@@ -297,10 +299,10 @@ namespace DCForge.Commands
                     object fid = Py.Get(rec, "id");
                     if (Equals(Py.Get(rec, "kind"), "network"))
                     {
-                        if (Py.Truthy(row.SupersededBy))
+                        if (row.Superseded)
                         {
                             DeleteSurvivors(survivors);
-                            drops.Add(fid);
+                            if (UpdateFenceLogic.DropSuperseded(fid, row.SupersededBy)) drops.Add(fid);
                             results.Add((label, "superseded", UpdateFenceLogic.SupersededNote(row.SupersededBy, survivors.Count)));
                             continue;
                         }

@@ -201,7 +201,7 @@ namespace DCForge.Lib
         }
 
         /// <summary>Python a == b for the values these records hold (1 == 1.0, None == None).</summary>
-        private static bool PyEq(object a, object b)
+        internal static bool PyEq(object a, object b)
         {
             if (a == null || b == null) return a == null && b == null;
             bool an = a is long || a is int || a is double || a is float || a is bool;

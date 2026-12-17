@@ -269,6 +269,39 @@ namespace DCForge.Tests
         }
 
         [Fact]
+        public void SupersededWithoutKeeperId()
+        {
+            // a stacked group whose newest record has no id (or id 0) is still
+            // superseded: the plan says so, and the processing follows the plan
+            var a = new JObj { ["kind"] = "network", ["lines"] = new JArr(new object[] { new JObj { ["uid"] = "l1" } }) };
+            var b = new JObj { ["kind"] = "network", ["lines"] = new JArr(new object[] { new JObj { ["uid"] = "l1" } }) };
+            var got = UpdateFenceLogic.Superseded(new List<IDictionary<string, object>> { a, b });
+            Assert.Single(got);
+            Assert.Equal(1, got[0].Row);
+            Assert.Equal(0, got[0].Keep);
+            Assert.Equal(2, got[0].GroupSize);
+            Assert.Equal("SUPERSEDED by fence network None - the same lines stacked 2 time(s); its 3 post(s) are removed and the record dropped",
+                         UpdateFenceLogic.SupersededPlan(a.Get("id"), 2, 3));
+
+            a["id"] = 0L;
+            b["id"] = 0L;
+            got = UpdateFenceLogic.Superseded(new List<IDictionary<string, object>> { a, b });
+            Assert.Single(got);
+            Assert.Equal(1, got[0].Row);
+        }
+
+        [Fact]
+        public void DropSupersededOnlyByItsOwnId()
+        {
+            Assert.True(UpdateFenceLogic.DropSuperseded(3L, 7L));
+            Assert.True(UpdateFenceLogic.DropSuperseded(null, 0L));
+            Assert.True(UpdateFenceLogic.DropSuperseded(-1L, 0L));
+            Assert.False(UpdateFenceLogic.DropSuperseded(null, null));
+            Assert.False(UpdateFenceLogic.DropSuperseded(0L, 0L));
+            Assert.False(UpdateFenceLogic.DropSuperseded(0L, 0.0));
+        }
+
+        [Fact]
         public void UpdatedRecordMatchesPython()
         {
             foreach (JObj c in Cases("updated"))
