@@ -30,6 +30,7 @@ what pyMEP does on the same model.
 
 ### Project Files
 - [ ] Set, replace, open and remove the dashboard data file; the status line shows a failure to open.
+- [ ] Open and the folder button open the file and the folder on 2022-2024 and on 2025+ (pyMEP only managed on 2022-2024).
 
 ### Project Setup
 - [ ] Run with the bundled `default.json` on a workshared model: worksets, piping system types (duplicated, abbreviation set), filters, view templates with overrides and workset visibility.
@@ -79,6 +80,7 @@ what pyMEP does on the same model.
 ### Gully to MH
 - [ ] One gully + one manhole, and several gullies to one manhole; the number prompts and their defaults.
 - [ ] Detection by name: a gully and a manhole whose only telling word is in the TYPE name (pyMEP ignored type names; confirm DCForge does the same).
+- [ ] Ask for a diameter exactly half-way between two routing sizes (70 mm between 65 and 75): the pipe gets the size pyMEP gives it.
 
 ### Merge Pipes
 - [ ] Merge a collinear run: reconnection at both ends, workset, diameter, parameters carried over.
@@ -194,9 +196,12 @@ what pyMEP does on the same model.
 
 ### Bulk Change
 - [ ] The grid, sorting, selection, column filters, writing values, the settings round trip.
+- [ ] The type column and an element-id parameter that points at a type or a room read as in pyMEP (a room shows empty).
+- [ ] A whole number past 32 bits (3000000000) into an Integer parameter is reported "Set refused", as in pyMEP.
 
 ### CSV to Parameter
 - [ ] Combo refills, the selection-scope box, Browse, Preview in the browser, Apply.
+- [ ] Rooms, spaces and areas are labelled "element" in the preview, as in pyMEP.
 - [ ] Writing to length (mm) and force (kN) parameters through SetValueString and the unit fallback.
 
 ### Replicate Parameter
@@ -206,6 +211,7 @@ what pyMEP does on the same model.
 
 ### Export Project Data
 - [ ] Export templates, filters, levels, patterns, line styles; on 2024+ filters with built-in-parameter rules are skipped (as in pyMEP).
+- [ ] A filter with a rule whose value is a type ("Type equals ...") is skipped with "id rule target N has no name", as in pyMEP.
 
 ### Import Project Data
 - [ ] The dialog, the picker over it, Topmost; the mapping window.
@@ -258,6 +264,7 @@ what pyMEP does on the same model.
 
 ### Element Coordinates
 - [ ] The table and the clipboard copy.
+- [ ] A picked room is labelled with its category alone, as in pyMEP.
 
 ### Move to Coordinates
 - [ ] Picking and the move.
