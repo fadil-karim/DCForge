@@ -295,12 +295,10 @@ namespace DCForge.Commands
             {
                 try
                 {
-                    // terrains[0].UniqueId: a LINKED first terrain is a
-                    // (link, element) tuple in the Python, which has no
-                    // UniqueId - the record then fails like this.
-                    if (terrains[0].IsLinked) throw new Exception("'tuple' object has no attribute 'UniqueId'");
+                    // a linked terrain is stored as 'linkUid::elementUid',
+                    // which Update Fence resolves back through the link
                     JObj rec = FenceNetworkLogic.Record(
-                        terrains[0].Element.UniqueId, terrains.Select(FenceRevit.TerrainUid),
+                        FenceRevit.TerrainUid(terrains[0]), terrains.Select(FenceRevit.TerrainUid),
                         lines.Select(el => (el.UniqueId, FenceRevit.LineStyleName(el))),
                         records, FenceTools.Stamp(DateTime.Now));
                     netId = Fence.AddFence(@base, rec);
