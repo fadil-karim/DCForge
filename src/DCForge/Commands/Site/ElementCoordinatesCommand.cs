@@ -215,9 +215,7 @@ namespace DCForge.Commands
                 if (sym != null)
                     bits.Add(Py.Fmt("{0} : {1}", sym.FamilyName, el.Name));
                 else
-                    // el.Name raised AttributeError under IronPython on rooms, spaces and areas (a setter-only
-                    // Name), so their label is the category alone - kept as pyMEP behaved.
-                    bits.Add(Py.Fmt("{0}", RevitUtil.IpyName(el)));
+                    bits.Add(Py.Fmt("{0}", el.Name));
             }
             catch (Exception) { }
             return string.Join(" - ", bits.Where(b => Py.Truthy(b)));
