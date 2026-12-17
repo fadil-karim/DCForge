@@ -57,11 +57,11 @@ was verified by build and tests and what still needs a look in Revit.
   that push once the work is complete and verified.
 - Versions are a counter: `v1.0`, `v1.1` ... `v1.9`, `v1.10`. Before the push
   to `main`, set `version.txt` to the next one (see the ledger below) -
-  one version per push, however many commits it carries. Nothing else
-  needs editing: the assembly name, the ribbon's panel title and the
-  installer all read `version.txt`.
+  one version per push, however many commits it carries. The assembly
+  name, the ribbon's panel title and the installer all read `version.txt`.
 - Append the release's line to the ledger below in the same push.
-- Give the release-tag text in the reply, in exactly this shape:
+- Write the release text into `release.txt` in the same push, and give it in
+  the reply, in exactly this shape:
 
   ```
   Tag: v<next>  —  Title: <five to nine words, plain and evocative>
@@ -69,10 +69,21 @@ was verified by build and tests and what still needs a look in Revit.
   the person using it. No bullet lists, no jargon, no file names.>
   ```
 
-- **Never push tags and never create releases** (API or CLI). The owner
-  creates the GitHub release by hand from that text, tagging `main`.
-  Publishing it starts the `release` workflow, which builds
-  `DCForge-Setup.exe` and `DCForge.zip` from the tag and attaches them. It
+  In `release.txt` the description may be wrapped; it is published as one
+  paragraph. `tools/check.sh` fails while the tag in it is not the version
+  in `version.txt`.
+- The push to `main` publishes itself. When its `build` run has passed, the
+  run's `publish` job creates the GitHub release: the tag on that commit,
+  title and description from `release.txt`, and the `DCForge-Setup.exe` and
+  `DCForge.zip` that run built and tried out. Wait for the run, then say in
+  the reply that the release is out with both files - or what went wrong.
+  On the working branch the `rehearse` job goes through the same steps
+  without publishing; read its log before moving `main`.
+- **Never push tags and never create releases yourself** (git, API or CLI):
+  the dev environment refuses both, which is why the workflow does it. If
+  the `publish` job fails, run the failed job again. If that does not help,
+  the owner can publish by hand from the text in the reply: the `release`
+  workflow then builds both files from the tag and attaches them. It
   refuses a tag that disagrees with `version.txt` at that commit.
 - `DCForge > Install Update` installs the newest release that carries
   `DCForge.zip`, so `version.txt`, the tag and those two file names are what

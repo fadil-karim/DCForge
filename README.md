@@ -99,9 +99,10 @@ Every check prints a PASS or FAIL line. The exit code is 0 when all pass,
 ## Releases
 
 Every push to `main` is a release, numbered `v1.0`, `v1.1`, `v1.2` ...
-(`version.txt`). Publishing the GitHub release for a version makes the
-`release` workflow build `DCForge-Setup.exe` and `DCForge.zip` and attach
-them; **Install Update** offers a release as soon as those files are there.
+(`version.txt`). Once the push has built and tested green, the `build`
+workflow publishes the GitHub release itself: the tag, the words in
+`release.txt`, and `DCForge-Setup.exe` and `DCForge.zip`. **Install
+Update** offers a release as soon as those files are there.
 
 ## License
 

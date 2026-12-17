@@ -14,9 +14,11 @@ Every GitHub release carries two files (Releases page > the version > Assets):
 | `DCForge-Setup.exe` | The installer. Send colleagues this file. |
 | `DCForge.zip` | The same build as a package. **DCForge > Install Update** downloads it; nobody needs to open it by hand. |
 
-The `release` workflow builds both on a Windows runner and attaches them
-when a release is published. That takes a few minutes; until the files are
-there **Install Update** does not offer the release.
+The `build` workflow builds both on a Windows runner for every push and
+tries the installer out; for a push to `main` it then publishes the release
+with the two files on it. A release somebody makes by hand on the Releases
+page gets its files from the `release` workflow a few minutes later; until
+they are there **Install Update** does not offer it.
 
 A build of any branch is kept by the `build` workflow as a workflow artifact
 (Actions > build > the run > Artifacts), for trying something in Revit

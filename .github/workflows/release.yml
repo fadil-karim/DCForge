@@ -1,17 +1,20 @@
 name: release
 
-# Attaches the builds to a GitHub release.
+# Attaches the builds to a GitHub release that was made by hand.
 #
-# Releases are created by hand: tag v<major>.<minor> on the default branch,
-# with the title and description that came with the push. Publishing one
-# starts this workflow. It checks out the tagged commit, makes sure
-# version.txt there agrees with the tag, builds DCForge.zip and
-# DCForge-Setup.exe on a Windows runner, loads every dialog of each build,
-# tries the installer out and uploads both files to that release.
+# A push to main publishes itself, files included (build.yml, the publish
+# job), and a release made that way does not start this workflow. This one
+# is for a release somebody creates on the Releases page - tag
+# v<major>.<minor> on the default branch, with the title and description
+# that came with the push - and for building the files of an existing
+# release again. It checks out the tagged commit, makes sure version.txt
+# there agrees with the tag, builds DCForge.zip and DCForge-Setup.exe on a
+# Windows runner, loads every dialog of each build, tries the installer out
+# and uploads both files to that release.
 #
 # DCForge > Install Update only offers releases that carry DCForge.zip, so a
-# release stays invisible to it for the few minutes this takes - nobody can
-# update to a version whose build is not there yet.
+# release made by hand stays invisible to it for the few minutes this takes -
+# nobody can update to a version whose build is not there yet.
 #
 # Also manually dispatchable, to build the files of an existing release again:
 #   Actions > release > Run workflow  (tag input).

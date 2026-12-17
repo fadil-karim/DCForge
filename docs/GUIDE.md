@@ -132,8 +132,8 @@ ribbon's panels in step. The DCForge setup panel itself cannot be hidden.
 
 **Install Update** - downloads the newest published DCForge release from
 GitHub and installs it in one go. The newest release that carries the
-`DCForge.zip` build is taken (a release published minutes ago has no build
-until the release workflow has attached it), else the newest version tag;
+`DCForge.zip` build is taken (a release made by hand has no build until
+the release workflow has attached it), else the newest version tag;
 a repository renamed or moved on GitHub is followed to its new address.
 When the installed version is already the newest it asks before
 reinstalling it. The build is downloaded into `Downloads\DCForge.zip`

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the add-in for every supported Revit year and the export checker,
-# and run the unit tests.
+# run the unit tests, and check that the release text is for this version.
 #
 #   tools/check.sh                 all years (2022-2027) + tests
 #   tools/check.sh 2024 2026       just these years + tests
@@ -60,4 +60,7 @@ if [ -z "${NO_TESTS:-}" ]; then
     fail=1
   fi
 fi
+# the words the release is published with belong to the version in version.txt
+# (tools/release-text.sh says what is wrong and flags it on the build server)
+tools/release-text.sh || fail=1
 exit $fail

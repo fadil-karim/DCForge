@@ -1,9 +1,10 @@
 name: build
 
 # Every push and pull request:
-#   check    builds the add-in and its loader for every supported Revit year
-#            and runs the unit tests (Linux - the Revit API comes from NuGet
-#            reference packages, Revit itself is not needed);
+#   check    builds the add-in and its loader for every supported Revit year,
+#            runs the unit tests and checks the release text against the
+#            version (Linux - the Revit API comes from NuGet reference
+#            packages, Revit itself is not needed);
 #   package  runs the tests again on Windows, compares the number and text
 #            helpers with IronPython 2.7.12 hosted on .NET Framework 4.8 and
 #            .NET 8 (tools\pyparity.ps1), builds what a release carries
@@ -14,8 +15,16 @@ name: build
 # The package and the installer are kept as a workflow artifact, so a branch
 # build can be tried in Revit before it is released.
 #
-# Nothing here tags or publishes. Releases are created by hand; the release
-# workflow then attaches the builds to them (see release.yml).
+# A push to main is a release (CLAUDE.md, "Release flow"). When check and
+# package have passed for it,
+#   publish  creates the GitHub release: the tag from version.txt on that
+#            commit, title and description from release.txt, and the two
+#            files package built and tried (tools/publish-release.sh).
+# On every other branch
+#   rehearse goes through the same steps without publishing, so a mistake in
+#            the release text or in handing the files over shows before main.
+# Dev environments can create neither tags nor releases, which is why this
+# happens here. A release made by hand gets its files from release.yml.
 
 on:
   push:
@@ -25,9 +34,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces a running build of the same branch - except on main,
+# where a run may be publishing a release and has to finish.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -90,3 +101,43 @@ jobs:
             dist/DCForge.zip
             dist/DCForge-Setup.exe
           if-no-files-found: error
+
+  rehearse:
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    needs: [check, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch the builds of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCForge-$GITHUB_SHA" --dir dist
+
+      - name: Go through the release without publishing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/publish-release.sh --dry-run
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch the builds of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "DCForge-$GITHUB_SHA" --dir dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/publish-release.sh

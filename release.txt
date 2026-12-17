@@ -1,0 +1,2 @@
+Tag: v1.1  —  Title: Twenty-six pyMEP bugs put right
+Description: The faults DCForge had copied faithfully from pyMEP are fixed: every Annotate label gets its leader, Pipes to Conduits really creates the missing conduit sizes, filters that point at a type survive an export and import, and a fence keeps its posts when an update cannot rebuild it. Smaller ones went with them, from rooms shown by name to clearer reasons when Revit refuses a value. pyMEP itself is unchanged, so the two now differ wherever one of these bugs used to be.
