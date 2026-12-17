@@ -15,6 +15,53 @@ namespace DCForge.Tests
     public class ConduitLibTests
     {
         // ---------------------------------------------------------------
+        // BendRadiusFor - the bend radius of a created conduit size
+        // ---------------------------------------------------------------
+
+        [Fact]
+        public void BendRadius_scales_the_nearest_outer_diameter()
+        {
+            var existing = new[] { (20.0, 120.0), (25.0, 150.0), (50.0, 400.0) };
+            Assert.Equal(150.0 * 32.0 / 25.0, ConduitLib.BendRadiusFor(existing, 32.0));
+            Assert.Equal(400.0 * 63.0 / 50.0, ConduitLib.BendRadiusFor(existing, 63.0));
+            Assert.Equal(120.0 * 16.0 / 20.0, ConduitLib.BendRadiusFor(existing, 16.0));
+        }
+
+        [Fact]
+        public void BendRadius_tie_goes_to_the_smaller_size()
+        {
+            Assert.Equal(160.0 * 30.0 / 20.0, ConduitLib.BendRadiusFor(new[] { (40.0, 300.0), (20.0, 160.0) }, 30.0));
+            Assert.Equal(160.0 * 30.0 / 20.0, ConduitLib.BendRadiusFor(new[] { (20.0, 160.0), (40.0, 300.0) }, 30.0));
+        }
+
+        [Fact]
+        public void BendRadius_same_outer_twice_keeps_the_first()
+        {
+            Assert.Equal(100.0, ConduitLib.BendRadiusFor(new[] { (25.0, 100.0), (25.0, 200.0) }, 25.0));
+        }
+
+        [Fact]
+        public void BendRadius_ignores_sizes_without_outer_or_bend()
+        {
+            var existing = new[] { (32.0, 0.0), (31.0, -5.0), (0.0, 50.0), (double.NaN, 50.0), (32.0, double.NaN), (50.0, 300.0) };
+            Assert.Equal(300.0 * 32.0 / 50.0, ConduitLib.BendRadiusFor(existing, 32.0));
+        }
+
+        [Fact]
+        public void BendRadius_defaults_to_six_outer_diameters()
+        {
+            Assert.Equal(6.0 * 32.0, ConduitLib.BendRadiusFor(new (double, double)[0], 32.0));
+            Assert.Equal(6.0 * 32.0, ConduitLib.BendRadiusFor(new[] { (25.0, 0.0), (0.0, 150.0) }, 32.0));
+            Assert.Equal(6.0, ConduitLib.BEND_RADIUS_FACTOR);
+        }
+
+        [Fact]
+        public void BendRadius_exact_outer_keeps_its_bend()
+        {
+            Assert.Equal(150.0, ConduitLib.BendRadiusFor(new[] { (20.0, 120.0), (25.0, 150.0) }, 25.0));
+        }
+
+        // ---------------------------------------------------------------
         // class NearestSize
         // ---------------------------------------------------------------
 

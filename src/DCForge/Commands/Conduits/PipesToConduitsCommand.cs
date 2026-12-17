@@ -253,6 +253,10 @@ namespace DCForge.Commands
                     {
                         log.Log(Py.Fmt("Couldn't open the conduit size settings: {}", ex.Message));
                     }
+                    // the standard's sizes as they were before this run - the
+                    // bend radius of every new size is scaled from them
+                    List<(double Outer, double Bend)> shapes = css != null ? SizeShapes(css, stdName)
+                                                                            : new List<(double Outer, double Bend)>();
                     foreach (double w in toAdd)
                     {
                         if (css == null)
@@ -265,15 +269,11 @@ namespace DCForge.Commands
                         {
                             // trade size = outer diameter = the pipe's size; inner
                             // from the thickness the dialog asked for
-                            css.AddSize(stdName, NewConduitSizeAsPython(RevitUtil.Mm2Ft(w), RevitUtil.Mm2Ft(inner),
-                                                                        RevitUtil.Mm2Ft(w)));
-                            // AddSize returns nothing (void), so the Python's ok was None - false
-                            bool ok = false;
-                            if (ok)
-                                added.Add((w, inner));
-                            else
-                                addFailed.Add((w, "the standard refused it " +
-                                                  "(AddSize returned False)"));
+                            double outerFt = RevitUtil.Mm2Ft(w);
+                            double bendFt = ConduitLib.BendRadiusFor(shapes, outerFt);
+                            css.AddSize(stdName, new ConduitSize(outerFt, RevitUtil.Mm2Ft(inner), outerFt,
+                                                                 bendFt, true, true));
+                            added.Add((w, inner));
                         }
                         catch (Exception ex)
                         {
@@ -447,16 +447,26 @@ namespace DCForge.Commands
         }
 
         /// <summary>
-        /// ConduitSize(mm2ft(w), mm2ft(inner), mm2ft(w), True, True) as the
-        /// Python wrote it: Revit's constructor takes SIX arguments (nominal,
-        /// inner, outer, bend radius, used in size lists, used in sizing), so
-        /// under IronPython the call never got as far as AddSize - it raised
-        /// this TypeError and every missing size was reported as not created.
-        /// Kept as it was (a pyMEP bug, see the port report).
+        /// (outer diameter, bend radius) in feet of every size the standard
+        /// <paramref name="stdName"/> defines; empty when it cannot be read.
         /// </summary>
-        private static ConduitSize NewConduitSizeAsPython(double nominal, double inner, double outer)
+        private static List<(double Outer, double Bend)> SizeShapes(ConduitSizeSettings css, string stdName)
         {
-            throw new Exception("ConduitSize() takes exactly 6 arguments (5 given)");
+            var res = new List<(double Outer, double Bend)>();
+            try
+            {
+                foreach (KeyValuePair<string, ConduitSizes> kv in css)
+                {
+                    if (kv.Key != stdName) continue;
+                    foreach (ConduitSize cs in kv.Value)
+                        res.Add((cs.OuterDiameter, cs.BendRadius));
+                }
+            }
+            catch (Exception)
+            {
+                res.Clear();
+            }
+            return res;
         }
 
         /// <summary>list(sizes_by_std.get(std_name) or [])</summary>

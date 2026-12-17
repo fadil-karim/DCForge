@@ -32,6 +32,10 @@ namespace DCForge.Lib
 
         public const double DEFAULT_WALL_MM = 2.0;
 
+        // bend radius = this x the outer diameter when the standard has no
+        // size to scale one from
+        public const double BEND_RADIUS_FACTOR = 6.0;
+
         /// <summary>
         /// (type name, create missing sizes, conduit thickness mm) - the
         /// Pipes to Conduits dialog's remembered values.
@@ -91,6 +95,35 @@ namespace DCForge.Lib
             double floorV = 0.1 * tradeMm;
             if (inner < floorV) return floorV;
             return inner;
+        }
+
+        /// <summary>
+        /// The BEND RADIUS of a created conduit size, from the standard's
+        /// existing sizes as (outer diameter, bend radius) pairs: the size
+        /// whose outer diameter is nearest to outerNew (on a tie the smaller
+        /// one), scaled in proportion - bend * outerNew / outer. Sizes without
+        /// a positive outer diameter and bend radius are passed over; when
+        /// none is left the radius is BEND_RADIUS_FACTOR x outerNew. Any
+        /// length unit, the same for every argument.
+        /// </summary>
+        public static double BendRadiusFor(IEnumerable<(double Outer, double Bend)> existing, double outerNew)
+        {
+            double? bestOuter = null;
+            double bestBend = 0.0;
+            foreach ((double outer, double bend) in existing)
+            {
+                if (!(outer > 0) || !(bend > 0)) continue;
+                if (bestOuter.HasValue)
+                {
+                    double d = Math.Abs(outer - outerNew);
+                    double bd = Math.Abs(bestOuter.Value - outerNew);
+                    if (d > bd || (d == bd && outer >= bestOuter.Value)) continue;
+                }
+                bestOuter = outer;
+                bestBend = bend;
+            }
+            if (!bestOuter.HasValue) return BEND_RADIUS_FACTOR * outerNew;
+            return bestBend * outerNew / bestOuter.Value;
         }
 
         /// <summary>
