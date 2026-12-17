@@ -326,20 +326,29 @@ namespace DCForge.Commands
                             results.Add((label, "dropped", UpdateFenceLogic.NET_POSTS_GONE));
                             continue;
                         }
-                        DeleteSurvivors(survivors);
+                        // the old posts go and the network is re-modelled in
+                        // one sub-transaction: a rebuild that stops undoes the
+                        // deletion, so the posts and the record stay as they were
                         List<JObj> netRecords;
                         List<string> netNotes;
                         int placed, missedN;
-                        try
+                        using (var sub = new SubTransaction(doc))
                         {
-                            (netRecords, netNotes, placed, missedN) = FenceRevit.ModelNetwork(
-                                doc, row.NetLines.Cast<CurveElement>(), terrains, Fence.GetConfigs(settings), view3d,
-                                markOpts: (markOn, markPrefix), tocOpts: toc);
-                        }
-                        catch (ValueError ex)
-                        {
-                            results.Add((label, "failed", ex.Message));
-                            continue;
+                            sub.Start();
+                            try
+                            {
+                                DeleteSurvivors(survivors);
+                                (netRecords, netNotes, placed, missedN) = FenceRevit.ModelNetwork(
+                                    doc, row.NetLines.Cast<CurveElement>(), terrains, Fence.GetConfigs(settings), view3d,
+                                    markOpts: (markOn, markPrefix), tocOpts: toc);
+                            }
+                            catch (ValueError ex)
+                            {
+                                sub.RollBack();
+                                results.Add((label, "failed", ex.Message));
+                                continue;
+                            }
+                            sub.Commit();
                         }
                         foreach (string nn in netNotes) log.Log(Py.Fmt("- network {}: {}", fid, nn));
                         updates.Add(UpdateFenceLogic.UpdatedNetwork(
@@ -416,7 +425,6 @@ namespace DCForge.Commands
                     }
                     else
                     {
-                        DeleteSurvivors(survivors);
                         var bad = new List<string>();
 
                         FamilySymbol Resolve(object lbl, string[] cats, string what)
@@ -447,6 +455,8 @@ namespace DCForge.Commands
                             results.Add((label, "failed", UpdateFenceLogic.PLACES_NOTHING));
                             continue;
                         }
+                        // the families are all there: only now do the old posts go
+                        DeleteSurvivors(survivors);
                         FamilySymbol panelSymbol = null;
                         if (Py.Truthy(eff["panel"]))
                         {
