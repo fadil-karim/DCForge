@@ -37,11 +37,13 @@ namespace DCForge.Commands
     {
         private Document _doc;
         private Selection _sel;      // uidoc.Selection
+        private Logger _log;
 
         protected override void Run()
         {
             Output output = Script.GetOutput();
             var log = new Logger(output, "GullyToManhole");
+            _log = log;
             _doc = Doc;
             _sel = UiDoc.Selection;
             Document doc = _doc;
@@ -154,6 +156,7 @@ namespace DCForge.Commands
                 catch (Exception)
                 {
                     Forms.Alert("Couldn't pick a point - try running this in a plan view.", title: GL.TITLE);
+                    log.Close();
                     throw Script.Exit();
                 }
                 try
@@ -234,7 +237,7 @@ namespace DCForge.Commands
                                 title: GL.TITLE);
                 }
             }
-            // (the script never calls log.close() - nor does this port)
+            log.Close();
         }
 
         /// <summary>_selected_instances: the selected family instances.</summary>
@@ -273,14 +276,17 @@ namespace DCForge.Commands
         /// input -> <paramref name="blank"/> (which defaults to
         /// <paramref name="default"/>).
         /// </summary>
-        private static double AskNum(string key, string prompt, int @default, int? blank = null)
+        private double AskNum(string key, string prompt, int @default, int? blank = null)
         {
             int blankValue = blank ?? @default;
             JObj s = Config.LoadSettings();
             string d = GL.AskDefaultText(s, key, @default);
             string ans = Forms.AskForString(@default: d, prompt: prompt, title: GL.TITLE);
             if (ans == null)
+            {
+                _log.Close();
                 throw Script.Exit();
+            }
             bool notANumber;
             double v = GL.ParseAnswer(ans, blankValue, out notANumber);
             if (notANumber)
